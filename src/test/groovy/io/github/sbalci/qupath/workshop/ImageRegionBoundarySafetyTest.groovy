@@ -1,5 +1,6 @@
 package io.github.sbalci.qupath.workshop
 
+import groovy.test.GroovyTestCase
 import qupath.lib.regions.ImagePlane
 import qupath.lib.regions.ImageRegion
 import qupath.lib.roi.ROIs
