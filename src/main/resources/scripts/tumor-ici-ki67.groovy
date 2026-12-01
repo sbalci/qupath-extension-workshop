@@ -541,8 +541,25 @@ def suggestStainVectors = { ->
         def svServer = svId.getServer()
         double svPix = (svRoi.getBoundsWidth() as double) * (svRoi.getBoundsHeight() as double)
         double svDown = Math.max(1.0d, Math.sqrt(svPix / 16_000_000d))
+        // QuPath 0.8 validates readRegion bounds strictly. Check the ROI in double
+        // coordinates before ImageRegion.createInstance() truncates a small negative origin.
+        // Reject rather than clip: clipping a quantitative stain-vector sample would silently
+        // change the sampled field while leaving the user's ROI unchanged.
+        double svMinX = svRoi.getBoundsX() as double
+        double svMinY = svRoi.getBoundsY() as double
+        double svMaxX = svMinX + (svRoi.getBoundsWidth() as double)
+        double svMaxY = svMinY + (svRoi.getBoundsHeight() as double)
+        int svZ = svRoi.getZ() as int
+        int svT = svRoi.getT() as int
+        if (svMinX < 0.0d || svMinY < 0.0d ||
+                svMaxX > svServer.getWidth() || svMaxY > svServer.getHeight() ||
+                svZ < 0 || svZ >= svServer.nZSlices() ||
+                svT < 0 || svT >= svServer.nTimepoints()) {
+            throw new IllegalArgumentException('Selected stain-vector ROI extends outside the available image plane')
+        }
+        def svRegion = qupath.lib.regions.ImageRegion.createInstance(svRoi)
         def svImg = svServer.readRegion(
-            qupath.lib.regions.RegionRequest.createInstance(svServer.getPath(), svDown, svRoi))
+            qupath.lib.regions.RegionRequest.createInstance(svServer.getPath(), svDown, svRegion))
         def svOld = svId.getColorDeconvolutionStains()
         def svNew = qupath.lib.analysis.algorithms.EstimateStainVectors.estimateStains(
             svImg, svOld, 0.05d, 1.0d, 1.0d, true)

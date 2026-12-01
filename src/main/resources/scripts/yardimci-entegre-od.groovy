@@ -179,8 +179,26 @@ if (dabStain == null || !((dabStain.getName() ?: '').toLowerCase(java.util.Local
 }
 
 // Kapsam bölgesini downsample'lı görüntü olarak oku
+// QuPath 0.8 rejects out-of-bounds readRegion requests. Validate the selected
+// quantitative ROI before ImageRegion.createInstance() can truncate a fractional
+// negative origin. Do not clip silently: the scope ROI is also the IOD/mm² denominator.
+double requestMinX = scopeROI.getBoundsX() as double
+double requestMinY = scopeROI.getBoundsY() as double
+double requestMaxX = requestMinX + (scopeROI.getBoundsWidth() as double)
+double requestMaxY = requestMinY + (scopeROI.getBoundsHeight() as double)
+int requestZ = scopeROI.getZ() as int
+int requestT = scopeROI.getT() as int
+if (requestMinX < 0.0d || requestMinY < 0.0d ||
+        requestMaxX > server.getWidth() || requestMaxY > server.getHeight() ||
+        requestZ < 0 || requestZ >= server.nZSlices() ||
+        requestT < 0 || requestT >= server.nTimepoints()) {
+    def msg = 'Seçili alan lam sınırlarını aşıyor; görüntü dışı piksel okunmadı. / Selected ROI extends outside slide bounds; no pixels were read.'
+    if (isHeadless) println "HATA: ${msg}" else Dialogs.showErrorMessage('Bölge sınırı / ROI bounds', msg)
+    return
+}
+def requestRegion = qupath.lib.regions.ImageRegion.createInstance(scopeROI)
 def request = qupath.lib.regions.RegionRequest.createInstance(
-    server.getPath(), DOWNSAMPLE, scopeROI)
+    server.getPath(), DOWNSAMPLE, requestRegion)
 def img = server.readRegion(request)
 int imgW = img.getWidth()
 int imgH = img.getHeight()
