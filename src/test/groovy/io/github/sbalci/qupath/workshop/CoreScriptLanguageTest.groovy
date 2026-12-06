@@ -27,7 +27,7 @@ class CoreScriptLanguageTest {
             assertNotEquals(key, WorkshopI18n.t(key, false))
             assertNotEquals(key, WorkshopI18n.t(key, true))
         }
-        assertEquals(102, catalog.scripts.size())
+        assertEquals(103, catalog.scripts.size())
         catalog.scripts.each { filename ->
             def script = getClass().getResource('/scripts/' + filename).getText('UTF-8')
             assertTrue(filename, script.contains('private String workshopText(String key, String fallback)'))

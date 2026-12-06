@@ -102,7 +102,8 @@
     "yardimci-tiatoolbox-sihirbaz.groovy",
     "yardimci-tumor-tomurcuklanma.groovy",
     "yardimci-valis-sihirbaz.groovy",
-    "yardimci-warpy-sihirbaz.groovy"
+    "yardimci-warpy-sihirbaz.groovy",
+    "yardimci-tma-sihirbaz.groovy"
   ],
   "strings": [
     {
@@ -29174,6 +29175,531 @@
       "key": "script.74f15afe0008",
       "tr": "Downsample sonlu ve sıfırdan büyük bir sayı olmalıdır (ör. 4.0). Hiçbir anotasyon eklenmedi.",
       "en": "Downsample must be finite and greater than zero (e.g. 4.0). No annotations were added."
+    },
+    {
+      "key": "script.f1ac86805e04",
+      "tr": "Izgara yok.",
+      "en": "No grid."
+    },
+    {
+      "key": "script.ceba70c7747b",
+      "tr": "Izgara: %d × %d = %d kor (%d eksik), %d korda olgu kimliği.",
+      "en": "Grid: %d × %d = %d cores (%d missing), case ID on %d cores."
+    },
+    {
+      "key": "script.00bb7ea82fb1",
+      "tr": "Görüntüde nokta yok. Points aracıyla her korun ortasına bir nokta koyun, sonra yeniden deneyin.",
+      "en": "The image has no points. Put one point in the middle of each core with the Points tool, then try again."
+    },
+    {
+      "key": "script.5b932356737d",
+      "tr": "%d nokta çifti yarım kor çapından yakın (ilk çift: x=%.0f, y=%.0f ve x=%.0f, y=%.0f piksel). Her kora tek nokta koyun ya da kor çapını kontrol edin. Hiçbir şey yazılmadı.",
+      "en": "%d point pairs are closer than half a core diameter (first pair: x=%.0f, y=%.0f and x=%.0f, y=%.0f pixels). Put one point per core or check the core diameter. Nothing was written."
+    },
+    {
+      "key": "script.f83ef9f33892",
+      "tr": "Noktalardan ızgara kuruldu: %d nokta → %d satır × %d sütun (%d eksik yer tutucu). Satır başına kor: %s. Etiketleri TMA haritanızla karşılaştırın.",
+      "en": "Grid built from points: %d points → %d rows × %d columns (%d missing placeholders). Cores per row: %s. Compare the labels with your TMA map."
+    },
+    {
+      "key": "script.7ea5c0280f90",
+      "tr": "Satır/sütun etiketleri yalnız harf, rakam, boşluk ve tire içerebilir (ör. A-J, 1-16). Hiçbir şey yazılmadı.",
+      "en": "Row/column labels may contain only letters, digits, spaces and hyphens (e.g. A-J, 1-16). Nothing was written."
+    },
+    {
+      "key": "script.462119f304ad",
+      "tr": "Dearrayer ızgara üretmedi.",
+      "en": "The dearrayer produced no grid."
+    },
+    {
+      "key": "script.059b3d00e4b4",
+      "tr": "Dearrayer: %d × %d istendi, %d × %d bulundu (%d kor, %d eksik).",
+      "en": "Dearrayer: %d × %d requested, %d × %d found (%d cores, %d missing)."
+    },
+    {
+      "key": "script.e4dfe90c6abe",
+      "tr": "Izgara istenenden küçük. Düzensiz ya da birbirine değen korlarda dearrayer bulamayabilir: \"Noktalardan\" yolunu kullanın.",
+      "en": "The grid is smaller than requested. The dearrayer may fail on irregular or touching cores: use the \"From points\" route."
+    },
+    {
+      "key": "script.36c8cd08c676",
+      "tr": "Dosya boş.",
+      "en": "The file is empty."
+    },
+    {
+      "key": "script.869d6378b79b",
+      "tr": "Başlık satırında kor sütunu (core / kor) ve olgu sütunu (Case ID / olgu / hasta) bulunamadı.",
+      "en": "The header row has no core column (core / kor) and case column (Case ID / olgu / hasta)."
+    },
+    {
+      "key": "script.cbbc3fd36904",
+      "tr": "Aynı kor birden çok satırda: %s. Hiçbir şey yazılmadı.",
+      "en": "The same core is on more than one row: %s. Nothing was written."
+    },
+    {
+      "key": "script.31f873ec7d50",
+      "tr": "Izgarada olmayan kor adı: %s.",
+      "en": "Core name not in the grid: %s."
+    },
+    {
+      "key": "script.68f008ffdc64",
+      "tr": "Eksik işaretli kor kontrol olamaz: %s.",
+      "en": "A core marked missing cannot be a control: %s."
+    },
+    {
+      "key": "script.4192a7791fde",
+      "tr": "  %s: doku %.2f mm², %%%.1f yüzdelik DAB OD = %.3f; şimdiki eşikte (%.3f) DAB+ %%%.2f",
+      "en": "  %s: tissue %.2f mm², %%%.1f percentile DAB OD = %.3f; at the current threshold (%.3f) DAB+ %%%.2f"
+    },
+    {
+      "key": "script.10031e211acd",
+      "tr": "(dokusuz: doku eşiğini düşürün)",
+      "en": "(no tissue: lower the tissue threshold)"
+    },
+    {
+      "key": "script.466d41f861ba",
+      "tr": "Kontrol korlarında doku bulunamadı.",
+      "en": "No tissue was found in the control cores."
+    },
+    {
+      "key": "script.ed66637417a9",
+      "tr": "Önerilen DAB eşiği: %.3f OD — bu eşikte hiçbir kontrol korunda DAB+ alan %%%.1f'i aşmaz.",
+      "en": "Suggested DAB threshold: %.3f OD — at this threshold no control core exceeds %%%.1f DAB+ area."
+    },
+    {
+      "key": "script.dbe039e4ee0f",
+      "tr": "Bu bir ölçüm parametresi önerisidir; kontrol seçimi ve kabul edilen oran sizin kararınızdır.",
+      "en": "This is a suggested measurement parameter; the choice of controls and the accepted fraction are your decision."
+    },
+    {
+      "key": "script.c441fde9263c",
+      "tr": " — yeni set \"(%d)\"; önceki ölçümler duruyor",
+      "en": " — new set \"(%d)\"; earlier measurements are kept"
+    },
+    {
+      "key": "script.c071e0d53610",
+      "tr": "%d kor ölçüldü (%d eksik kor atlandı)%s. Boya vektörleri: %s; çözünürlük %.2f µm/piksel; doku eşiği %.3f; DAB eşiği %.3f; kenar halkası %.0f µm.",
+      "en": "%d cores measured (%d missing cores skipped)%s. Stain vectors: %s; resolution %.2f µm/pixel; tissue threshold %.3f; DAB threshold %.3f; edge ring %.0f µm."
+    },
+    {
+      "key": "script.7fdf2bcfb8d2",
+      "tr": "Yazıldı: %s\n  tma_kor_olcum.tsv · tma_olgu_ozet.tsv · tma_parametreler.json (set: %s)",
+      "en": "Written: %s\n  tma_kor_olcum.tsv · tma_olgu_ozet.tsv · tma_parametreler.json (set: %s)"
+    },
+    {
+      "key": "script.d7d8563a342b",
+      "tr": "Görüntü açık değil. Önce bir TMA slaytı açın.",
+      "en": "No image is open. Open a TMA slide first."
+    },
+    {
+      "key": "script.ab242ba33546",
+      "tr": "Görüntünün piksel boyutu (µm) yok. Kor çapı ve alanlar mikrometre gerektirir: önce kalibrasyonu ayarlayın (Image sekmesi → Pixel width/height).",
+      "en": "The image has no pixel size (µm). Core diameter and areas need micrometres: set the calibration first (Image tab → Pixel width/height)."
+    },
+    {
+      "key": "script.105a0463cc9a",
+      "tr": "Bu çalıştırmada tamamlanan adımlar (yazılanlar duruyor):",
+      "en": "Steps completed in this run (what they wrote is kept):"
+    },
+    {
+      "key": "script.fd751779c7c0",
+      "tr": "Bu adımda hiçbir şey yazılmadı.",
+      "en": "Nothing was written in this step."
+    },
+    {
+      "key": "script.4525116c1c0e",
+      "tr": "HATA: bilinmeyen anahtar: %s.",
+      "en": "ERROR: unknown key: %s."
+    },
+    {
+      "key": "script.3d214f8b2713",
+      "tr": "HATA: geçersiz değer: %s.",
+      "en": "ERROR: invalid value: %s."
+    },
+    {
+      "key": "script.e8a54392c36b",
+      "tr": "HATA: adim=izgara,harita,olcum,aktar (bir ya da birkaçı) verin.",
+      "en": "ERROR: give adim=izgara,harita,olcum,aktar (one or more)."
+    },
+    {
+      "key": "script.9cb61e28cb00",
+      "tr": "HATA: sayısal parametrelerden biri geçersiz.",
+      "en": "ERROR: one of the numeric parameters is invalid."
+    },
+    {
+      "key": "script.b1c49e930a4d",
+      "tr": "HATA: izgara adımı için -a cap=<kor çapı mm> gerekli.",
+      "en": "ERROR: the izgara step needs -a cap=<core diameter mm>."
+    },
+    {
+      "key": "script.3713562dd5eb",
+      "tr": "Görüntüde zaten bir TMA ızgarası var. Korumak için adimdan izgarayı çıkarın; değiştirmek için -a izgara=degistir verin (kor adları, olgu kimlikleri ve kor ölçümleri kaybolur).",
+      "en": "The image already has a TMA grid. To keep it, remove izgara from adim; to replace it, give -a izgara=degistir (core names, case IDs and core measurements are lost)."
+    },
+    {
+      "key": "script.b42b43fe1c91",
+      "tr": "Izgara korundu.",
+      "en": "Grid kept."
+    },
+    {
+      "key": "script.7ad6f2f5ef89",
+      "tr": "HATA: -a harita=<dosya> gerekli.",
+      "en": "ERROR: -a harita=<file> is required."
+    },
+    {
+      "key": "script.d3363525de44",
+      "tr": "%d korda farklı bir olgu kimliği zaten var (%s). Yalnız boşları doldurmak için -a olgu=bos, üzerine yazmak için -a olgu=ustune verin.",
+      "en": "%d cores already have a different case ID (%s). To fill only empty ones give -a olgu=bos, to overwrite give -a olgu=ustune."
+    },
+    {
+      "key": "script.29f59ff1aeba",
+      "tr": "Harita: %d satır, %d kor eşleşti, %d kora yazıldı, %d çakışma; dosyada olup ızgarada olmayan: %s",
+      "en": "Map: %d rows, %d cores matched, written to %d cores, %d conflicts; in the file but not in the grid: %s"
+    },
+    {
+      "key": "script.0c116f574280",
+      "tr": "Önce ızgara gerekli.",
+      "en": "A grid is needed first."
+    },
+    {
+      "key": "script.b60e238fddac",
+      "tr": "Görüntü tipi Brightfield (H-DAB) değil. DAB ölçümü için Image sekmesinden tipi ve boya vektörlerini ayarlayın.",
+      "en": "The image type is not Brightfield (H-DAB). For DAB measurement set the type and stain vectors in the Image tab."
+    },
+    {
+      "key": "script.c8a237153392",
+      "tr": "HATA: esik=oner için -a kontrol=A-1;B-2 gerekli.",
+      "en": "ERROR: esik=oner needs -a kontrol=A-1;B-2."
+    },
+    {
+      "key": "script.571557df0671",
+      "tr": "Korlarda bu sihirbazın ölçümleri zaten var. Yeni set eklemek için -a mevcut=ekle, öncekileri değiştirmek için -a mevcut=degistir verin.",
+      "en": "The cores already have measurements from this wizard. To add a new set give -a mevcut=ekle, to replace the earlier ones give -a mevcut=degistir."
+    },
+    {
+      "key": "script.5d53d3474ef5",
+      "tr": "Dışa aktarılacak ölçüm yok: önce olcum adımını çalıştırın.",
+      "en": "Nothing to export: run the olcum step first."
+    },
+    {
+      "key": "script.7878276c5a8b",
+      "tr": "Korlarda %d ölçüm seti var. -a kopyalar=enyeni ya da -a kopyalar=hepsi verin.",
+      "en": "The cores have %d measurement sets. Give -a kopyalar=enyeni or -a kopyalar=hepsi."
+    },
+    {
+      "key": "script.d68d7b89f832",
+      "tr": "TMA analiz sihirbazı",
+      "en": "TMA analysis wizard"
+    },
+    {
+      "key": "script.b91950d23ded",
+      "tr": "Devam",
+      "en": "Continue"
+    },
+    {
+      "key": "script.12dfabc4d1d6",
+      "tr": "İptal (hiçbir şey yazılmaz)",
+      "en": "Cancel (nothing is written)"
+    },
+    {
+      "key": "script.75861689230c",
+      "tr": "İptal edildi; hiçbir şey yazılmadı.",
+      "en": "Cancelled; nothing was written."
+    },
+    {
+      "key": "script.484bab2aec2b",
+      "tr": "Evet, değiştir",
+      "en": "Yes, replace"
+    },
+    {
+      "key": "script.39a8d28c1c6b",
+      "tr": "Vazgeç",
+      "en": "Go back"
+    },
+    {
+      "key": "script.3e5057488154",
+      "tr": "QuPath TMA dearrayer (düzenli dizi)",
+      "en": "QuPath TMA dearrayer (regular array)"
+    },
+    {
+      "key": "script.b2d4c4021266",
+      "tr": "Noktalardan (düzensiz dizi: her korun ortasına bir nokta)",
+      "en": "From points (irregular array: one point in the middle of each core)"
+    },
+    {
+      "key": "script.71b097e6176c",
+      "tr": "Önce satır (A-1)",
+      "en": "Row first (A-1)"
+    },
+    {
+      "key": "script.e79b7242229b",
+      "tr": "Önce sütun (1-A)",
+      "en": "Column first (1-A)"
+    },
+    {
+      "key": "script.c880e776b934",
+      "tr": "Kor çapı (mm)",
+      "en": "Core diameter (mm)"
+    },
+    {
+      "key": "script.5d468034e61e",
+      "tr": "Satır etiketleri",
+      "en": "Row labels"
+    },
+    {
+      "key": "script.6ded61a454ba",
+      "tr": "Sütun etiketleri",
+      "en": "Column labels"
+    },
+    {
+      "key": "script.abe01747547a",
+      "tr": "Etiket sırası",
+      "en": "Label order"
+    },
+    {
+      "key": "script.cf4a26aacddd",
+      "tr": "Yoğunluk eşiği (%)",
+      "en": "Density threshold (%)"
+    },
+    {
+      "key": "script.faaa91fb2e15",
+      "tr": "Sınır ölçeği (%)",
+      "en": "Bounds scale (%)"
+    },
+    {
+      "key": "script.c172200d72c9",
+      "tr": "Izgarayı oluştur",
+      "en": "Build grid"
+    },
+    {
+      "key": "script.53813e4beb2b",
+      "tr": "Yoğunluk ve sınır ölçeği tam sayı olmalı.",
+      "en": "Density threshold and bounds scale must be whole numbers."
+    },
+    {
+      "key": "script.852467875ddf",
+      "tr": "Kor çapı pozitif bir sayı olmalı (mm).",
+      "en": "Core diameter must be a positive number (mm)."
+    },
+    {
+      "key": "script.71d5017c7cb8",
+      "tr": "Bu görüntüde zaten %d korlu bir ızgara var.",
+      "en": "This image already has a grid of %d cores."
+    },
+    {
+      "key": "script.9d3f6bfc2296",
+      "tr": "Mevcut ızgarayı koru, hiçbir şey yapma (varsayılan)",
+      "en": "Keep the current grid, do nothing (default)"
+    },
+    {
+      "key": "script.0b24c7eabc9e",
+      "tr": "Izgarayı değiştir",
+      "en": "Replace the grid"
+    },
+    {
+      "key": "script.b54c193e9f2e",
+      "tr": "Eski kor nesneleri silinir: kor adları, olgu kimlikleri, \"eksik\" işaretleri ve kor ölçümleri kaybolur. Hücre tespitleri ve anotasyonlar silinmez. Devam edilsin mi?",
+      "en": "The old core objects are removed: core names, case IDs, \"missing\" marks and core measurements are lost. Cell detections and annotations are not removed. Continue?"
+    },
+    {
+      "key": "script.ea5367fb6db0",
+      "tr": "Düzenli dizilerde QuPath'in dearrayer'ı yeterlidir. Korlar birbirine değiyor, sıralar kaymış ya da parçalı ise \"Noktalardan\" seçin: Points aracıyla her korun ortasına bir nokta koyun; satırlar yukarıdan aşağıya A, B, …, sütunlar soldan sağa 1, 2, … diye adlandırılır. Kısa satırların sonu \"eksik\" yer tutucu kor alır. Noktalar silinmez.",
+      "en": "QuPath's dearrayer is enough for regular arrays. If cores touch, rows are offset or cores are fragmented, choose \"From points\": put one point in the middle of each core with the Points tool; rows are named A, B, … from top to bottom and columns 1, 2, … from left to right. Short rows get a \"missing\" placeholder core at the end. The points are not removed."
+    },
+    {
+      "key": "script.ef4f04726ee1",
+      "tr": "Kurduktan sonra: kayan korları sürükleyin, boş korları sağ tık → TMA → Set core missing ile işaretleyin, etiketleri TMA haritanızla karşılaştırın.",
+      "en": "Afterwards: drag cores that are off, mark empty cores with right-click → TMA → Set core missing, and compare the labels with your TMA map."
+    },
+    {
+      "key": "script.0db6d1437b3e",
+      "tr": "Harita dosyası seç ve içe aktar…",
+      "en": "Choose a map file and import…"
+    },
+    {
+      "key": "script.135c9e7887e2",
+      "tr": "TMA haritası (CSV/TSV)",
+      "en": "TMA map (CSV/TSV)"
+    },
+    {
+      "key": "script.63393830d702",
+      "tr": "Tablo",
+      "en": "Table"
+    },
+    {
+      "key": "script.317dc77b71c5",
+      "tr": "%d korda dosyadakinden farklı bir olgu kimliği zaten var (ilkleri: %s).",
+      "en": "%d cores already have a case ID that differs from the file (first ones: %s)."
+    },
+    {
+      "key": "script.2b1689f77323",
+      "tr": "Yalnız boş olanları doldur (varsayılan)",
+      "en": "Fill only empty ones (default)"
+    },
+    {
+      "key": "script.a3af6232ac44",
+      "tr": "%d korun olgu kimliği dosyadaki değerle değiştirilecek. Devam edilsin mi?",
+      "en": "The case ID of %d cores will be replaced with the value in the file. Continue?"
+    },
+    {
+      "key": "script.752e74260e83",
+      "tr": "Virgül, noktalı virgül ya da sekmeyle ayrılmış bir tablo seçin. Başlıkta bir kor sütunu (core / kor) ve bir olgu sütunu (Case ID / olgu / hasta) olmalı; kor adları ızgaradaki adlarla birebir aynı olmalı (ör. A-1). Aynı olgunun birden çok koru olabilir.",
+      "en": "Choose a table separated by commas, semicolons or tabs. The header needs a core column (core / kor) and a case column (Case ID / olgu / hasta); core names must match the grid names exactly (e.g. A-1). One case can have several cores."
+    },
+    {
+      "key": "script.64b6ad424f04",
+      "tr": "Çözünürlük (µm/piksel)",
+      "en": "Resolution (µm/pixel)"
+    },
+    {
+      "key": "script.0d59c4ec8934",
+      "tr": "Doku eşiği (OD toplamı)",
+      "en": "Tissue threshold (OD sum)"
+    },
+    {
+      "key": "script.df63cef8a626",
+      "tr": "DAB eşiği (DAB OD)",
+      "en": "DAB threshold (DAB OD)"
+    },
+    {
+      "key": "script.ad5740cdce57",
+      "tr": "Kenar halkası (µm, 0 = yok)",
+      "en": "Edge ring (µm, 0 = none)"
+    },
+    {
+      "key": "script.645170555205",
+      "tr": "Negatif kontrol korları",
+      "en": "Negative control cores"
+    },
+    {
+      "key": "script.3fbc89c7a9e8",
+      "tr": "Kabul edilen DAB+ alan (%)",
+      "en": "Accepted DAB+ area (%)"
+    },
+    {
+      "key": "script.8506a7c73f12",
+      "tr": "Kontrollerden eşik öner",
+      "en": "Suggest threshold from controls"
+    },
+    {
+      "key": "script.eb0b8a6359e7",
+      "tr": "Önerilen eşiği kullan",
+      "en": "Use suggested threshold"
+    },
+    {
+      "key": "script.a632838df633",
+      "tr": "Korları ölç",
+      "en": "Measure cores"
+    },
+    {
+      "key": "script.356a3236b12b",
+      "tr": "Parametrelerden biri sayı değil ya da aralık dışında.",
+      "en": "One of the parameters is not a number or is out of range."
+    },
+    {
+      "key": "script.cb75d56e4595",
+      "tr": "Kontrol kor adlarını yazın (ör. A-1, B-3).",
+      "en": "Type the control core names (e.g. A-1, B-3)."
+    },
+    {
+      "key": "script.ae871c2eda56",
+      "tr": "DAB eşiği alanına önerilen değer yazıldı. Ölçüm için \"Korları ölç\".",
+      "en": "The suggested value was written into the DAB threshold field. To measure, press \"Measure cores\"."
+    },
+    {
+      "key": "script.c99b6e390c28",
+      "tr": "Korlarda bu sihirbazın %d ölçüm seti zaten var.",
+      "en": "The cores already have %d measurement sets from this wizard."
+    },
+    {
+      "key": "script.03035c16202a",
+      "tr": "Yeni set olarak ekle, öncekiler kalsın (varsayılan)",
+      "en": "Add as a new set, keep the earlier ones (default)"
+    },
+    {
+      "key": "script.24ec021373bf",
+      "tr": "Öncekileri değiştir",
+      "en": "Replace the earlier ones"
+    },
+    {
+      "key": "script.612c5443a074",
+      "tr": "Bu sihirbazın korlara yazdığı tüm \"TMA: …\" ölçümleri silinip yeniden yazılacak. Başka ölçümlere dokunulmaz. Devam edilsin mi?",
+      "en": "All \"TMA: …\" measurements this wizard wrote to the cores will be removed and written again. Other measurements are not touched. Continue?"
+    },
+    {
+      "key": "script.276979a43e83",
+      "tr": "Her korda doku pikselleri (OD toplamı ≥ doku eşiği) içinde DAB OD ≥ DAB eşiği olan alanın oranı ölçülür. Görüntünün mevcut boya vektörleri kullanılır; önce Boya vektörleri sihirbazıyla kontrol edin. Eşikler ölçüm parametresidir, klinik eşik değildir. Kenar halkası, kor kenarındaki kesim/boyama artefaktını dışarıda bırakmak içindir.",
+      "en": "In each core, among tissue pixels (OD sum ≥ tissue threshold), the fraction of area with DAB OD ≥ DAB threshold is measured. The image's current stain vectors are used; check them first with the Stain vectors wizard. The thresholds are measurement parameters, not clinical cut-offs. The edge ring leaves out cutting/staining artefacts at the core edge."
+    },
+    {
+      "key": "script.b2845a1338db",
+      "tr": "Eşik önerisi: her kontrol korunda doku içindeki DAB OD dağılımının (100 − kabul edilen %) yüzdeliği alınır; en büyüğü önerilir. Öneri yalnız \"Önerilen eşiği kullan\" ile alana yazılır.",
+      "en": "Threshold suggestion: in each control core the (100 − accepted %) percentile of the DAB OD distribution in tissue is taken; the largest is suggested. The suggestion goes into the field only with \"Use suggested threshold\"."
+    },
+    {
+      "key": "script.30affc72ba5b",
+      "tr": "TSV ve JSON olarak dışa aktar",
+      "en": "Export as TSV and JSON"
+    },
+    {
+      "key": "script.5b572e132760",
+      "tr": "Dışa aktarılacak ölçüm yok: önce \"Korları ölç\".",
+      "en": "Nothing to export: press \"Measure cores\" first."
+    },
+    {
+      "key": "script.0d306580ba20",
+      "tr": "Korlarda %d ölçüm seti var.",
+      "en": "The cores have %d measurement sets."
+    },
+    {
+      "key": "script.16789a2f2dc9",
+      "tr": "Yalnız en yeni seti yaz (varsayılan)",
+      "en": "Write only the newest set (default)"
+    },
+    {
+      "key": "script.608bb2c56b7f",
+      "tr": "Tüm setleri yaz (Set sütunuyla)",
+      "en": "Write all sets (with a Set column)"
+    },
+    {
+      "key": "script.12b906deabb5",
+      "tr": "Proje klasöründe exports/<tarih_saat>/ altına üç dosya yazılır: kor başına ölçüm, olgu başına özet (birleşik DAB+ % = toplam DAB+ alan / toplam doku alanı) ve parametreler. Her seferinde yeni klasör açılır; hiçbir dosyanın üzerine yazılmaz. Eksik korlar tabloda kalır ama özete girmez.",
+      "en": "Three files are written under exports/<date_time>/ in the project folder: per-core measurements, a per-case summary (pooled DAB+ % = total DAB+ area / total tissue area) and the parameters. A new folder is created each time; no file is overwritten. Missing cores stay in the table but are left out of the summary."
+    },
+    {
+      "key": "script.81f0d91ca266",
+      "tr": "1 · Izgara",
+      "en": "1 · Grid"
+    },
+    {
+      "key": "script.57415d1655a8",
+      "tr": "2 · Harita",
+      "en": "2 · Map"
+    },
+    {
+      "key": "script.31a2cba4fa0e",
+      "tr": "3 · DAB alanı",
+      "en": "3 · DAB area"
+    },
+    {
+      "key": "script.3671f65dc156",
+      "tr": "4 · Dışa aktar",
+      "en": "4 · Export"
+    },
+    {
+      "key": "script.ec837e68ad7c",
+      "tr": "Durumu yenile",
+      "en": "Refresh status"
+    },
+    {
+      "key": "script.7fe5eb86c06f",
+      "tr": "Günlüğü kopyala",
+      "en": "Copy log"
+    },
+    {
+      "key": "script.b98bbb3d8268",
+      "tr": "QuPath Atölye Betikleri · yalnızca ölçüm · araştırma/eğitim amaçlı",
+      "en": "QuPath Workshop Scripts · measurement only · research/education use"
     }
   ],
   "source_contracts": {
@@ -31792,6 +32318,10 @@
           "record": "docs/english-coverage-2026-11-15.md"
         }
       ]
+    },
+    "yardimci-tma-sihirbaz.groovy": {
+      "revision": "661a6c567406888874e4a17a2f02e20631f5d9d6",
+      "sha256": "5190b8e2f4d86b0d103d41f8072a42392b50c16ffe0c656ff28cf5eba565ebb3"
     }
   }
 }
