@@ -112,7 +112,7 @@ def computeState = { ->
     if (imageData != null) {
         def cal = imageData.getServer().getPixelCalibration()
         double px = cal.getPixelWidthMicrons()
-        st.calibrated = (px > 0)
+        st.calibrated = cal.hasPixelSizeMicrons()
         st.curPx = px
         st.curStr = st.calibrated ? String.format(java.util.Locale.US, "%.4f µm/px", px) : workshopText('script.9975ef479ae0', 'tanımsız (NaN)')
     }
@@ -242,8 +242,9 @@ render = { ->
                         try { qupath.lib.gui.QuPathGUI.getInstance()?.setSelectedTool(qupath.lib.gui.viewer.tools.PathTools.LINE) } catch (Throwable t2) {}
                     }
                     def existing = findLine()
-                    if (existing != null && existing.getROI().getLength() > 0) {
-                        lineRef.set(existing); lenPxRef.set((Double) existing.getROI().getLength()); step.set('RULER_LEN')
+                    double existingLenPx = existing == null ? 0d : existing.getROI().getLength()
+                    if (Double.isFinite(existingLenPx) && existingLenPx > 0) {
+                        lineRef.set(existing); lenPxRef.set(existingLenPx); step.set('RULER_LEN')
                     } else { step.set('RULER_DRAW') }
                     render()
                 }, workshopText('script.6dd5c9b203f8', 'Bilinen uzunlukta bir çizgi çizip ölçerek µm/px hesaplar'), 'PENCIL'),
@@ -272,9 +273,9 @@ render = { ->
                 errLbl.setStyle('-fx-text-fill: -qp-script-error-color;')
                 errLbl.setText(workshopText('script.2c9572cb5c23', '⚠ Sayısal bir µm/px değeri girin (ör. 0.26).')); return
             }
-            if (!(px > 0)) {
+            if (!Double.isFinite(px) || px <= 0) {
                 errLbl.setStyle('-fx-text-fill: -qp-script-error-color;')
-                errLbl.setText(workshopText('script.f14cafe989d7', '⚠ Piksel boyutu pozitif olmalı.')); return
+                errLbl.setText(workshopText('script.f14cafe989d7', '⚠ Piksel boyutu sonlu ve pozitif olmalı.')); return
             }
             if ((px < 0.05 || px > 2.0) && !directWarnedRef.get()) {
                 directWarnedRef.set(true)
@@ -313,7 +314,7 @@ render = { ->
                     return
                 }
                 double lenPx = line.getROI().getLength()
-                if (!(lenPx > 0)) {
+                if (!Double.isFinite(lenPx) || lenPx <= 0) {
                     statusLbl.setStyle('-fx-text-fill: -qp-script-error-color;')
                     statusLbl.setText(workshopText('script.746d02e261f4', '⚠ Çizginin uzunluğu sıfır görünüyor; daha uzun bir çizgi çizin.'))
                     return
@@ -351,11 +352,15 @@ render = { ->
                 errLbl.setStyle('-fx-text-fill: -qp-script-error-color;')
                 errLbl.setText(workshopText('script.5d59e28e32fd', '⚠ Sayısal bir uzunluk (µm) girin.')); return
             }
-            if (!(realUm > 0)) {
+            if (!Double.isFinite(realUm) || realUm <= 0) {
                 errLbl.setStyle('-fx-text-fill: -qp-script-error-color;')
-                errLbl.setText(workshopText('script.1a8b3e6dff9f', '⚠ Uzunluk pozitif olmalı.')); return
+                errLbl.setText(workshopText('script.1a8b3e6dff9f', '⚠ Uzunluk sonlu ve pozitif olmalı.')); return
             }
             double newPx = realUm / lenPx
+            if (!Double.isFinite(newPx) || newPx <= 0) {
+                errLbl.setStyle('-fx-text-fill: -qp-script-error-color;')
+                errLbl.setText(workshopText('script.f14cafe989d7', '⚠ Piksel boyutu sonlu ve pozitif olmalı.')); return
+            }
             newPxRef.set((Double) newPx)
             methodNoteRef.set(String.format(java.util.Locale.US, 'Cetvel: %.1f µm ÷ %.1f px', realUm, lenPx))
             prevStrRef.set(s.curStr)

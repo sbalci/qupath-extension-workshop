@@ -893,8 +893,8 @@
     },
     {
       "key": "script.f14cafe989d7",
-      "tr": "⚠ Piksel boyutu pozitif olmalı.",
-      "en": "⚠ Pixel size must be positive."
+      "tr": "⚠ Piksel boyutu sonlu ve pozitif olmalı.",
+      "en": "⚠ Pixel size must be finite and positive."
     },
     {
       "key": "script.b21d18036299",
@@ -968,8 +968,8 @@
     },
     {
       "key": "script.1a8b3e6dff9f",
-      "tr": "⚠ Uzunluk pozitif olmalı.",
-      "en": "⚠ Length must be positive."
+      "tr": "⚠ Uzunluk sonlu ve pozitif olmalı.",
+      "en": "⚠ Length must be finite and positive."
     },
     {
       "key": "script.fce072b8dc88",
@@ -30145,7 +30145,7 @@
     },
     "yardimci-kalibrasyon.groovy": {
       "revision": "6c648c9c95b7d3cefe35588d2420554dcf87ddc3",
-      "sha256": "646035dee1105c287ec385d4125e3b8a87955d51a1f5bd5555c08b46028ec0c8",
+      "sha256": "0ba5675da7ec7404b4967d3b79db98bc5d88f514fda693aa2aa6559657693478",
       "expressions": [
         {
           "original": "\"ℹ Bu görüntü ZATEN kalibre: ${s.curStr}.\\n\\n\"",
@@ -30166,6 +30166,12 @@
           "previous_sha256": "5cf681acb55f6690ab28377e17d595c68c6add6cb215a0ed031d6accac1d3dce",
           "sha256": "646035dee1105c287ec385d4125e3b8a87955d51a1f5bd5555c08b46028ec0c8",
           "record": "docs/english-coverage-2026-11-15.md"
+        },
+        {
+          "revision": "1c097bd881bcd2183f2bdf9e2f4418deaa25aa93",
+          "previous_sha256": "646035dee1105c287ec385d4125e3b8a87955d51a1f5bd5555c08b46028ec0c8",
+          "sha256": "0ba5675da7ec7404b4967d3b79db98bc5d88f514fda693aa2aa6559657693478",
+          "record": "src/test/groovy/io/github/sbalci/qupath/workshop/CalibrationRegressionTest.groovy"
         }
       ]
     },
