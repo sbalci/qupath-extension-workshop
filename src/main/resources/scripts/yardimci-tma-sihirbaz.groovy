@@ -5,7 +5,8 @@
  *
  * Tek pencerede dört adım:
  *   1. Izgara   — düzenli dizilerde QuPath'in TMA dearrayer'ı; düzensiz dizilerde her korun
- *                 ortasına konan noktalardan (Points aracı) kor ızgarası.
+ *                 beklenen yuvasına konan noktalardan (Points aracı) kor ızgarası. Boş yuvalar
+ *                 için ayrı "TMA missing" adlı bir nokta anotasyonu kullanılır.
  *   2. Harita   — kor adı → olgu kimliği (Case ID) eşlemesini bir CSV/TSV dosyasından okur.
  *   3. DAB alanı — her kor için doku alanı, DAB-pozitif alan, DAB-pozitif % ve ortalama DAB OD.
  *                 İsteğe bağlı kenar halkası ve negatif kontrol korlarından eşik ÖNERİSİ.
@@ -24,6 +25,7 @@
  * Başsız kip (QuPath console):
  *   -a adim=izgara,harita,olcum,aktar  (sırayla çalışır)
  *   -a yontem=dearray|nokta  -a cap=<mm>  -a satir=A-D  -a sutun=1-7  -a sira=satir|sutun
+ *   Nokta yönteminde -a satir ve -a sutun zorunlu; boş yuvaları "TMA missing" ile işaretleyin.
  *   -a yogunluk=5  -a olcek=105  -a izgara=koru|degistir
  *   -a harita=<dosya>  -a olgu=bos|ustune
  *   -a cozunurluk=2.0  -a doku=0.10  -a dab=0.20  -a kenar=0  -a mevcut=ekle|degistir
@@ -86,15 +88,12 @@ def existingSets = { List cores ->
     cores.each { c -> c.getMeasurementList().getNames().each { n -> int i = measSetIndex(n, MEAS_PCT); if (i > 0) sets << i } }
     return sets
 }
-// Satır etiketleri: 26'ya kadar harf, fazlası için sayı.
-def rowLabelList = { int n ->
-    if (n <= 26) return (0..<n).collect { String.valueOf((char) (((int) ('A' as char)) + it)) }
-    return (1..n).collect { String.valueOf(it) }
-}
-// Noktalardan ızgara: satırlar y'ye göre (sıra ortalamasına uzaklık > 0.5 çap ise yeni satır),
-// her satır x'e göre sıralanır; kısa satırların sonu "eksik" yer tutucu korla doldurulur.
-def gridFromPoints = { List pts, double dPx ->
+// Expected labels come from the physical layout. Never infer missing slots from spacing.
+def gridFromPoints = { List pts, double dPx, List rowLabels, List colLabels, boolean rowFirst ->
     if (pts.isEmpty()) return [error: 'empty']
+    if (!Double.isFinite(dPx) || dPx <= 0d ||
+            pts.any { !Double.isFinite((double) it[0]) || !Double.isFinite((double) it[1]) })
+        return [error: 'coordinates']
     def dups = []
     for (int i = 0; i < pts.size(); i++) for (int j = i + 1; j < pts.size(); j++) {
         if (Math.hypot((double) pts[i][0] - (double) pts[j][0], (double) pts[i][1] - (double) pts[j][1]) < 0.5d * dPx) dups << [pts[i], pts[j]]
@@ -109,20 +108,21 @@ def gridFromPoints = { List pts, double dPx ->
         cur << p; sumY += (double) p[1]
     }
     if (!cur.isEmpty()) rows << cur
-    int width = (int) rows.collect { it.size() }.max()
-    def rl = rowLabelList(rows.size())
+    int width = colLabels.size()
+    def counts = rows.collect { it.size() }
+    if (rows.size() != rowLabels.size() || counts.any { it != width })
+        return [error: 'layout', perRow: counts]
+    def sortedRows = rows.collect { r -> r.sort(false) { (double) it[0] } }
+    if (sortedRows.any { r -> r.indices.drop(1).any { i -> (double) r[i][0] <= (double) r[i - 1][0] } })
+        return [error: 'coordinates']
     def cells = []
-    rows.eachWithIndex { r, ri ->
-        def sr = r.sort(false) { (double) it[0] }
-        double ry = (double) (r.collect { (double) it[1] }.sum()) / r.size()
-        for (int ci = 0; ci < width; ci++) {
-            boolean missing = ci >= sr.size()
-            double cx = missing ? (double) sr[-1][0] + (ci - sr.size() + 1) * dPx : (double) sr[ci][0]
-            double cy = missing ? ry : (double) sr[ci][1]
-            cells << [name: rl[ri] + '-' + (ci + 1), x: cx, y: cy, missing: missing]
+    sortedRows.eachWithIndex { r, ri ->
+        r.eachWithIndex { p, ci ->
+            String name = rowFirst ? rowLabels[ri] + '-' + colLabels[ci] : colLabels[ci] + '-' + rowLabels[ri]
+            cells << [name: name, x: (double) p[0], y: (double) p[1], missing: p[2] == true]
         }
     }
-    return [cells: cells, width: width, height: rows.size(), perRow: rows.collect { it.size() }]
+    return [cells: cells, width: width, height: rows.size(), perRow: counts]
 }
 // Yüzdelik: histogramda (100 − e). yüzdeliğin ÜST sınırı → bu eşikte pozitif oran ≤ e.
 def percentileUpper = { long[] hist, double pct ->
@@ -159,7 +159,8 @@ def gridStatus = { hierarchy ->
 def pointsOf = { hierarchy ->
     def pts = []
     hierarchy.getAnnotationObjects().findAll { it.getROI() != null && it.getROI().isPoint() }.each { a ->
-        a.getROI().getAllPoints().each { p -> pts << [p.getX(), p.getY()] }
+        boolean missing = (a.getName() ?: '').trim().equalsIgnoreCase('TMA missing')
+        a.getROI().getAllPoints().each { p -> pts << [p.getX(), p.getY(), missing] }
     }
     return pts
 }
@@ -172,13 +173,25 @@ def coresFromCells = { List cells, double dPx, def plane ->
     }
 }
 
+def labelsOk = { String s -> s != null && s.trim().matches('[A-Za-z0-9 \\-]+') }
+
 // Izgara oluşturma — çağıran ÖNCE izgara kararını almış olmalı (koru → buraya gelinmez).
-def buildGridFromPoints = { imageData, double diamMm ->
+def buildGridFromPoints = { imageData, double diamMm, String rowsLbl, String colsLbl, boolean rowFirst ->
+    if (!labelsOk(rowsLbl) || !labelsOk(colsLbl))
+        return [ok: false, msg: workshopText('script.701cbe8c0a01', 'Nokta yöntemi için beklenen satır ve sütun etiketlerini girin (ör. A-B ve 1-3). Hiçbir şey yazılmadı.')]
+    def rows = PathObjectTools.parseTMALabelString(rowsLbl.trim()) as List
+    def cols = PathObjectTools.parseTMALabelString(colsLbl.trim()) as List
+    if ([rows, cols].any { labels -> !labels || labels.toSet().size() != labels.size() || labels.any { !(it ==~ /[A-Za-z0-9]+/) } })
+        return [ok: false, msg: workshopText('script.701cbe8c0a01', 'Nokta yöntemi için beklenen satır ve sütun etiketlerini girin (ör. A-B ve 1-3). Hiçbir şey yazılmadı.')]
     def h = imageData.getHierarchy()
     double pxUm = imageData.getServer().getPixelCalibration().getAveragedPixelSizeMicrons()
     double dPx = diamMm * 1000d / pxUm
     def pts = pointsOf(h)
-    def res = gridFromPoints(pts, dPx)
+    def res = gridFromPoints(pts, dPx, rows, cols, rowFirst)
+    if (res.error == 'coordinates')
+        return [ok: false, msg: workshopText('script.701cbe8c0a02', 'Kor çapını ve noktaların konumlarını kontrol edin; sütun sırası belirlenemedi. Hiçbir şey yazılmadı.')]
+    if (res.error == 'layout')
+        return [ok: false, msg: String.format(java.util.Locale.US, workshopText('script.701cbe8c0a03', 'Beklenen %d satır × %d sütun; bulunan satır başına nokta: %s. Boş yuvalar da dahil her yuvaya bir nokta koyun; boş yuvaların anotasyon adı TMA missing olmalı. Hiçbir şey yazılmadı.'), rows.size(), cols.size(), res.perRow.join(', '))]
     if (res.error == 'empty') return [ok: false, msg: workshopText('script.00bb7ea82fb1', 'Görüntüde nokta yok. Points aracıyla her korun ortasına bir nokta koyun, sonra yeniden deneyin.')]
     if (res.error == 'duplicate') {
         def p = res.pairs[0]
@@ -190,7 +203,6 @@ def buildGridFromPoints = { imageData, double diamMm ->
     return [ok: true, msg: String.format(java.util.Locale.US, workshopText('script.f83ef9f33892', 'Noktalardan ızgara kuruldu: %d nokta → %d satır × %d sütun (%d eksik yer tutucu). Satır başına kor: %s. Etiketleri TMA haritanızla karşılaştırın.'), pts.size(), (int) res.height, (int) res.width, miss, res.perRow.join(', '))]
 }
 
-def labelsOk = { String s -> s != null && s.trim().matches('[A-Za-z0-9 \\-]+') }
 
 def runDearrayer = { imageData, double diamMm, String rowsLbl, String colsLbl, boolean rowFirst, int density, int bounds ->
     if (!labelsOk(rowsLbl) || !labelsOk(colsLbl)) return [ok: false, msg: workshopText('script.7ea5c0280f90', 'Satır/sütun etiketleri yalnız harf, rakam, boşluk ve tire içerebilir (ör. A-J, 1-16). Hiçbir şey yazılmadı.')]
@@ -446,7 +458,7 @@ if (isHeadless) {
             }
             def r = (am.yontem ?: 'nokta') == 'dearray'
                 ? runDearrayer(imageData, cap, am.satir ?: 'A-J', am.sutun ?: '1-16', (am.sira ?: 'satir') == 'satir', dens, bnd)
-                : buildGridFromPoints(imageData, cap)
+                : buildGridFromPoints(imageData, cap, am.satir, am.sutun, (am.sira ?: 'satir') == 'satir')
             if (!r.ok) { stop(r.msg); return }
             log << r.msg
         } else if (st == 'harita') {
@@ -565,7 +577,7 @@ javafx.application.Platform.runLater {
     // ── Sekme 1: Izgara ──
     def tgMethod = new javafx.scene.control.ToggleGroup()
     def rbDearray = new javafx.scene.control.RadioButton(workshopText('script.3e5057488154', 'QuPath TMA dearrayer (düzenli dizi)'))
-    def rbPoints = new javafx.scene.control.RadioButton(workshopText('script.b2d4c4021266', 'Noktalardan (düzensiz dizi: her korun ortasına bir nokta)'))
+    def rbPoints = new javafx.scene.control.RadioButton(workshopText('script.b2d4c4021266', 'Noktalardan (boş yuvalar dahil her yuvaya bir nokta)'))
     rbDearray.setToggleGroup(tgMethod); rbPoints.setToggleGroup(tgMethod); rbDearray.setSelected(true)
     def fDiam = field('1.0', 6), fRows = field('A-J', 8), fCols = field('1-16', 8), fDens = field('5', 4), fBounds = field('105', 4)
     def cbOrder = new javafx.scene.control.ComboBox(javafx.collections.FXCollections.observableArrayList(workshopText('script.71b097e6176c', 'Önce satır (A-1)'), workshopText('script.e79b7242229b', 'Önce sütun (1-A)')))
@@ -577,7 +589,7 @@ javafx.application.Platform.runLater {
     gGrid.addRow(3, lbl(workshopText('script.abe01747547a', 'Etiket sırası')), cbOrder)
     gGrid.addRow(4, lbl(workshopText('script.cf4a26aacddd', 'Yoğunluk eşiği (%)')), fDens)
     gGrid.addRow(5, lbl(workshopText('script.faaa91fb2e15', 'Sınır ölçeği (%)')), fBounds)
-    def syncMethod = { boolean d -> [fRows, fCols, cbOrder, fDens, fBounds].each { it.setDisable(!d) } }
+    def syncMethod = { boolean d -> [fDens, fBounds].each { it.setDisable(!d) } }
     rbDearray.setOnAction({ syncMethod(true) }); rbPoints.setOnAction({ syncMethod(false) })
     def btnGrid = new javafx.scene.control.Button(workshopText('script.c172200d72c9', 'Izgarayı oluştur'))
     actionButtons << btnGrid
@@ -589,7 +601,9 @@ javafx.application.Platform.runLater {
             boolean rowFirst = cbOrder.getSelectionModel().getSelectedIndex() == 0
             background({ runDearrayer(d, diam, rows, cols, rowFirst, dens, bnd) }, { r -> say(r.msg) })
         } else {
-            background({ buildGridFromPoints(d, diam) }, { r -> say(r.msg) })
+            String rows = fRows.getText(), cols = fCols.getText()
+            boolean rowFirst = cbOrder.getSelectionModel().getSelectedIndex() == 0
+            background({ buildGridFromPoints(d, diam, rows, cols, rowFirst) }, { r -> say(r.msg) })
         }
     }
     btnGrid.setOnAction({
@@ -606,7 +620,7 @@ javafx.application.Platform.runLater {
         } else doGrid(d, diam)
     })
     def tabGrid = new javafx.scene.layout.VBox(8,
-        lbl(workshopText('script.ea5367fb6db0', 'Düzenli dizilerde QuPath\'in dearrayer\'ı yeterlidir. Korlar birbirine değiyor, sıralar kaymış ya da parçalı ise "Noktalardan" seçin: Points aracıyla her korun ortasına bir nokta koyun; satırlar yukarıdan aşağıya A, B, …, sütunlar soldan sağa 1, 2, … diye adlandırılır. Kısa satırların sonu "eksik" yer tutucu kor alır. Noktalar silinmez.')),
+        lbl(workshopText('script.ea5367fb6db0', 'Nokta yönteminde fiziksel haritadaki satır ve sütun etiketlerini girin. Points aracıyla her yuvaya bir nokta koyun. Boş yuvaları, anotasyon adı TMA missing olan ayrı bir nokta anotasyonunda işaretleyin. Izgara boşlukları tahmin etmez; noktalar silinmez.')),
         rbDearray, rbPoints, gGrid, btnGrid,
         lbl(workshopText('script.ef4f04726ee1', 'Kurduktan sonra: kayan korları sürükleyin, boş korları sağ tık → TMA → Set core missing ile işaretleyin, etiketleri TMA haritanızla karşılaştırın.')))
     tabGrid.setStyle('-fx-padding: 10;')
