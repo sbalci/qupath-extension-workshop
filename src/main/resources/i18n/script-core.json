@@ -29815,7 +29815,7 @@
     },
     "tumor-ici-ki67.groovy": {
       "revision": "cdb47e2c49bffdd7f1c060edd8261aad673f9076",
-      "sha256": "9f10d0d7484bc5941c045ab199f11b1d7065b5e85349551f524b4c3d94719eeb",
+      "sha256": "ad887229a56020fe0ef5f4ebf85556ac10f0783a87745c83206443df2496bba1",
       "expressions": [
         {
           "original": "\"Bu adım atölye eklentisini gerektirir. Menüden çalıştırın:\\n${where}\"",
@@ -29908,6 +29908,12 @@
           "previous_sha256": "d43197e26e7b8c9b0d2f158fda531dfff69288975239b76fa32c45228982970c",
           "sha256": "9f10d0d7484bc5941c045ab199f11b1d7065b5e85349551f524b4c3d94719eeb",
           "record": "docs/english-coverage-2026-11-15.md"
+        },
+        {
+          "revision": "661a6c567406888874e4a17a2f02e20631f5d9d6",
+          "previous_sha256": "9f10d0d7484bc5941c045ab199f11b1d7065b5e85349551f524b4c3d94719eeb",
+          "sha256": "ad887229a56020fe0ef5f4ebf85556ac10f0783a87745c83206443df2496bba1",
+          "record": "docs/qupath-api-compatibility-2026-12-boundary.md"
         }
       ]
     },
@@ -30109,7 +30115,7 @@
     },
     "sitoplazmik-boya.groovy": {
       "revision": "cdb47e2c49bffdd7f1c060edd8261aad673f9076",
-      "sha256": "2aedd7e8300fc704f182416d7f51e6113049ce33b67ae4bd7f73d5a2c2d8e049",
+      "sha256": "54d31ec767810016a66b35c7be575a2e283dc6f8742f44966130cb8545f529f5",
       "baseline_reviews": [
         {
           "revision": "30c1f81d651d74f9f4004e642a1ab45fd28c72fb",
@@ -30140,6 +30146,12 @@
           "previous_sha256": "fd4360fbfc8ed86ab9db337c8a8e1e479261e0446e45c8ac4947e668e6c267d1",
           "sha256": "2aedd7e8300fc704f182416d7f51e6113049ce33b67ae4bd7f73d5a2c2d8e049",
           "record": "docs/accuracy-contract-review-2026-11-16.md"
+        },
+        {
+          "revision": "661a6c567406888874e4a17a2f02e20631f5d9d6",
+          "previous_sha256": "2aedd7e8300fc704f182416d7f51e6113049ce33b67ae4bd7f73d5a2c2d8e049",
+          "sha256": "54d31ec767810016a66b35c7be575a2e283dc6f8742f44966130cb8545f529f5",
+          "record": "docs/qupath-api-compatibility-2026-12-boundary.md"
         }
       ]
     },
@@ -31299,7 +31311,7 @@
     },
     "er-pr-hscore.groovy": {
       "revision": "53c98af1479cb43943fb6fd26a8a4ef231061ff3",
-      "sha256": "b10d469865dcfc92e493ebe1c4139fa9e29990f4404afb2eebdc68a4cdf79faa",
+      "sha256": "c7434171747de5c0de0082316c578c5fcfbb907dad4f45ca48eb29da3af79380",
       "baseline_reviews": [
         {
           "revision": "9d5bc70c2277c9ef91a23360f994d9578bb96d50",
@@ -31330,6 +31342,12 @@
           "previous_sha256": "6aa292feac7a3eeacfd50bc29ec1b73b6744118480f6f0c142e6aa40932846c1",
           "sha256": "b10d469865dcfc92e493ebe1c4139fa9e29990f4404afb2eebdc68a4cdf79faa",
           "record": "docs/accuracy-contract-review-2026-11-16.md"
+        },
+        {
+          "revision": "661a6c567406888874e4a17a2f02e20631f5d9d6",
+          "previous_sha256": "b10d469865dcfc92e493ebe1c4139fa9e29990f4404afb2eebdc68a4cdf79faa",
+          "sha256": "c7434171747de5c0de0082316c578c5fcfbb907dad4f45ca48eb29da3af79380",
+          "record": "docs/qupath-api-compatibility-2026-12-boundary.md"
         }
       ]
     },
@@ -31397,7 +31415,7 @@
     },
     "nukleer-boya.groovy": {
       "revision": "53c98af1479cb43943fb6fd26a8a4ef231061ff3",
-      "sha256": "66d44f0fa7de6647f555840c3bf82fb69b4b0ec61257152d69a90bf9500a5acd",
+      "sha256": "496aca6f4b860f1137213c97c7146108724d208dd9830608f6ea84f96f470ee2",
       "baseline_reviews": [
         {
           "revision": "9d5bc70c2277c9ef91a23360f994d9578bb96d50",
@@ -31428,6 +31446,12 @@
           "previous_sha256": "a8b956dee14ce2b0beae6103dd9d45b0c3bfac1cb8627d58e3eba4edd3ca495f",
           "sha256": "66d44f0fa7de6647f555840c3bf82fb69b4b0ec61257152d69a90bf9500a5acd",
           "record": "docs/accuracy-contract-review-2026-11-16.md"
+        },
+        {
+          "revision": "661a6c567406888874e4a17a2f02e20631f5d9d6",
+          "previous_sha256": "66d44f0fa7de6647f555840c3bf82fb69b4b0ec61257152d69a90bf9500a5acd",
+          "sha256": "496aca6f4b860f1137213c97c7146108724d208dd9830608f6ea84f96f470ee2",
+          "record": "docs/qupath-api-compatibility-2026-12-boundary.md"
         }
       ]
     },
@@ -31531,7 +31555,7 @@
     },
     "yardimci-entegre-od.groovy": {
       "revision": "53c98af1479cb43943fb6fd26a8a4ef231061ff3",
-      "sha256": "c00a5d12f77e24b2990d33d90c7e0a61fa19c9044d357f5b21c0ba2b37150890",
+      "sha256": "8c78354798c123a2d39508e2343d10d92192c59ecedd8e6b0bbffe546ddc672e",
       "baseline_reviews": [
         {
           "revision": "3d10305046a7781d249eb41df56f79ee479f6524",
@@ -31544,6 +31568,12 @@
           "previous_sha256": "8b4aed5b05b52aef1f59cead3d801511e45c95409d475d3a6fb5b4f9baee36ca",
           "sha256": "c00a5d12f77e24b2990d33d90c7e0a61fa19c9044d357f5b21c0ba2b37150890",
           "record": "docs/english-coverage-2026-11-15.md"
+        },
+        {
+          "revision": "661a6c567406888874e4a17a2f02e20631f5d9d6",
+          "previous_sha256": "c00a5d12f77e24b2990d33d90c7e0a61fa19c9044d357f5b21c0ba2b37150890",
+          "sha256": "8c78354798c123a2d39508e2343d10d92192c59ecedd8e6b0bbffe546ddc672e",
+          "record": "docs/qupath-api-compatibility-2026-12-boundary.md"
         }
       ]
     },
