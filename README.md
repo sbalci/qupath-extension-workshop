@@ -1,6 +1,13 @@
 <img src="assets/logo.svg" alt="Patologlar için QuPath Atölyesi" width="320">
 
-# qupath-extension-workshop
+# QuPath Workshop Extension for Digital Pathology
+
+Open-source QuPath tools for whole-slide image analysis in pathology education and research. Start with the [synthetic cell-counting example](docs/first-run.md), then explore cell detection, Ki-67 and other immunohistochemistry measurements, tumor–stroma analysis, and reproducible exports.
+
+Dijital patoloji eğitimi ve araştırmaları için açık kaynaklı QuPath eklentisi. Tüm kesit görüntülerinde hücre sayımı, İHK ölçümü, tümör ve stroma ayrımı ile ölçümleri dışa aktarmak için Türkçe ve İngilizce araçlar sunar.
+
+- [Türkçe QuPath eğitimi](https://atolye.patoloji.dev/) · [English QuPath workshop](https://atolye.patoloji.dev/en/)
+- [Install from GitHub Releases](https://github.com/sbalci/qupath-extension-workshop/releases) · [Cite the extension](https://doi.org/10.5281/zenodo.20375397)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20375397.svg)](https://doi.org/10.5281/zenodo.20375397)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
