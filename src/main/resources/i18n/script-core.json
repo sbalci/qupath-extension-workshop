@@ -29423,8 +29423,23 @@
     },
     {
       "key": "script.b2d4c4021266",
-      "tr": "Noktalardan (düzensiz dizi: her korun ortasına bir nokta)",
-      "en": "From points (irregular array: one point in the middle of each core)"
+      "tr": "Noktalardan (boş yuvalar dahil her yuvaya bir nokta)",
+      "en": "From points (one point per position, including gaps)"
+    },
+    {
+      "key": "script.701cbe8c0a01",
+      "tr": "Geçersiz satır veya sütun etiketi. Tek bir aralık (A-B, 01-03) ya da boşlukla ayrılmış etiketler (01 03 05) kullanın. Hiçbir şey yazılmadı.",
+      "en": "Invalid row or column labels. Use one range (A-B, 01-03) or space-separated labels (01 03 05). Nothing was written."
+    },
+    {
+      "key": "script.701cbe8c0a02",
+      "tr": "Kor çapını ve noktaların konumlarını kontrol edin; sütun sırası belirlenemedi. Hiçbir şey yazılmadı.",
+      "en": "Check the core diameter and point positions; column order could not be determined. Nothing was written."
+    },
+    {
+      "key": "script.701cbe8c0a03",
+      "tr": "Beklenen %d satır × %d sütun; bulunan satır başına nokta: %s. Boş yuvalar da dahil her yuvaya bir nokta koyun; boş yuvaların anotasyon adı TMA missing olmalı. Hiçbir şey yazılmadı.",
+      "en": "Expected %d rows × %d columns; points found per row: %s. Mark every position, including gaps; use the annotation name TMA missing for empty positions. Nothing was written."
     },
     {
       "key": "script.71b097e6176c",
@@ -29503,8 +29518,8 @@
     },
     {
       "key": "script.ea5367fb6db0",
-      "tr": "Düzenli dizilerde QuPath'in dearrayer'ı yeterlidir. Korlar birbirine değiyor, sıralar kaymış ya da parçalı ise \"Noktalardan\" seçin: Points aracıyla her korun ortasına bir nokta koyun; satırlar yukarıdan aşağıya A, B, …, sütunlar soldan sağa 1, 2, … diye adlandırılır. Kısa satırların sonu \"eksik\" yer tutucu kor alır. Noktalar silinmez.",
-      "en": "QuPath's dearrayer is enough for regular arrays. If cores touch, rows are offset or cores are fragmented, choose \"From points\": put one point in the middle of each core with the Points tool; rows are named A, B, … from top to bottom and columns 1, 2, … from left to right. Short rows get a \"missing\" placeholder core at the end. The points are not removed."
+      "tr": "Nokta yönteminde fiziksel haritadaki satır ve sütun etiketlerini girin. Points aracıyla her yuvaya bir nokta koyun. Boş yuvaları, anotasyon adı TMA missing olan ayrı bir nokta anotasyonunda işaretleyin. Izgara boşlukları tahmin etmez; noktalar silinmez.",
+      "en": "In point mode, enter the physical map’s row and column labels. Use the Points tool to mark every position. Mark empty positions in a separate point annotation named TMA missing. The grid does not guess gaps; the points are not removed."
     },
     {
       "key": "script.ef4f04726ee1",
@@ -32327,7 +32342,21 @@
     },
     "yardimci-tma-sihirbaz.groovy": {
       "revision": "661a6c567406888874e4a17a2f02e20631f5d9d6",
-      "sha256": "5190b8e2f4d86b0d103d41f8072a42392b50c16ffe0c656ff28cf5eba565ebb3"
+      "sha256": "8de966157ee36871bd2b5eb5a6b8e6215a2c9269b5f6b6edbd06c92f9c8b0bc3",
+      "revision_history": [
+        {
+          "revision": "fa9b353ee0d6eb883b631efe9d35664a7cae1a0f",
+          "previous_sha256": "5190b8e2f4d86b0d103d41f8072a42392b50c16ffe0c656ff28cf5eba565ebb3",
+          "sha256": "8a826f30a76764b10d7b8b4bdca2ba9b49bdb7190baaa07bc9f5d934a3efbeba",
+          "record": "docs/tma-point-grid.md"
+        },
+        {
+          "revision": "62caf89df5ebd3ab62273450fb67168ceae12e10",
+          "previous_sha256": "8a826f30a76764b10d7b8b4bdca2ba9b49bdb7190baaa07bc9f5d934a3efbeba",
+          "sha256": "8de966157ee36871bd2b5eb5a6b8e6215a2c9269b5f6b6edbd06c92f9c8b0bc3",
+          "record": "docs/tma-point-grid.md"
+        }
+      ]
     }
   }
 }

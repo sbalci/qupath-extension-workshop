@@ -5,6 +5,7 @@ import qupath.lib.objects.PathObjects
 import qupath.lib.objects.hierarchy.DefaultTMAGrid
 import qupath.lib.objects.hierarchy.PathObjectHierarchy
 import qupath.lib.regions.ImagePlane
+import qupath.lib.roi.ROIs
 
 /** TMA analysis wizard (yardimci-tma-sihirbaz.groovy, 2026-12-05). Runs the production closures against
  * QuPath core objects; no GUI, no image server, no slide.
@@ -30,12 +31,15 @@ def MEAS_BASES  = [MEAS_TISSUE, MEAS_POS, MEAS_PCT, MEAS_MEAN, MEAS_TDAB, MEAS_T
 def HIST_BIN = 0.002d
 def HIST_N   = 1500
 '''
-    static final List PURE = ['measSetIndex', 'measName', 'existingSets', 'rowLabelList', 'gridFromPoints',
+    static final List PURE = ['measSetIndex', 'measName', 'existingSets', 'gridFromPoints',
                               'percentileUpper', 'planCaseIds', 'gridCores']
 
     static def run(Map vars, List names, String tail) {
         def all = [workshopText: { String k, String f -> f }] + vars
-        String code = CONSTANTS + names.collect { SafetyRegressionTest.closure(FILE, it) }.join('\n')
+        String code = '''import qupath.lib.objects.PathObjects
+import qupath.lib.objects.PathObjectTools
+import qupath.lib.objects.hierarchy.DefaultTMAGrid
+''' + CONSTANTS + names.collect { SafetyRegressionTest.closure(FILE, it) }.join('\n')
         SafetyRegressionTest.shell(all).evaluate(code + '\n' + tail)
     }
     static def pure(Map vars = [:], String tail) { run(vars, PURE, tail) }
@@ -59,30 +63,105 @@ def b = 'TMA: DAB+ alan %'
         assert r[10] == 'TMA: DAB+ alan %' && r[11] == 'TMA: DAB+ alan % (3)'
     }
 
-    void testRowLabels() {
-        def r = pure('[rowLabelList(4), rowLabelList(26)[-1], rowLabelList(27)[0], rowLabelList(27)[-1]]')
-        assert r[0] == ['A', 'B', 'C', 'D'] && r[1] == 'Z' && r[2] == '1' && r[3] == '27'
+    static def addPoint(PathObjectHierarchy h, double x, double y, String name = null) {
+        def point = PathObjects.createAnnotationObject(ROIs.createPointsROI(x, y, ImagePlane.getDefaultPlane()))
+        if (name != null) point.setName(name)
+        h.addObject(point)
+        point
     }
 
-    void testGridFromStaggeredPointsPadsShortRowsWithMissing() {
-        // 3 rows, d = 100 px; row B is offset by 30 px in y per core (staggered) and is one core short.
-        def pts = [[100, 100], [210, 95], [320, 108],
-                   [90, 230], [205, 245],
-                   [100, 400], [200, 395], [310, 410]]
-        def r = pure([pts: pts], 'gridFromPoints(pts, 100d)')
-        assert r.width == 3 && r.height == 3 && r.perRow == [3, 2, 3]
-        assert r.cells*.name == ['A-1', 'A-2', 'A-3', 'B-1', 'B-2', 'B-3', 'C-1', 'C-2', 'C-3']
-        assert r.cells.findAll { it.missing }*.name == ['B-3']
-        def b3 = r.cells.find { it.name == 'B-3' }
-        assert b3.x == 305d                                 // one diameter right of the last real core in row B
-        assert r.cells.find { it.name == 'A-2' }.x == 210d  // real cores keep their own centre
-        assert pts.size() == 8 && pts[0] == [100, 100]       // the input point list is not reordered
+    static Map build(PathObjectHierarchy h, String rows = 'A-B', String cols = '1-3', boolean rowFirst = true) {
+        def calibration = new Expando(getAveragedPixelSizeMicrons: { 1d })
+        def server = new Expando(getPixelCalibration: { calibration })
+        def image = new Expando(getHierarchy: { h }, getServer: { server })
+        run([image: image, rows: rows, cols: cols, rowFirst: rowFirst],
+                PURE + ['pointLabels', 'pointsOf', 'coresFromCells', 'buildGridFromPoints'],
+                'buildGridFromPoints(image, 0.08d, rows, cols, rowFirst)') as Map
+    }
+
+    void testUnmarkedInteriorGapLeavesExistingGridUntouched() {
+        def h = gridHierarchy()
+        def prior = h.getTMAGrid()
+        prior.getTMACore('A-1').setCaseID('EXISTING')
+        [[100, 100], [300, 100], [100, 300], [200, 300], [300, 300]].each { x, y -> addPoint(h, x, y) }
+        def result = build(h)
+        assert !result.ok && result.msg.contains('2, 3')
+        assert h.getTMAGrid().is(prior)
+        assert prior.getTMACore('A-1').getCaseID() == 'EXISTING'
+    }
+
+    void testMarkedInteriorGapRetainsPhysicalPositionAndDonorIdentity() {
+        def h = new PathObjectHierarchy()
+        [[300, 300], [300, 100], [100, 100], [100, 300], [200, 300]].each { x, y -> addPoint(h, x, y) }
+        addPoint(h, 200, 100, 'TMA missing')
+        assert build(h).ok
+        def grid = h.getTMAGrid()
+        assert grid.getGridWidth() == 3 && grid.getGridHeight() == 2
+        assert grid.getTMACore('A-2').isMissing() && grid.getTMACore('A-2').getROI().getCentroidX() == 200d
+        def actualThird = grid.getTMACore('A-3')
+        assert !actualThird.isMissing() && actualThird.getROI().getCentroidX() == 300d
+        def donors = ['A-1': 'DONOR-1', 'A-2': 'DONOR-2', 'A-3': 'DONOR-3']
+        def plan = pure([donors: donors], "planCaseIds(donors, [:], 'bos')")
+        grid.getTMACoreList().each { c -> if (plan.write.containsKey(c.getName())) c.setCaseID(plan.write[c.getName()]) }
+        assert actualThird.getCaseID() == 'DONOR-3'
+        assert h.getAnnotationObjects().size() == 6
+    }
+
+    void testLayoutRequiresLabelsAndDetectsMissingEntireColumn() {
+        def h = new PathObjectHierarchy()
+        [[100, 100], [300, 100], [100, 300], [300, 300]].each { x, y -> addPoint(h, x, y) }
+        assert !build(h, null).ok
+        assert !build(h).ok && h.getTMAGrid() == null
+        assert build(h, 'C-D', '3-4', false).ok
+        assert h.getTMAGrid().getTMACoreList()*.getName() == ['3-C', '4-C', '3-D', '4-D']
+        assert !h.getTMAGrid().getTMACoreList().any { it.isMissing() }
+    }
+
+    void testPointLabelsRejectMalformedRangesAndKeepExactListLabels() {
+        def invalid = ['01-03-05', '01-', '-03', '1--3', 'A-3', 'AA-AC', 'A-c', 'A-C E', '01 01', '1-2147483647', '2147483647-2147483648']
+        def results = run([invalid: invalid], ['pointLabels'], 'invalid.collect { pointLabels(it) }')
+        assert results.every { it == [] }
+        def valid = ['A-C', 'c-a', '01-03', '03-01', '01 03 05', 'AA AB', 'C04']
+        results = run([valid: valid], ['pointLabels'], 'valid.collect { pointLabels(it) }')
+        assert results == [['A', 'B', 'C'], ['c', 'b', 'a'], ['01', '02', '03'], ['03', '02', '01'],
+                           ['01', '03', '05'], ['AA', 'AB'], ['C04']]
+    }
+
+    void testMalformedRangeLeavesGridUntouchedAndExplicitLabelsImportCorrectDonors() {
+        def h = gridHierarchy()
+        def prior = h.getTMAGrid()
+        addPoint(h, 100, 100); addPoint(h, 200, 100); addPoint(h, 300, 100)
+        assert !build(h, 'A', '01-03-05').ok
+        assert h.getTMAGrid().is(prior)
+        assert build(h, 'A', '01 03 05').ok
+
+        // Run the actual headless import branch on the newly built QuPath grid.
+        String source = SafetyRegressionTest.source(FILE)
+        String marker = "} else if (st == 'harita') {"
+        int start = source.indexOf(marker) + marker.length()
+        int end = source.indexOf("} else if (st == 'olcum') {", start)
+        assert start >= marker.length() && end > start
+        String constants = source.readLines().findAll { it.startsWith('def CORE_COLS') || it.startsWith('def CASE_COLS') }.join('\n')
+        File csv = File.createTempFile('tma-donor-map-', '.csv')
+        try {
+            csv.setText('core,case\nA-01,DONOR-01\nA-03,DONOR-03\nA-05,DONOR-05\n', 'UTF-8')
+            def log = []
+            def stop = { message -> throw new AssertionError(message.toString()) }
+            run([h: h, am: [harita: csv.absolutePath], log: log, stop: stop], PURE,
+                constants + '\n' + SafetyRegressionTest.closure(FILE, 'readMap') + '\n' + source.substring(start, end))
+            assert log.size() == 1
+            def imported = h.getTMAGrid().getTMACoreList().collect { c ->
+                [c.getName(), c.getROI().getCentroidX(), c.getCaseID()]
+            }
+            assert imported == [['A-01', 100d, 'DONOR-01'], ['A-03', 200d, 'DONOR-03'], ['A-05', 300d, 'DONOR-05']]
+        } finally { csv.delete() }
     }
 
     void testGridFromPointsRefusesDuplicatesAndEmpty() {
-        def dup = pure([pts: [[100, 100], [130, 110], [300, 100]]], 'gridFromPoints(pts, 100d)')
+        def call = "gridFromPoints(pts, 100d, ['A'], ['1', '2', '3'], true)"
+        def dup = pure([pts: [[100, 100, false], [130, 110, true], [300, 100, false]]], call)
         assert dup.error == 'duplicate' && dup.pairs.size() == 1
-        assert pure([pts: []], 'gridFromPoints(pts, 100d)').error == 'empty'
+        assert pure([pts: []], call).error == 'empty'
     }
 
     void testPercentileUpperGivesThresholdWithAtMostEPercentAbove() {
@@ -178,7 +257,8 @@ def b = 'TMA: DAB+ alan %'
         assert headless > 0 && gui > headless
         String hl = s.substring(headless, gui)
         // headless: an existing grid stops unless izgara is given, before any grid is built
-        assert hl.indexOf("if (am.izgara == null) { stop(") < hl.indexOf('buildGridFromPoints(imageData, cap)')
+        int guard = hl.indexOf("if (am.izgara == null) { stop(")
+        assert guard >= 0 && guard < hl.indexOf('buildGridFromPoints(imageData, cap, am.satir, am.sutun,')
         assert hl.indexOf("if (!plan.conflicts.isEmpty() && am.olgu == null) { stop(") < hl.indexOf('c.setCaseID(plan.write')
         assert hl.indexOf("if (am.mevcut == null) { stop(") < hl.indexOf('measureAll(imageData')
         assert hl.indexOf("if (sets.size() > 1 && am.kopyalar == null) { stop(") < hl.indexOf('exportAll(imageData')
