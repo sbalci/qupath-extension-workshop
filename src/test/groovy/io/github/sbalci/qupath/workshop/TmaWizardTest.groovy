@@ -75,7 +75,7 @@ def b = 'TMA: DAB+ alan %'
         def server = new Expando(getPixelCalibration: { calibration })
         def image = new Expando(getHierarchy: { h }, getServer: { server })
         run([image: image, rows: rows, cols: cols, rowFirst: rowFirst],
-                PURE + ['labelsOk', 'pointsOf', 'coresFromCells', 'buildGridFromPoints'],
+                PURE + ['pointLabels', 'pointsOf', 'coresFromCells', 'buildGridFromPoints'],
                 'buildGridFromPoints(image, 0.08d, rows, cols, rowFirst)') as Map
     }
 
@@ -115,6 +115,46 @@ def b = 'TMA: DAB+ alan %'
         assert build(h, 'C-D', '3-4', false).ok
         assert h.getTMAGrid().getTMACoreList()*.getName() == ['3-C', '4-C', '3-D', '4-D']
         assert !h.getTMAGrid().getTMACoreList().any { it.isMissing() }
+    }
+
+    void testPointLabelsRejectMalformedRangesAndKeepExactListLabels() {
+        def invalid = ['01-03-05', '01-', '-03', '1--3', 'A-3', 'AA-AC', 'A-c', 'A-C E', '01 01', '1-2147483647', '2147483647-2147483648']
+        def results = run([invalid: invalid], ['pointLabels'], 'invalid.collect { pointLabels(it) }')
+        assert results.every { it == [] }
+        def valid = ['A-C', 'c-a', '01-03', '03-01', '01 03 05', 'AA AB', 'C04']
+        results = run([valid: valid], ['pointLabels'], 'valid.collect { pointLabels(it) }')
+        assert results == [['A', 'B', 'C'], ['c', 'b', 'a'], ['01', '02', '03'], ['03', '02', '01'],
+                           ['01', '03', '05'], ['AA', 'AB'], ['C04']]
+    }
+
+    void testMalformedRangeLeavesGridUntouchedAndExplicitLabelsImportCorrectDonors() {
+        def h = gridHierarchy()
+        def prior = h.getTMAGrid()
+        addPoint(h, 100, 100); addPoint(h, 200, 100); addPoint(h, 300, 100)
+        assert !build(h, 'A', '01-03-05').ok
+        assert h.getTMAGrid().is(prior)
+        assert build(h, 'A', '01 03 05').ok
+
+        // Run the actual headless import branch on the newly built QuPath grid.
+        String source = SafetyRegressionTest.source(FILE)
+        String marker = "} else if (st == 'harita') {"
+        int start = source.indexOf(marker) + marker.length()
+        int end = source.indexOf("} else if (st == 'olcum') {", start)
+        assert start >= marker.length() && end > start
+        String constants = source.readLines().findAll { it.startsWith('def CORE_COLS') || it.startsWith('def CASE_COLS') }.join('\n')
+        File csv = File.createTempFile('tma-donor-map-', '.csv')
+        try {
+            csv.setText('core,case\nA-01,DONOR-01\nA-03,DONOR-03\nA-05,DONOR-05\n', 'UTF-8')
+            def log = []
+            def stop = { message -> throw new AssertionError(message.toString()) }
+            run([h: h, am: [harita: csv.absolutePath], log: log, stop: stop], PURE,
+                constants + '\n' + SafetyRegressionTest.closure(FILE, 'readMap') + '\n' + source.substring(start, end))
+            assert log.size() == 1
+            def imported = h.getTMAGrid().getTMACoreList().collect { c ->
+                [c.getName(), c.getROI().getCentroidX(), c.getCaseID()]
+            }
+            assert imported == [['A-01', 100d, 'DONOR-01'], ['A-03', 200d, 'DONOR-03'], ['A-05', 300d, 'DONOR-05']]
+        } finally { csv.delete() }
     }
 
     void testGridFromPointsRefusesDuplicatesAndEmpty() {

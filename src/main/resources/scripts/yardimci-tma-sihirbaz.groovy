@@ -175,14 +175,33 @@ def coresFromCells = { List cells, double dPx, def plane ->
 
 def labelsOk = { String s -> s != null && s.trim().matches('[A-Za-z0-9 \\-]+') }
 
+// A range is one token with exactly two compatible endpoints. QuPath otherwise
+// ignores extra dash tokens and falls back to the first character of invalid endpoints.
+def pointLabels = { String spec ->
+    String value = spec?.trim()
+    if (!value) return []
+    if (!value.contains('-')) {
+        def list = value.split(/\s+/) as List
+        return list.every { it ==~ /[A-Za-z0-9]+/ } && list.toSet().size() == list.size() ? list : []
+    }
+    boolean numeric = value ==~ /[0-9]{1,10}-[0-9]{1,10}/
+    boolean letters = value ==~ /(?:[A-Z]-[A-Z]|[a-z]-[a-z])/
+    if (!numeric && !letters) return []
+    if (numeric) {
+        def ends = value.split('-').collect { it.toLong() }
+        // Bound the call before QuPath allocates an array or parses an int.
+        if (ends.any { it > Integer.MAX_VALUE } || Math.abs(ends[0] - ends[1]) >= 10000) return []
+    }
+    def list = PathObjectTools.parseTMALabelString(value) as List
+    return list.every { it ==~ /[A-Za-z0-9]+/ } && list.toSet().size() == list.size() ? list : []
+}
+
 // Izgara oluşturma — çağıran ÖNCE izgara kararını almış olmalı (koru → buraya gelinmez).
 def buildGridFromPoints = { imageData, double diamMm, String rowsLbl, String colsLbl, boolean rowFirst ->
-    if (!labelsOk(rowsLbl) || !labelsOk(colsLbl))
-        return [ok: false, msg: workshopText('script.701cbe8c0a01', 'Nokta yöntemi için beklenen satır ve sütun etiketlerini girin (ör. A-B ve 1-3). Hiçbir şey yazılmadı.')]
-    def rows = PathObjectTools.parseTMALabelString(rowsLbl.trim()) as List
-    def cols = PathObjectTools.parseTMALabelString(colsLbl.trim()) as List
-    if ([rows, cols].any { labels -> !labels || labels.toSet().size() != labels.size() || labels.any { !(it ==~ /[A-Za-z0-9]+/) } })
-        return [ok: false, msg: workshopText('script.701cbe8c0a01', 'Nokta yöntemi için beklenen satır ve sütun etiketlerini girin (ör. A-B ve 1-3). Hiçbir şey yazılmadı.')]
+    def rows = pointLabels(rowsLbl)
+    def cols = pointLabels(colsLbl)
+    if (!rows || !cols)
+        return [ok: false, msg: workshopText('script.701cbe8c0a01', 'Geçersiz satır veya sütun etiketi. Tek bir aralık (A-B, 01-03) ya da boşlukla ayrılmış etiketler (01 03 05) kullanın. Hiçbir şey yazılmadı.')]
     def h = imageData.getHierarchy()
     double pxUm = imageData.getServer().getPixelCalibration().getAveragedPixelSizeMicrons()
     double dPx = diamMm * 1000d / pxUm

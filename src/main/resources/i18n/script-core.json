@@ -29428,8 +29428,8 @@
     },
     {
       "key": "script.701cbe8c0a01",
-      "tr": "Nokta yöntemi için beklenen satır ve sütun etiketlerini girin (ör. A-B ve 1-3). Hiçbir şey yazılmadı.",
-      "en": "Enter the expected row and column labels for point mode (for example A-B and 1-3). Nothing was written."
+      "tr": "Geçersiz satır veya sütun etiketi. Tek bir aralık (A-B, 01-03) ya da boşlukla ayrılmış etiketler (01 03 05) kullanın. Hiçbir şey yazılmadı.",
+      "en": "Invalid row or column labels. Use one range (A-B, 01-03) or space-separated labels (01 03 05). Nothing was written."
     },
     {
       "key": "script.701cbe8c0a02",
@@ -32342,12 +32342,18 @@
     },
     "yardimci-tma-sihirbaz.groovy": {
       "revision": "661a6c567406888874e4a17a2f02e20631f5d9d6",
-      "sha256": "8a826f30a76764b10d7b8b4bdca2ba9b49bdb7190baaa07bc9f5d934a3efbeba",
+      "sha256": "8de966157ee36871bd2b5eb5a6b8e6215a2c9269b5f6b6edbd06c92f9c8b0bc3",
       "revision_history": [
         {
           "revision": "fa9b353ee0d6eb883b631efe9d35664a7cae1a0f",
           "previous_sha256": "5190b8e2f4d86b0d103d41f8072a42392b50c16ffe0c656ff28cf5eba565ebb3",
           "sha256": "8a826f30a76764b10d7b8b4bdca2ba9b49bdb7190baaa07bc9f5d934a3efbeba",
+          "record": "docs/tma-point-grid.md"
+        },
+        {
+          "revision": "62caf89df5ebd3ab62273450fb67168ceae12e10",
+          "previous_sha256": "8a826f30a76764b10d7b8b4bdca2ba9b49bdb7190baaa07bc9f5d934a3efbeba",
+          "sha256": "8de966157ee36871bd2b5eb5a6b8e6215a2c9269b5f6b6edbd06c92f9c8b0bc3",
           "record": "docs/tma-point-grid.md"
         }
       ]
