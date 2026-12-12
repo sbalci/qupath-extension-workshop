@@ -30073,7 +30073,7 @@
     },
     "membran-boya.groovy": {
       "revision": "cdb47e2c49bffdd7f1c060edd8261aad673f9076",
-      "sha256": "eac1f830ce6898b43ecd6c71e4774fdd0e91230b124d95ae04fe51b8752f24a0",
+      "sha256": "98edc7b65b65f5049b1d69635fe87f0862176e2df024324fc9798f136e4aebb1",
       "baseline_reviews": [
         {
           "revision": "9d5bc70c2277c9ef91a23360f994d9578bb96d50",
@@ -30104,6 +30104,12 @@
           "previous_sha256": "6b4b4baa55f8268c2dcf12eb2132594c40d4fa7c3fba1b2bb2045962aa023703",
           "sha256": "eac1f830ce6898b43ecd6c71e4774fdd0e91230b124d95ae04fe51b8752f24a0",
           "record": "docs/accuracy-contract-review-2026-11-16.md"
+        },
+        {
+          "revision": "a3c5fe68ac83c2a8974d952ba615569fc0bc5c17",
+          "previous_sha256": "eac1f830ce6898b43ecd6c71e4774fdd0e91230b124d95ae04fe51b8752f24a0",
+          "sha256": "98edc7b65b65f5049b1d69635fe87f0862176e2df024324fc9798f136e4aebb1",
+          "record": "docs/reference-comment-review-2026-12-12.md"
         }
       ]
     },

@@ -23,6 +23,9 @@ The review record for the behaviour changes is `docs/ask-first-review-2026-11-15
 ### Changed — English mode
 - About 4,170 more strings in 101 script windows follow the language setting (dialogs, labels, guidance, status, errors and result text); the catalog now holds 5,589 paired strings. Log output, data names, values that code compares as text, and the anonymisation wizard stay Turkish. See `docs/english-coverage-2026-11-15.md`.
 
+### Changed — references
+- *Membran boya (HER2)* script header cites Grillini et al., *Histopathology* 2026 (doi:10.1111/his.70326): QuPath whole-slide FRα scoring in tubo-ovarian high-grade serous carcinoma, a published example of a membranous marker scored by cell proportion at a cut-off.
+
 ### Changed — menu
 - **Tümör/Stroma** is a submenu: the wizard, *Adım 1 — Model eğit* and *Adım 2 — Alan ölçümü*. The two step scripts were bundled before but had no menu entry.
 - *Atipik sınıflandırma — Sanofi EFTD (kapılı)* is no longer permanently greyed out. When access to the gated model is missing the wizard shows the steps to obtain it; a Hugging Face login done in an ordinary command window is now picked up.
