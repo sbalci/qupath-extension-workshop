@@ -36,6 +36,7 @@
  *   • Piksel H-score betiği (Sara McArdle): github.com/saramcardle/Image-Analysis-Scripts
  *   • Yöntem makalesi: Ram et al., PLoS One 2021 — doi.org/10.1371/journal.pone.0245638
  *   • Membran bütünlüğü sınırı: Sode et al., Histopathology 2023 — doi.org/10.1111/his.14877
+ *   • Hücre oranı eşikli membranöz örnek (FRα, over HGSC): Grillini et al., Histopathology 2026 — doi.org/10.1111/his.70326
  *   • Cellpose builder JavaDoc: biop.github.io/qupath-extension-cellpose
  *   • Watershed plugin: javadoc/docs/qupath/imagej/detect/cells/WatershedCellMembraneDetection
  */
