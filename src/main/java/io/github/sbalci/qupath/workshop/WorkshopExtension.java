@@ -168,7 +168,8 @@ public class WorkshopExtension implements QuPathExtension, GitHubProject {
             new ScriptEntry("WSInfer çıkarım denetimi (kurulum · kalibrasyon · sınıf adları)", "yardimci-wsinfer-denetim.groovy"),
             new ScriptEntry("Sıralı yoğun odak seçici (top-N)",                          "yardimci-hotspot-sirali.groovy"),
             new ScriptEntry("Entegre DAB OD (alan × OD)",                                "yardimci-entegre-od.groovy"),
-            new ScriptEntry("TMA analiz sihirbazı (ızgara · harita · DAB alanı)",        "yardimci-tma-sihirbaz.groovy")
+            new ScriptEntry("TMA analiz sihirbazı (ızgara · harita · DAB alanı)",        "yardimci-tma-sihirbaz.groovy"),
+            new ScriptEntry("Sınıflandırıcı başarım ölçütleri (dengeli doğruluk · MCC)", "yardimci-siniflandirici-olcutleri.groovy", false, false)
         )),
         new ScriptGroup("Uzamsal analiz", "group.util.spatial", List.of(
             new ScriptEntry("Yapıya uzaklık (sınıra mesafe)",    "yardimci-yapi-uzaklik.groovy"),
