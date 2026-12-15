@@ -150,9 +150,35 @@ if (selectedAnnotations.isEmpty()) {
 def scopeAnno = selectedAnnotations[0]
 def scopeROI = scopeAnno.getROI()
 
+// ImageRegion can round a negative fractional origin to zero. Reject invalid
+// samples before conversion, since clipping would change the measured area.
+def checkedImageRegion = { imageServer, sampleROI ->
+    double x = sampleROI.getBoundsX()
+    double y = sampleROI.getBoundsY()
+    double w = sampleROI.getBoundsWidth()
+    double h = sampleROI.getBoundsHeight()
+    int z = sampleROI.getZ()
+    int t = sampleROI.getT()
+    if (!Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(w) || !Double.isFinite(h) ||
+            x < 0 || y < 0 || w <= 0 || h <= 0 ||
+            x + w > imageServer.getWidth() || y + h > imageServer.getHeight() ||
+            z < 0 || z >= imageServer.nZSlices() || t < 0 || t >= imageServer.nTimepoints())
+        return null
+    return qupath.lib.regions.ImageRegion.createInstance(sampleROI)
+}
+def requestRegion = checkedImageRegion(server, scopeROI)
+if (requestRegion == null) {
+    def msg = workshopText('script.f14ef1da87e7', 'Görüntü düzlemi içinde geçerli bir alan seçin. Piksel okunmadı.')
+    if (isHeadless) println "HATA: ${msg}" else Dialogs.showErrorMessage(workshopText('script.d948ad756f4c', 'Bölge sınırı'), msg)
+    return
+}
+
 // Kapsam içindeki alt deteksiyonların sınıflarını topla
 def childDetections = QP.getDetectionObjects().findAll { det ->
-    det.getPathClass() != null && scopeROI.getGeometry().intersects(det.getROI().getGeometry())
+    def detROI = det.getROI()
+    det.getPathClass() != null && detROI != null &&
+        detROI.getZ() == scopeROI.getZ() && detROI.getT() == scopeROI.getT() &&
+        scopeROI.getGeometry().intersects(detROI.getGeometry())
 }
 def classNames = childDetections.collect { it.getPathClass().toString() }.unique().sort()
 
@@ -179,24 +205,6 @@ if (dabStain == null || !((dabStain.getName() ?: '').toLowerCase(java.util.Local
 }
 
 // Kapsam bölgesini downsample'lı görüntü olarak oku
-// QuPath 0.8 rejects out-of-bounds readRegion requests. Validate the selected
-// quantitative ROI before ImageRegion.createInstance() can truncate a fractional
-// negative origin. Do not clip silently: the scope ROI is also the IOD/mm² denominator.
-double requestMinX = scopeROI.getBoundsX() as double
-double requestMinY = scopeROI.getBoundsY() as double
-double requestMaxX = requestMinX + (scopeROI.getBoundsWidth() as double)
-double requestMaxY = requestMinY + (scopeROI.getBoundsHeight() as double)
-int requestZ = scopeROI.getZ() as int
-int requestT = scopeROI.getT() as int
-if (requestMinX < 0.0d || requestMinY < 0.0d ||
-        requestMaxX > server.getWidth() || requestMaxY > server.getHeight() ||
-        requestZ < 0 || requestZ >= server.nZSlices() ||
-        requestT < 0 || requestT >= server.nTimepoints()) {
-    def msg = 'Seçili alan lam sınırlarını aşıyor; görüntü dışı piksel okunmadı. / Selected ROI extends outside slide bounds; no pixels were read.'
-    if (isHeadless) println "HATA: ${msg}" else Dialogs.showErrorMessage('Bölge sınırı / ROI bounds', msg)
-    return
-}
-def requestRegion = qupath.lib.regions.ImageRegion.createInstance(scopeROI)
 def request = qupath.lib.regions.RegionRequest.createInstance(
     server.getPath(), DOWNSAMPLE, requestRegion)
 def img = server.readRegion(request)

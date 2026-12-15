@@ -1,34 +1,40 @@
 # QuPath image-region boundary compatibility — December 2026
 
-This branch addresses the stricter image-region validation introduced on the QuPath development branch for 0.8 while preserving the extension's QuPath 0.6/0.7 API floor.
-
 ## Scope
 
-The affected workshop reads are quantitative or calibration-sensitive:
+Seven standalone stain-vector readers use the same validation before sampling a selected area.
 
 - `er-pr-hscore.groovy`
+- `membran-boya.groovy`
 - `nukleer-boya.groovy`
 - `sitoplazmik-boya.groovy`
 - `tumor-ici-ki67.groovy`
-- `yardimci-entegre-od.groovy`
+- `yardimci-immun-yogunluk.groovy`
+- `yardimci-mitoz-phh3.groovy`
 
-The November tile-export fixes already constrain tile origins and dimensions, so this change does not duplicate that exporter logic.
+The integrated OD reader, `yardimci-entegre-od.groovy`, validates the selected scope before inspecting detection geometries. It includes only detections on the same z slice and time point as the scope. The separate tile exporter already constrains tile origins and dimensions.
 
 ## Compatibility rule
 
-Before calling `ImageServer.readRegion()`, each changed path checks the ROI's original floating-point bounds and z/t plane against the server dimensions. The check deliberately happens before `ImageRegion.createInstance(roi)`, because QuPath 0.6/0.7 convert a slightly negative fractional origin such as `-0.25` to integer `0`.
+Check finite coordinates, positive dimensions, original floating-point bounds and the z/t plane before calling `ImageRegion.createInstance(roi)`. QuPath 0.6 and 0.7 can convert a fractional origin such as −0.25 to integer zero. Reject an invalid selection before reading pixels. Clipping would change the sample while leaving the original area denominator in place.
 
-Out-of-bounds quantitative regions are **rejected, not clipped**. Silent clipping would change the sampled pixels while leaving the user's ROI, area denominator, and interpretation unchanged.
+A valid request can end exactly at the right or bottom edge. Preserve the original downsample and plane. The scripts use the QuPath 0.6 API and require no extension-specific helper when run as loose scripts. The Turkish fallback and English translation both explain that no pixels were read.
 
-The implementation uses only APIs present in QuPath 0.6/0.7 (`ROI`, `ImageRegion`, `RegionRequest`, `ImageServer`) and does not call the new 0.8 `ServerTools.checkRegionWithinBounds*` helpers. This also avoids depending on the current development-branch `checkRegionWithinBounds` implementation while it is still unreleased.
+## Regression checks
 
-## Validation
+Run the tests with `./gradlew test --tests '*ImageRegionBoundarySafetyTest'`. The shared test loader reads the working tree by default. Set `WORKSHOP_SCRIPT_JAR` to an absolute JAR path and use `--rerun-tasks` to exercise the packaged scripts.
 
-`ImageRegionBoundarySafetyTest` checks:
+The tests execute the production blocks that build requests and call a recording `ImageServer`. They exercise 14 invalid samples for each of the eight readers, including nonfinite values, fractional overruns, empty dimensions and invalid planes. They require zero reads for invalid samples and exactly one read on a valid lower-right edge at z=1, t=2. The OD test also checks that overlapping detections on different planes cannot trigger a read or contribute a class.
 
-1. the fractional-negative-origin case that integer conversion can hide;
-2. raw x/y/max bounds and z/t checks in all four stain-vector readers;
-3. replacement of ROI-overload `RegionRequest` creation with a validated `ImageRegion`;
-4. reject-not-clip behavior for integrated OD.
+## Local compatibility check · 15 December 2026
 
-Runtime acceptance should still be performed on QuPath 0.6.0 and 0.7.0, plus an isolated 0.8 development build, before changing the supported-version declaration.
+The same packaged test blocks passed against QuPath core 0.6.0, 0.7.0 and the isolated 0.8.0-20261120.095356-11 snapshot. The snapshot used 0.7.0 host dependencies including its OpenSlide extension. Each run checked the loaded QuPath core JAR and parsed all eight complete Groovy scripts.
+
+A separate read-only probe used the [workshop's public OSF teaching slide](https://doi.org/10.17605/OSF.IO/V7MJQ) `images/Ki-67.svs` through `OpenslideImageServer`. The probe passed actual read requests through a recording proxy to that server. For each script and core version it exercised two rectangles on the default plane, starting 64 pixels from the right and bottom edges.
+
+| Requested width × height | Observed result |
+| --- | --- |
+| 64.25 × 64 | No server reads |
+| 64 × 64 | One read per script. The stain readers returned 64 × 64 pixels and integrated OD returned 32 × 32 pixels at downsample 2. |
+
+This check covered image reads. It did not exercise GUI interactions, clinical scoring or a full QuPath 0.8 application. Supported versions and release metadata are unchanged.
