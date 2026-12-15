@@ -167,7 +167,9 @@ public class WorkshopExtension implements QuPathExtension, GitHubProject {
             new ScriptEntry("WSInfer karo özeti (sınıf alanı / %)",                      "yardimci-wsinfer-ozet.groovy"),
             new ScriptEntry("WSInfer çıkarım denetimi (kurulum · kalibrasyon · sınıf adları)", "yardimci-wsinfer-denetim.groovy"),
             new ScriptEntry("Sıralı yoğun odak seçici (top-N)",                          "yardimci-hotspot-sirali.groovy"),
-            new ScriptEntry("Entegre DAB OD (alan × OD)",                                "yardimci-entegre-od.groovy")
+            new ScriptEntry("Entegre DAB OD (alan × OD)",                                "yardimci-entegre-od.groovy"),
+            new ScriptEntry("TMA analiz sihirbazı (ızgara · harita · DAB alanı)",        "yardimci-tma-sihirbaz.groovy"),
+            new ScriptEntry("Sınıflandırıcı başarım ölçütleri (dengeli doğruluk · MCC)", "yardimci-siniflandirici-olcutleri.groovy", false, false)
         )),
         new ScriptGroup("Uzamsal analiz", "group.util.spatial", List.of(
             new ScriptEntry("Yapıya uzaklık (sınıra mesafe)",    "yardimci-yapi-uzaklik.groovy"),
@@ -175,6 +177,7 @@ public class WorkshopExtension implements QuPathExtension, GitHubProject {
             new ScriptEntry("En yakın komşu mesafesi",           "yardimci-nn-mesafe.groovy"),
             new ScriptEntry("Yoğunluk haritası",                 "yardimci-yogunluk-haritasi.groovy"),
             new ScriptEntry("Kesişim alanı (örtüşme)",           "yardimci-kesisim-alani.groovy"),
+            new ScriptEntry("Çoklu gözlemci anotasyon uzlaşısı (Dice / IoU)", "yardimci-anotasyon-konsensus.groovy"),
             new ScriptEntry("Peritümöral bant (halka)",          "yardimci-peritumoral-bant.groovy"),
             new ScriptEntry("Dış bükey zarf (convex hull)",      "yardimci-konveks-zarf.groovy"),
             new ScriptEntry("Türler arası en yakın komşu (A→B)", "yardimci-capraz-nn-mesafe.groovy"),
@@ -794,7 +797,7 @@ public class WorkshopExtension implements QuPathExtension, GitHubProject {
 
     @Override
     public Version getVersion() {
-        return Version.parse("0.2.2-rc11");
+        return Version.parse("0.2.2-rc13");
     }
 
     @Override

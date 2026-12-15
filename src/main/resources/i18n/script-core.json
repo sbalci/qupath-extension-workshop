@@ -102,7 +102,10 @@
     "yardimci-tiatoolbox-sihirbaz.groovy",
     "yardimci-tumor-tomurcuklanma.groovy",
     "yardimci-valis-sihirbaz.groovy",
-    "yardimci-warpy-sihirbaz.groovy"
+    "yardimci-warpy-sihirbaz.groovy",
+    "yardimci-tma-sihirbaz.groovy",
+    "yardimci-siniflandirici-olcutleri.groovy",
+    "yardimci-anotasyon-konsensus.groovy"
   ],
   "strings": [
     {
@@ -892,8 +895,8 @@
     },
     {
       "key": "script.f14cafe989d7",
-      "tr": "⚠ Piksel boyutu pozitif olmalı.",
-      "en": "⚠ Pixel size must be positive."
+      "tr": "⚠ Piksel boyutu sonlu ve pozitif olmalı.",
+      "en": "⚠ Pixel size must be finite and positive."
     },
     {
       "key": "script.b21d18036299",
@@ -967,8 +970,8 @@
     },
     {
       "key": "script.1a8b3e6dff9f",
-      "tr": "⚠ Uzunluk pozitif olmalı.",
-      "en": "⚠ Length must be positive."
+      "tr": "⚠ Uzunluk sonlu ve pozitif olmalı.",
+      "en": "⚠ Length must be finite and positive."
     },
     {
       "key": "script.fce072b8dc88",
@@ -29174,6 +29177,1136 @@
       "key": "script.74f15afe0008",
       "tr": "Downsample sonlu ve sıfırdan büyük bir sayı olmalıdır (ör. 4.0). Hiçbir anotasyon eklenmedi.",
       "en": "Downsample must be finite and greater than zero (e.g. 4.0). No annotations were added."
+    },
+    {
+      "key": "script.f1ac86805e04",
+      "tr": "Izgara yok.",
+      "en": "No grid."
+    },
+    {
+      "key": "script.ceba70c7747b",
+      "tr": "Izgara: %d × %d = %d kor (%d eksik), %d korda olgu kimliği.",
+      "en": "Grid: %d × %d = %d cores (%d missing), case ID on %d cores."
+    },
+    {
+      "key": "script.00bb7ea82fb1",
+      "tr": "Görüntüde nokta yok. Points aracıyla her korun ortasına bir nokta koyun, sonra yeniden deneyin.",
+      "en": "The image has no points. Put one point in the middle of each core with the Points tool, then try again."
+    },
+    {
+      "key": "script.5b932356737d",
+      "tr": "%d nokta çifti yarım kor çapından yakın (ilk çift: x=%.0f, y=%.0f ve x=%.0f, y=%.0f piksel). Her kora tek nokta koyun ya da kor çapını kontrol edin. Hiçbir şey yazılmadı.",
+      "en": "%d point pairs are closer than half a core diameter (first pair: x=%.0f, y=%.0f and x=%.0f, y=%.0f pixels). Put one point per core or check the core diameter. Nothing was written."
+    },
+    {
+      "key": "script.f83ef9f33892",
+      "tr": "Noktalardan ızgara kuruldu: %d nokta → %d satır × %d sütun (%d eksik yer tutucu). Satır başına kor: %s. Etiketleri TMA haritanızla karşılaştırın.",
+      "en": "Grid built from points: %d points → %d rows × %d columns (%d missing placeholders). Cores per row: %s. Compare the labels with your TMA map."
+    },
+    {
+      "key": "script.7ea5c0280f90",
+      "tr": "Satır/sütun etiketleri yalnız harf, rakam, boşluk ve tire içerebilir (ör. A-J, 1-16). Hiçbir şey yazılmadı.",
+      "en": "Row/column labels may contain only letters, digits, spaces and hyphens (e.g. A-J, 1-16). Nothing was written."
+    },
+    {
+      "key": "script.462119f304ad",
+      "tr": "Dearrayer ızgara üretmedi.",
+      "en": "The dearrayer produced no grid."
+    },
+    {
+      "key": "script.059b3d00e4b4",
+      "tr": "Dearrayer: %d × %d istendi, %d × %d bulundu (%d kor, %d eksik).",
+      "en": "Dearrayer: %d × %d requested, %d × %d found (%d cores, %d missing)."
+    },
+    {
+      "key": "script.e4dfe90c6abe",
+      "tr": "Izgara istenenden küçük. Düzensiz ya da birbirine değen korlarda dearrayer bulamayabilir: \"Noktalardan\" yolunu kullanın.",
+      "en": "The grid is smaller than requested. The dearrayer may fail on irregular or touching cores: use the \"From points\" route."
+    },
+    {
+      "key": "script.36c8cd08c676",
+      "tr": "Dosya boş.",
+      "en": "The file is empty."
+    },
+    {
+      "key": "script.869d6378b79b",
+      "tr": "Başlık satırında kor sütunu (core / kor) ve olgu sütunu (Case ID / olgu / hasta) bulunamadı.",
+      "en": "The header row has no core column (core / kor) and case column (Case ID / olgu / hasta)."
+    },
+    {
+      "key": "script.cbbc3fd36904",
+      "tr": "Aynı kor birden çok satırda: %s. Hiçbir şey yazılmadı.",
+      "en": "The same core is on more than one row: %s. Nothing was written."
+    },
+    {
+      "key": "script.31f873ec7d50",
+      "tr": "Izgarada olmayan kor adı: %s.",
+      "en": "Core name not in the grid: %s."
+    },
+    {
+      "key": "script.68f008ffdc64",
+      "tr": "Eksik işaretli kor kontrol olamaz: %s.",
+      "en": "A core marked missing cannot be a control: %s."
+    },
+    {
+      "key": "script.4192a7791fde",
+      "tr": "  %s: doku %.2f mm², %%%.1f yüzdelik DAB OD = %.3f; şimdiki eşikte (%.3f) DAB+ %%%.2f",
+      "en": "  %s: tissue %.2f mm², %%%.1f percentile DAB OD = %.3f; at the current threshold (%.3f) DAB+ %%%.2f"
+    },
+    {
+      "key": "script.10031e211acd",
+      "tr": "(dokusuz: doku eşiğini düşürün)",
+      "en": "(no tissue: lower the tissue threshold)"
+    },
+    {
+      "key": "script.466d41f861ba",
+      "tr": "Kontrol korlarında doku bulunamadı.",
+      "en": "No tissue was found in the control cores."
+    },
+    {
+      "key": "script.ed66637417a9",
+      "tr": "Önerilen DAB eşiği: %.3f OD — bu eşikte hiçbir kontrol korunda DAB+ alan %%%.1f'i aşmaz.",
+      "en": "Suggested DAB threshold: %.3f OD — at this threshold no control core exceeds %%%.1f DAB+ area."
+    },
+    {
+      "key": "script.dbe039e4ee0f",
+      "tr": "Bu bir ölçüm parametresi önerisidir; kontrol seçimi ve kabul edilen oran sizin kararınızdır.",
+      "en": "This is a suggested measurement parameter; the choice of controls and the accepted fraction are your decision."
+    },
+    {
+      "key": "script.c441fde9263c",
+      "tr": " — yeni set \"(%d)\"; önceki ölçümler duruyor",
+      "en": " — new set \"(%d)\"; earlier measurements are kept"
+    },
+    {
+      "key": "script.c071e0d53610",
+      "tr": "%d kor ölçüldü (%d eksik kor atlandı)%s. Boya vektörleri: %s; çözünürlük %.2f µm/piksel; doku eşiği %.3f; DAB eşiği %.3f; kenar halkası %.0f µm.",
+      "en": "%d cores measured (%d missing cores skipped)%s. Stain vectors: %s; resolution %.2f µm/pixel; tissue threshold %.3f; DAB threshold %.3f; edge ring %.0f µm."
+    },
+    {
+      "key": "script.7fdf2bcfb8d2",
+      "tr": "Yazıldı: %s\n  tma_kor_olcum.tsv · tma_olgu_ozet.tsv · tma_parametreler.json (set: %s)",
+      "en": "Written: %s\n  tma_kor_olcum.tsv · tma_olgu_ozet.tsv · tma_parametreler.json (set: %s)"
+    },
+    {
+      "key": "script.d7d8563a342b",
+      "tr": "Görüntü açık değil. Önce bir TMA slaytı açın.",
+      "en": "No image is open. Open a TMA slide first."
+    },
+    {
+      "key": "script.ab242ba33546",
+      "tr": "Görüntünün piksel boyutu (µm) yok. Kor çapı ve alanlar mikrometre gerektirir: önce kalibrasyonu ayarlayın (Image sekmesi → Pixel width/height).",
+      "en": "The image has no pixel size (µm). Core diameter and areas need micrometres: set the calibration first (Image tab → Pixel width/height)."
+    },
+    {
+      "key": "script.105a0463cc9a",
+      "tr": "Bu çalıştırmada tamamlanan adımlar (yazılanlar duruyor):",
+      "en": "Steps completed in this run (what they wrote is kept):"
+    },
+    {
+      "key": "script.fd751779c7c0",
+      "tr": "Bu adımda hiçbir şey yazılmadı.",
+      "en": "Nothing was written in this step."
+    },
+    {
+      "key": "script.4525116c1c0e",
+      "tr": "HATA: bilinmeyen anahtar: %s.",
+      "en": "ERROR: unknown key: %s."
+    },
+    {
+      "key": "script.3d214f8b2713",
+      "tr": "HATA: geçersiz değer: %s.",
+      "en": "ERROR: invalid value: %s."
+    },
+    {
+      "key": "script.e8a54392c36b",
+      "tr": "HATA: adim=izgara,harita,olcum,aktar (bir ya da birkaçı) verin.",
+      "en": "ERROR: give adim=izgara,harita,olcum,aktar (one or more)."
+    },
+    {
+      "key": "script.9cb61e28cb00",
+      "tr": "HATA: sayısal parametrelerden biri geçersiz.",
+      "en": "ERROR: one of the numeric parameters is invalid."
+    },
+    {
+      "key": "script.b1c49e930a4d",
+      "tr": "HATA: izgara adımı için -a cap=<kor çapı mm> gerekli.",
+      "en": "ERROR: the izgara step needs -a cap=<core diameter mm>."
+    },
+    {
+      "key": "script.3713562dd5eb",
+      "tr": "Görüntüde zaten bir TMA ızgarası var. Korumak için adimdan izgarayı çıkarın; değiştirmek için -a izgara=degistir verin (kor adları, olgu kimlikleri ve kor ölçümleri kaybolur).",
+      "en": "The image already has a TMA grid. To keep it, remove izgara from adim; to replace it, give -a izgara=degistir (core names, case IDs and core measurements are lost)."
+    },
+    {
+      "key": "script.b42b43fe1c91",
+      "tr": "Izgara korundu.",
+      "en": "Grid kept."
+    },
+    {
+      "key": "script.7ad6f2f5ef89",
+      "tr": "HATA: -a harita=<dosya> gerekli.",
+      "en": "ERROR: -a harita=<file> is required."
+    },
+    {
+      "key": "script.d3363525de44",
+      "tr": "%d korda farklı bir olgu kimliği zaten var (%s). Yalnız boşları doldurmak için -a olgu=bos, üzerine yazmak için -a olgu=ustune verin.",
+      "en": "%d cores already have a different case ID (%s). To fill only empty ones give -a olgu=bos, to overwrite give -a olgu=ustune."
+    },
+    {
+      "key": "script.29f59ff1aeba",
+      "tr": "Harita: %d satır, %d kor eşleşti, %d kora yazıldı, %d çakışma; dosyada olup ızgarada olmayan: %s",
+      "en": "Map: %d rows, %d cores matched, written to %d cores, %d conflicts; in the file but not in the grid: %s"
+    },
+    {
+      "key": "script.0c116f574280",
+      "tr": "Önce ızgara gerekli.",
+      "en": "A grid is needed first."
+    },
+    {
+      "key": "script.b60e238fddac",
+      "tr": "Görüntü tipi Brightfield (H-DAB) değil. DAB ölçümü için Image sekmesinden tipi ve boya vektörlerini ayarlayın.",
+      "en": "The image type is not Brightfield (H-DAB). For DAB measurement set the type and stain vectors in the Image tab."
+    },
+    {
+      "key": "script.c8a237153392",
+      "tr": "HATA: esik=oner için -a kontrol=A-1;B-2 gerekli.",
+      "en": "ERROR: esik=oner needs -a kontrol=A-1;B-2."
+    },
+    {
+      "key": "script.571557df0671",
+      "tr": "Korlarda bu sihirbazın ölçümleri zaten var. Yeni set eklemek için -a mevcut=ekle, öncekileri değiştirmek için -a mevcut=degistir verin.",
+      "en": "The cores already have measurements from this wizard. To add a new set give -a mevcut=ekle, to replace the earlier ones give -a mevcut=degistir."
+    },
+    {
+      "key": "script.5d53d3474ef5",
+      "tr": "Dışa aktarılacak ölçüm yok: önce olcum adımını çalıştırın.",
+      "en": "Nothing to export: run the olcum step first."
+    },
+    {
+      "key": "script.7878276c5a8b",
+      "tr": "Korlarda %d ölçüm seti var. -a kopyalar=enyeni ya da -a kopyalar=hepsi verin.",
+      "en": "The cores have %d measurement sets. Give -a kopyalar=enyeni or -a kopyalar=hepsi."
+    },
+    {
+      "key": "script.d68d7b89f832",
+      "tr": "TMA analiz sihirbazı",
+      "en": "TMA analysis wizard"
+    },
+    {
+      "key": "script.b91950d23ded",
+      "tr": "Devam",
+      "en": "Continue"
+    },
+    {
+      "key": "script.12dfabc4d1d6",
+      "tr": "İptal (hiçbir şey yazılmaz)",
+      "en": "Cancel (nothing is written)"
+    },
+    {
+      "key": "script.75861689230c",
+      "tr": "İptal edildi; hiçbir şey yazılmadı.",
+      "en": "Cancelled; nothing was written."
+    },
+    {
+      "key": "script.484bab2aec2b",
+      "tr": "Evet, değiştir",
+      "en": "Yes, replace"
+    },
+    {
+      "key": "script.39a8d28c1c6b",
+      "tr": "Vazgeç",
+      "en": "Go back"
+    },
+    {
+      "key": "script.3e5057488154",
+      "tr": "QuPath TMA dearrayer (düzenli dizi)",
+      "en": "QuPath TMA dearrayer (regular array)"
+    },
+    {
+      "key": "script.b2d4c4021266",
+      "tr": "Noktalardan (düzensiz dizi: her korun ortasına bir nokta)",
+      "en": "From points (irregular array: one point in the middle of each core)"
+    },
+    {
+      "key": "script.71b097e6176c",
+      "tr": "Önce satır (A-1)",
+      "en": "Row first (A-1)"
+    },
+    {
+      "key": "script.e79b7242229b",
+      "tr": "Önce sütun (1-A)",
+      "en": "Column first (1-A)"
+    },
+    {
+      "key": "script.c880e776b934",
+      "tr": "Kor çapı (mm)",
+      "en": "Core diameter (mm)"
+    },
+    {
+      "key": "script.5d468034e61e",
+      "tr": "Satır etiketleri",
+      "en": "Row labels"
+    },
+    {
+      "key": "script.6ded61a454ba",
+      "tr": "Sütun etiketleri",
+      "en": "Column labels"
+    },
+    {
+      "key": "script.abe01747547a",
+      "tr": "Etiket sırası",
+      "en": "Label order"
+    },
+    {
+      "key": "script.cf4a26aacddd",
+      "tr": "Yoğunluk eşiği (%)",
+      "en": "Density threshold (%)"
+    },
+    {
+      "key": "script.faaa91fb2e15",
+      "tr": "Sınır ölçeği (%)",
+      "en": "Bounds scale (%)"
+    },
+    {
+      "key": "script.c172200d72c9",
+      "tr": "Izgarayı oluştur",
+      "en": "Build grid"
+    },
+    {
+      "key": "script.53813e4beb2b",
+      "tr": "Yoğunluk ve sınır ölçeği tam sayı olmalı.",
+      "en": "Density threshold and bounds scale must be whole numbers."
+    },
+    {
+      "key": "script.852467875ddf",
+      "tr": "Kor çapı pozitif bir sayı olmalı (mm).",
+      "en": "Core diameter must be a positive number (mm)."
+    },
+    {
+      "key": "script.71d5017c7cb8",
+      "tr": "Bu görüntüde zaten %d korlu bir ızgara var.",
+      "en": "This image already has a grid of %d cores."
+    },
+    {
+      "key": "script.9d3f6bfc2296",
+      "tr": "Mevcut ızgarayı koru, hiçbir şey yapma (varsayılan)",
+      "en": "Keep the current grid, do nothing (default)"
+    },
+    {
+      "key": "script.0b24c7eabc9e",
+      "tr": "Izgarayı değiştir",
+      "en": "Replace the grid"
+    },
+    {
+      "key": "script.b54c193e9f2e",
+      "tr": "Eski kor nesneleri silinir: kor adları, olgu kimlikleri, \"eksik\" işaretleri ve kor ölçümleri kaybolur. Hücre tespitleri ve anotasyonlar silinmez. Devam edilsin mi?",
+      "en": "The old core objects are removed: core names, case IDs, \"missing\" marks and core measurements are lost. Cell detections and annotations are not removed. Continue?"
+    },
+    {
+      "key": "script.ea5367fb6db0",
+      "tr": "Düzenli dizilerde QuPath'in dearrayer'ı yeterlidir. Korlar birbirine değiyor, sıralar kaymış ya da parçalı ise \"Noktalardan\" seçin: Points aracıyla her korun ortasına bir nokta koyun; satırlar yukarıdan aşağıya A, B, …, sütunlar soldan sağa 1, 2, … diye adlandırılır. Kısa satırların sonu \"eksik\" yer tutucu kor alır. Noktalar silinmez.",
+      "en": "QuPath's dearrayer is enough for regular arrays. If cores touch, rows are offset or cores are fragmented, choose \"From points\": put one point in the middle of each core with the Points tool; rows are named A, B, … from top to bottom and columns 1, 2, … from left to right. Short rows get a \"missing\" placeholder core at the end. The points are not removed."
+    },
+    {
+      "key": "script.ef4f04726ee1",
+      "tr": "Kurduktan sonra: kayan korları sürükleyin, boş korları sağ tık → TMA → Set core missing ile işaretleyin, etiketleri TMA haritanızla karşılaştırın.",
+      "en": "Afterwards: drag cores that are off, mark empty cores with right-click → TMA → Set core missing, and compare the labels with your TMA map."
+    },
+    {
+      "key": "script.0db6d1437b3e",
+      "tr": "Harita dosyası seç ve içe aktar…",
+      "en": "Choose a map file and import…"
+    },
+    {
+      "key": "script.135c9e7887e2",
+      "tr": "TMA haritası (CSV/TSV)",
+      "en": "TMA map (CSV/TSV)"
+    },
+    {
+      "key": "script.63393830d702",
+      "tr": "Tablo",
+      "en": "Table"
+    },
+    {
+      "key": "script.317dc77b71c5",
+      "tr": "%d korda dosyadakinden farklı bir olgu kimliği zaten var (ilkleri: %s).",
+      "en": "%d cores already have a case ID that differs from the file (first ones: %s)."
+    },
+    {
+      "key": "script.2b1689f77323",
+      "tr": "Yalnız boş olanları doldur (varsayılan)",
+      "en": "Fill only empty ones (default)"
+    },
+    {
+      "key": "script.a3af6232ac44",
+      "tr": "%d korun olgu kimliği dosyadaki değerle değiştirilecek. Devam edilsin mi?",
+      "en": "The case ID of %d cores will be replaced with the value in the file. Continue?"
+    },
+    {
+      "key": "script.752e74260e83",
+      "tr": "Virgül, noktalı virgül ya da sekmeyle ayrılmış bir tablo seçin. Başlıkta bir kor sütunu (core / kor) ve bir olgu sütunu (Case ID / olgu / hasta) olmalı; kor adları ızgaradaki adlarla birebir aynı olmalı (ör. A-1). Aynı olgunun birden çok koru olabilir.",
+      "en": "Choose a table separated by commas, semicolons or tabs. The header needs a core column (core / kor) and a case column (Case ID / olgu / hasta); core names must match the grid names exactly (e.g. A-1). One case can have several cores."
+    },
+    {
+      "key": "script.64b6ad424f04",
+      "tr": "Çözünürlük (µm/piksel)",
+      "en": "Resolution (µm/pixel)"
+    },
+    {
+      "key": "script.0d59c4ec8934",
+      "tr": "Doku eşiği (OD toplamı)",
+      "en": "Tissue threshold (OD sum)"
+    },
+    {
+      "key": "script.df63cef8a626",
+      "tr": "DAB eşiği (DAB OD)",
+      "en": "DAB threshold (DAB OD)"
+    },
+    {
+      "key": "script.ad5740cdce57",
+      "tr": "Kenar halkası (µm, 0 = yok)",
+      "en": "Edge ring (µm, 0 = none)"
+    },
+    {
+      "key": "script.645170555205",
+      "tr": "Negatif kontrol korları",
+      "en": "Negative control cores"
+    },
+    {
+      "key": "script.3fbc89c7a9e8",
+      "tr": "Kabul edilen DAB+ alan (%)",
+      "en": "Accepted DAB+ area (%)"
+    },
+    {
+      "key": "script.8506a7c73f12",
+      "tr": "Kontrollerden eşik öner",
+      "en": "Suggest threshold from controls"
+    },
+    {
+      "key": "script.eb0b8a6359e7",
+      "tr": "Önerilen eşiği kullan",
+      "en": "Use suggested threshold"
+    },
+    {
+      "key": "script.a632838df633",
+      "tr": "Korları ölç",
+      "en": "Measure cores"
+    },
+    {
+      "key": "script.356a3236b12b",
+      "tr": "Parametrelerden biri sayı değil ya da aralık dışında.",
+      "en": "One of the parameters is not a number or is out of range."
+    },
+    {
+      "key": "script.cb75d56e4595",
+      "tr": "Kontrol kor adlarını yazın (ör. A-1, B-3).",
+      "en": "Type the control core names (e.g. A-1, B-3)."
+    },
+    {
+      "key": "script.ae871c2eda56",
+      "tr": "DAB eşiği alanına önerilen değer yazıldı. Ölçüm için \"Korları ölç\".",
+      "en": "The suggested value was written into the DAB threshold field. To measure, press \"Measure cores\"."
+    },
+    {
+      "key": "script.c99b6e390c28",
+      "tr": "Korlarda bu sihirbazın %d ölçüm seti zaten var.",
+      "en": "The cores already have %d measurement sets from this wizard."
+    },
+    {
+      "key": "script.03035c16202a",
+      "tr": "Yeni set olarak ekle, öncekiler kalsın (varsayılan)",
+      "en": "Add as a new set, keep the earlier ones (default)"
+    },
+    {
+      "key": "script.24ec021373bf",
+      "tr": "Öncekileri değiştir",
+      "en": "Replace the earlier ones"
+    },
+    {
+      "key": "script.612c5443a074",
+      "tr": "Bu sihirbazın korlara yazdığı tüm \"TMA: …\" ölçümleri silinip yeniden yazılacak. Başka ölçümlere dokunulmaz. Devam edilsin mi?",
+      "en": "All \"TMA: …\" measurements this wizard wrote to the cores will be removed and written again. Other measurements are not touched. Continue?"
+    },
+    {
+      "key": "script.276979a43e83",
+      "tr": "Her korda doku pikselleri (OD toplamı ≥ doku eşiği) içinde DAB OD ≥ DAB eşiği olan alanın oranı ölçülür. Görüntünün mevcut boya vektörleri kullanılır; önce Boya vektörleri sihirbazıyla kontrol edin. Eşikler ölçüm parametresidir, klinik eşik değildir. Kenar halkası, kor kenarındaki kesim/boyama artefaktını dışarıda bırakmak içindir.",
+      "en": "In each core, among tissue pixels (OD sum ≥ tissue threshold), the fraction of area with DAB OD ≥ DAB threshold is measured. The image's current stain vectors are used; check them first with the Stain vectors wizard. The thresholds are measurement parameters, not clinical cut-offs. The edge ring leaves out cutting/staining artefacts at the core edge."
+    },
+    {
+      "key": "script.b2845a1338db",
+      "tr": "Eşik önerisi: her kontrol korunda doku içindeki DAB OD dağılımının (100 − kabul edilen %) yüzdeliği alınır; en büyüğü önerilir. Öneri yalnız \"Önerilen eşiği kullan\" ile alana yazılır.",
+      "en": "Threshold suggestion: in each control core the (100 − accepted %) percentile of the DAB OD distribution in tissue is taken; the largest is suggested. The suggestion goes into the field only with \"Use suggested threshold\"."
+    },
+    {
+      "key": "script.30affc72ba5b",
+      "tr": "TSV ve JSON olarak dışa aktar",
+      "en": "Export as TSV and JSON"
+    },
+    {
+      "key": "script.5b572e132760",
+      "tr": "Dışa aktarılacak ölçüm yok: önce \"Korları ölç\".",
+      "en": "Nothing to export: press \"Measure cores\" first."
+    },
+    {
+      "key": "script.0d306580ba20",
+      "tr": "Korlarda %d ölçüm seti var.",
+      "en": "The cores have %d measurement sets."
+    },
+    {
+      "key": "script.16789a2f2dc9",
+      "tr": "Yalnız en yeni seti yaz (varsayılan)",
+      "en": "Write only the newest set (default)"
+    },
+    {
+      "key": "script.608bb2c56b7f",
+      "tr": "Tüm setleri yaz (Set sütunuyla)",
+      "en": "Write all sets (with a Set column)"
+    },
+    {
+      "key": "script.12b906deabb5",
+      "tr": "Proje klasöründe exports/<tarih_saat>/ altına üç dosya yazılır: kor başına ölçüm, olgu başına özet (birleşik DAB+ % = toplam DAB+ alan / toplam doku alanı) ve parametreler. Her seferinde yeni klasör açılır; hiçbir dosyanın üzerine yazılmaz. Eksik korlar tabloda kalır ama özete girmez.",
+      "en": "Three files are written under exports/<date_time>/ in the project folder: per-core measurements, a per-case summary (pooled DAB+ % = total DAB+ area / total tissue area) and the parameters. A new folder is created each time; no file is overwritten. Missing cores stay in the table but are left out of the summary."
+    },
+    {
+      "key": "script.81f0d91ca266",
+      "tr": "1 · Izgara",
+      "en": "1 · Grid"
+    },
+    {
+      "key": "script.57415d1655a8",
+      "tr": "2 · Harita",
+      "en": "2 · Map"
+    },
+    {
+      "key": "script.31a2cba4fa0e",
+      "tr": "3 · DAB alanı",
+      "en": "3 · DAB area"
+    },
+    {
+      "key": "script.3671f65dc156",
+      "tr": "4 · Dışa aktar",
+      "en": "4 · Export"
+    },
+    {
+      "key": "script.ec837e68ad7c",
+      "tr": "Durumu yenile",
+      "en": "Refresh status"
+    },
+    {
+      "key": "script.7fe5eb86c06f",
+      "tr": "Günlüğü kopyala",
+      "en": "Copy log"
+    },
+    {
+      "key": "script.b98bbb3d8268",
+      "tr": "QuPath Atölye Betikleri · yalnızca ölçüm · araştırma/eğitim amaçlı",
+      "en": "QuPath Workshop Scripts · measurement only · research/education use"
+    },
+    {
+      "key": "script.70420bc74beb",
+      "tr": "SINIFLANDIRICI BAŞARIM ÖLÇÜTLERİ (salt okunur)\n",
+      "en": "CLASSIFIER PERFORMANCE METRICS (read-only)\n"
+    },
+    {
+      "key": "script.8788742df4b9",
+      "tr": "\n1) VERİ\n",
+      "en": "\n1) DATA\n"
+    },
+    {
+      "key": "script.c9192c2c84a7",
+      "tr": "   Kayıt sayısı (N)                       : %,d\n",
+      "en": "   Records (N)                            : %,d\n"
+    },
+    {
+      "key": "script.85ceac25443c",
+      "tr": "   Gerçek etiketlerdeki sınıf sayısı (K)  : %d\n",
+      "en": "   Classes in the true labels (K)         : %d\n"
+    },
+    {
+      "key": "script.b15b34665eec",
+      "tr": "   En sık gerçek sınıf                    : %s (%%%.1f)\n",
+      "en": "   Most frequent true class               : %s (%.1f%%)\n"
+    },
+    {
+      "key": "script.4307aaeece77",
+      "tr": "\n2) GENEL ÖLÇÜTLER\n",
+      "en": "\n2) OVERALL METRICS\n"
+    },
+    {
+      "key": "script.863b195ab1e4",
+      "tr": "   Doğruluk (accuracy)                    : %s\n",
+      "en": "   Accuracy                               : %s\n"
+    },
+    {
+      "key": "script.c7beca1c2474",
+      "tr": "     Çoğunluk taban çizgisi (baseline)    : %s   fark %s   (her kayda \"%s\" demek)\n",
+      "en": "     Majority baseline                    : %s   difference %s   (calling every record \"%s\")\n"
+    },
+    {
+      "key": "script.65abb31391f8",
+      "tr": "   Dengeli doğruluk (balanced accuracy)   : %s\n",
+      "en": "   Balanced accuracy                      : %s\n"
+    },
+    {
+      "key": "script.6576dbd9029f",
+      "tr": "     Rastgele taban çizgisi (1/K)         : %s   fark %s\n",
+      "en": "     Random baseline (1/K)                : %s   difference %s\n"
+    },
+    {
+      "key": "script.4c42cb902341",
+      "tr": "   Makro-F1                               : %s\n",
+      "en": "   Macro-F1                               : %s\n"
+    },
+    {
+      "key": "script.cc1e01b6c966",
+      "tr": "   MCC (Matthews korelasyon katsayısı)    : %s\n",
+      "en": "   MCC (Matthews correlation coefficient) : %s\n"
+    },
+    {
+      "key": "script.a519983a895a",
+      "tr": "\n3) SINIF BAZINDA\n",
+      "en": "\n3) PER CLASS\n"
+    },
+    {
+      "key": "script.2a113320bec0",
+      "tr": "Gerçek n",
+      "en": "True n"
+    },
+    {
+      "key": "script.dcc03238b0d9",
+      "tr": "Tahmin n",
+      "en": "Pred. n"
+    },
+    {
+      "key": "script.49fd5270cd53",
+      "tr": "Duyarlılık",
+      "en": "Recall"
+    },
+    {
+      "key": "script.677d7ceeb570",
+      "tr": "Kesinlik",
+      "en": "Precision"
+    },
+    {
+      "key": "script.5a290ce1a97e",
+      "tr": "   — : tanımsız (payda sıfır: sınıf gerçek etiketlerde ya da tahminlerde hiç yok).\n",
+      "en": "   — : undefined (zero denominator: the class never occurs in the true labels or in the predictions).\n"
+    },
+    {
+      "key": "script.902605495044",
+      "tr": "\n   Yalnızca tahminlerde görülen sınıflar: %s\n",
+      "en": "\n   Classes that occur only in the predictions: %s\n"
+    },
+    {
+      "key": "script.758c848d118e",
+      "tr": "     Bu sınıflara düşen her kayıt hata sayılır; sınıflar K sayısına ve ortalamalara girmez.\n",
+      "en": "     Every record assigned to these classes counts as an error; the classes are not part of K or of the averages.\n"
+    },
+    {
+      "key": "script.bad87e725569",
+      "tr": "     Adlar birebir karşılaştırılır: gerçek \"Tumor\", tahmin \"Tumor: Positive\" ise ikisi farklı sınıftır.\n",
+      "en": "     Names are compared exactly: a true label \"Tumor\" and a prediction \"Tumor: Positive\" are two different classes.\n"
+    },
+    {
+      "key": "script.e1f406816d68",
+      "tr": "\n4) TAHMİN DAĞILIMI\n",
+      "en": "\n4) PREDICTION DISTRIBUTION\n"
+    },
+    {
+      "key": "script.0c3eb7b5a347",
+      "tr": "   En çok tahmin edilen sınıf             : %s\n",
+      "en": "   Most frequently predicted class        : %s\n"
+    },
+    {
+      "key": "script.4a68d65fbd0a",
+      "tr": "   Tahminlerdeki payı                     : %%%.1f\n",
+      "en": "   Its share of the predictions           : %.1f%%\n"
+    },
+    {
+      "key": "script.3a1b3d64583e",
+      "tr": "   Gerçek etiketlerdeki payı              : %%%.1f\n",
+      "en": "   Its share of the true labels           : %.1f%%\n"
+    },
+    {
+      "key": "script.feb4c538b780",
+      "tr": "\n5) TARAMA (sezgisel)\n",
+      "en": "\n5) SCREENING (heuristic)\n"
+    },
+    {
+      "key": "script.4abf3db14641",
+      "tr": "   Tarama uygulanmadı: gerçek etiketlerde tek sınıf var.\n",
+      "en": "   Screening was not applied: the true labels contain a single class.\n"
+    },
+    {
+      "key": "script.a3abc5179ff6",
+      "tr": "     Dengeli doğruluk, makro-F1 ve MCC bu durumda sınıflar arasındaki ayrımı ölçemez.\n",
+      "en": "     Balanced accuracy, macro-F1 and MCC cannot measure separation between classes in this case.\n"
+    },
+    {
+      "key": "script.b0b32fb9e4b5",
+      "tr": "   ⚠ TEK SINIFA ÇÖKME: tahminlerin %%%.1f kadarı \"%s\" sınıfında ve dengeli doğruluk\n     rastgele taban çizgisinin (1/K) en çok %.2f üstünde.\n",
+      "en": "   ⚠ COLLAPSE ONTO ONE CLASS: %.1f%% of the predictions are \"%s\" and balanced accuracy\n     is at most %.2f above the random baseline (1/K).\n"
+    },
+    {
+      "key": "script.0221c19104fd",
+      "tr": "     Bu durumda doğruluk, o sınıfın gerçek etiketlerdeki payına yaklaşır; sınıfların\n     birbirinden ayrıldığını göstermez.\n",
+      "en": "     In this case accuracy approaches that class's share of the true labels; it does not show\n     that the classes are told apart.\n"
+    },
+    {
+      "key": "script.92f3a54159ca",
+      "tr": "   ⚠ ŞANS DÜZEYİ: dengeli doğruluk rastgele taban çizgisinin (1/K) en çok %.2f üstünde.\n",
+      "en": "   ⚠ NEAR CHANCE: balanced accuracy is at most %.2f above the random baseline (1/K).\n"
+    },
+    {
+      "key": "script.e26ba33d0669",
+      "tr": "     Tahminler tek sınıfta toplanmamış: en çok tahmin edilen sınıfın payı %%%.1f.\n",
+      "en": "     The predictions are not concentrated in one class: the most frequently predicted class has %.1f%%.\n"
+    },
+    {
+      "key": "script.e785f69bcc47",
+      "tr": "   Tarama işareti yok: aşağıdaki iki örüntü de görülmedi.\n",
+      "en": "   No screening flag: neither of the two patterns below was found.\n"
+    },
+    {
+      "key": "script.0597b296196b",
+      "tr": "     Bu, sınıflandırıcının yeterli olduğu anlamına gelmez; yalnızca bu iki örüntünün görülmediğini bildirir.\n",
+      "en": "     This does not mean the classifier is adequate; it only reports that these two patterns were not found.\n"
+    },
+    {
+      "key": "script.7c4a354dfcbc",
+      "tr": "\n   Tarama kuralı: dengeli doğruluk − 1/K ≤ %.2f ise \"şans düzeyi\"; buna ek olarak tahminlerin\n   en az %%%.0f kadarı tek sınıftaysa \"tek sınıfa çökme\".\n",
+      "en": "\n   Screening rule: \"near chance\" when balanced accuracy − 1/K ≤ %.2f; \"collapse onto one class\" when,\n   in addition, at least %.0f%% of the predictions fall in one class.\n"
+    },
+    {
+      "key": "script.04b1b919e62d",
+      "tr": "   Eşikler sezgiseldir; bir kılavuzdan ya da yayından alınmamıştır.\n",
+      "en": "   The thresholds are heuristic; they are not taken from a guideline or a publication.\n"
+    },
+    {
+      "key": "script.2681b49779cf",
+      "tr": "\nÖLÇÜTLER\n",
+      "en": "\nMETRICS\n"
+    },
+    {
+      "key": "script.fba8f8d5187f",
+      "tr": "   • Dengeli doğruluk: sınıf duyarlılıklarının ortalaması (Brodersen 2010).\n",
+      "en": "   • Balanced accuracy: the mean of the per-class recalls (Brodersen 2010).\n"
+    },
+    {
+      "key": "script.90223deaeb69",
+      "tr": "   • Makro-F1: sınıf F1 değerlerinin ağırlıksız ortalaması.\n",
+      "en": "   • Macro-F1: the unweighted mean of the per-class F1 values.\n"
+    },
+    {
+      "key": "script.52e7791c9c1b",
+      "tr": "   • MCC: çok sınıflı Matthews korelasyon katsayısı (Gorodkin 2004); −1 ile +1 arasındadır,\n     0 tahmin ile gerçek arasında ilişki olmadığını gösterir.\n",
+      "en": "   • MCC: the multiclass Matthews correlation coefficient (Gorodkin 2004); it ranges from −1 to +1,\n     and 0 means no association between prediction and truth.\n"
+    },
+    {
+      "key": "script.caf566161b08",
+      "tr": "   • Ortalamalar gerçek etiketlerdeki K sınıf üzerinden alınır.\n",
+      "en": "   • Averages are taken over the K classes in the true labels.\n"
+    },
+    {
+      "key": "script.3586325b688a",
+      "tr": "   • Doğruluk ile dengeli doğruluk arasındaki fark: Kang ve ark. 2026, arXiv:2612.08448 (ön baskı).\n",
+      "en": "   • The gap between accuracy and balanced accuracy: Kang et al. 2026, arXiv:2612.08448 (preprint).\n"
+    },
+    {
+      "key": "script.88cf667cefe9",
+      "tr": "\nBu bir ÖLÇÜM raporudur: nesne oluşturmaz, değiştirmez ve kaydetmez; dosya yazmaz.\n",
+      "en": "\nThis is a MEASUREMENT report: it creates, changes and saves no objects and writes no file.\n"
+    },
+    {
+      "key": "script.d017a77c26a6",
+      "tr": "Sınıflandırıcı başarım ölçütleri",
+      "en": "Classifier performance metrics"
+    },
+    {
+      "key": "script.1bf688ca8f70",
+      "tr": "sekme",
+      "en": "tab"
+    },
+    {
+      "key": "script.594c9465ab30",
+      "tr": "noktalı virgül",
+      "en": "semicolon"
+    },
+    {
+      "key": "script.51f7c5e383ef",
+      "tr": "virgül",
+      "en": "comma"
+    },
+    {
+      "key": "script.c970c4ed1de5",
+      "tr": "Dosyanın %d. satırında açılan çift tırnak kapatılmamış. Dosya okunmadı.",
+      "en": "A double quote opened on line %d of the file is never closed. The file was not read."
+    },
+    {
+      "key": "script.6636dece9b16",
+      "tr": "Sütun bulunamadı. Aranan: gerçek = \"%s\", tahmin = \"%s\".\nDosyadaki sütunlar (ayırıcı: %s): %s",
+      "en": "Column not found. Looked for: truth = \"%s\", prediction = \"%s\".\nColumns in the file (separator: %s): %s"
+    },
+    {
+      "key": "script.0c45a5159e68",
+      "tr": "HATA: anahtar=değer biçiminde olmayan argüman: %s.",
+      "en": "ERROR: argument is not in key=value form: %s."
+    },
+    {
+      "key": "script.e0e0c5263c8b",
+      "tr": "HATA: dosya ve anahtar birlikte verilemez; anahtar yalnızca tespit kipinde geçerlidir.",
+      "en": "ERROR: dosya and anahtar cannot be given together; anahtar applies only in detection mode."
+    },
+    {
+      "key": "script.f3c1e2c1c414",
+      "tr": "HATA: gercek ve tahmin yalnızca dosya ile birlikte geçerlidir.",
+      "en": "ERROR: gercek and tahmin apply only together with dosya."
+    },
+    {
+      "key": "script.c412658f089b",
+      "tr": "HATA: açık görüntü yok. Etiket dosyası için --args \"dosya=<csv/tsv yolu>\" verin ya da betiği -i <görüntü> ile çalıştırın.",
+      "en": "ERROR: no image is open. Pass --args \"dosya=<csv/tsv path>\" for a label file, or run the script with -i <image>."
+    },
+    {
+      "key": "script.1630e76bfb59",
+      "tr": "HATA: gercek ve tahmin aynı sütun olamaz.",
+      "en": "ERROR: gercek and tahmin cannot be the same column."
+    },
+    {
+      "key": "script.4558b1559f77",
+      "tr": "Açık görüntüdeki sınıflı tespitler",
+      "en": "Classified detections in the open image"
+    },
+    {
+      "key": "script.3f2d88c22341",
+      "tr": "CSV/TSV dosyası (gerçek ve tahmin sütunları)",
+      "en": "CSV/TSV file (truth and prediction columns)"
+    },
+    {
+      "key": "script.f510d256a545",
+      "tr": "Etiketler nereden okunsun?",
+      "en": "Where should the labels be read from?"
+    },
+    {
+      "key": "script.aa53860bcbcc",
+      "tr": "Etiket dosyasını seçin (CSV/TSV: gerçek ve tahmin sütunları)",
+      "en": "Choose the label file (CSV/TSV: truth and prediction columns)"
+    },
+    {
+      "key": "script.4fb1c0a42c8d",
+      "tr": "Etiket tablosu (*.csv, *.tsv, *.txt)",
+      "en": "Label table (*.csv, *.tsv, *.txt)"
+    },
+    {
+      "key": "script.252f785739e3",
+      "tr": "Dosya bulunamadı: %s",
+      "en": "File not found: %s"
+    },
+    {
+      "key": "script.f89a9f7a2df8",
+      "tr": "Dosya çok büyük (%,d MB; sınır %d MB). Yalnızca gerçek ve tahmin sütunlarını içeren daha küçük bir tablo verin.",
+      "en": "The file is too large (%,d MB; limit %d MB). Provide a smaller table that holds only the truth and prediction columns."
+    },
+    {
+      "key": "script.27c734778cff",
+      "tr": "Dosya okunamadı.",
+      "en": "The file could not be read."
+    },
+    {
+      "key": "script.e65f15c1ff19",
+      "tr": "Dosyada en az iki adlandırılmış sütun olmalı.\nAlgılanan ayırıcı: %s\nBaşlık satırı: %s",
+      "en": "The file needs at least two named columns.\nDetected separator: %s\nHeader row: %s"
+    },
+    {
+      "key": "script.f4bf40ae63f1",
+      "tr": "GERÇEK (referans) etiket sütunu:",
+      "en": "TRUE (reference) label column:"
+    },
+    {
+      "key": "script.0bc55cdfde5b",
+      "tr": "TAHMİN (sınıflandırıcı çıktısı) sütunu:",
+      "en": "PREDICTION (classifier output) column:"
+    },
+    {
+      "key": "script.6303b9dc4348",
+      "tr": "Kaynak: dosya — %s",
+      "en": "Source: file — %s"
+    },
+    {
+      "key": "script.a72117adc243",
+      "tr": "Sütunlar: gerçek = \"%s\" · tahmin = \"%s\" · ayırıcı: %s · kodlama: %s",
+      "en": "Columns: truth = \"%s\" · prediction = \"%s\" · separator: %s · encoding: %s"
+    },
+    {
+      "key": "script.c226feab5f7e",
+      "tr": "Veri satırı: %,d · kullanılan: %,d · boş ya da NA olduğu için atlanan: %,d · eksik sütunlu olduğu için atlanan: %,d",
+      "en": "Data rows: %,d · used: %,d · skipped because empty or NA: %,d · skipped because columns are missing: %,d"
+    },
+    {
+      "key": "script.2edd55f72281",
+      "tr": "Not: dosya geçerli UTF-8 değil; yukarıdaki kodlamayla okundu. Sınıf adları bozuk görünüyorsa dosyayı \"CSV UTF-8\" olarak kaydedin.",
+      "en": "Note: the file is not valid UTF-8; it was read with the encoding above. If class names look garbled, save the file as \"CSV UTF-8\"."
+    },
+    {
+      "key": "script.e55f2037f030",
+      "tr": "İçinde bulunduğu en yakın sınıflı anotasyonun sınıfı",
+      "en": "The class of the nearest classified annotation that contains it"
+    },
+    {
+      "key": "script.1c8a92e67fc5",
+      "tr": "Tespit metadata anahtarı: %s",
+      "en": "Detection metadata key: %s"
+    },
+    {
+      "key": "script.954c72a6b8db",
+      "tr": "GERÇEK (referans) etiket nereden alınsın?",
+      "en": "Where should the TRUE (reference) label come from?"
+    },
+    {
+      "key": "script.8f055abc8115",
+      "tr": "Kaynak: açık görüntüdeki tespitler — %s",
+      "en": "Source: detections in the open image — %s"
+    },
+    {
+      "key": "script.c53cada5fde5",
+      "tr": "Tahmin: tespitin sınıfı · Gerçek: içinde bulunduğu en yakın sınıflı anotasyonun sınıfı",
+      "en": "Prediction: the class of the detection · Truth: the class of the nearest classified annotation that contains it"
+    },
+    {
+      "key": "script.74315066ae08",
+      "tr": "Tahmin: tespitin sınıfı · Gerçek: tespit metadata anahtarı \"%s\"",
+      "en": "Prediction: the class of the detection · Truth: detection metadata key \"%s\""
+    },
+    {
+      "key": "script.0460367be3a0",
+      "tr": "Tespit: %,d · kullanılan: %,d · sınıfsız olduğu için atlanan: %,d · gerçek etiketi bulunamadığı için atlanan: %,d",
+      "en": "Detections: %,d · used: %,d · skipped because unclassified: %,d · skipped because no true label was found: %,d"
+    },
+    {
+      "key": "script.13197cb745fb",
+      "tr": "Kullanılabilir kayıt yok: gerçek ve tahmin etiketi birlikte bulunan hiçbir kayıt okunamadı.",
+      "en": "No usable records: no record with both a true and a predicted label could be read."
+    },
+    {
+      "key": "script.31cacfcef126",
+      "tr": "%,d farklı etiket bulundu (sınır %d). Seçilen kaynak sınıf etiketi yerine kimlik, sayı ya da serbest metin içeriyor olabilir.",
+      "en": "%,d distinct labels were found (limit %d). The chosen source may hold identifiers, numbers or free text instead of class labels."
+    },
+    {
+      "key": "script.9ceb36e42161",
+      "tr": "✓ Sınıflandırıcı başarım ölçütleri hesaplandı (salt okunur).",
+      "en": "✓ Classifier performance metrics computed (read-only)."
+    },
+    {
+      "key": "script.aa8f6e2ff466",
+      "tr": "%s (%d köşe%s)",
+      "en": "%s (%d vertices%s)"
+    },
+    {
+      "key": "script.cf55194ad64b",
+      "tr": ", %.0f köşe/mm",
+      "en": ", %.0f vertices/mm"
+    },
+    {
+      "key": "script.8044caca2bc7",
+      "tr": "%s [%s] ↔ %s [%s] (örtüşme=%.1f%%)",
+      "en": "%s [%s] ↔ %s [%s] (overlap=%.1f%%)"
+    },
+    {
+      "key": "script.f9c0c39770c6",
+      "tr": "(7) YÜKSEK KÖŞE YOĞUNLUĞU (>5000 köşe veya >500 köşe/mm) : %d\n",
+      "en": "(7) HIGH VERTEX DENSITY (>5000 vertices or >500 vertices/mm) : %d\n"
+    },
+    {
+      "key": "script.615a9011e2a4",
+      "tr": "    Fırça veya Sihirli Değnek ile çizilen sınırları büyüterek inceleyin. Sadeleştirme yapacaksanız önce bir kopyada alanı karşılaştırın.\n",
+      "en": "    Zoom in on boundaries drawn with the Brush or Wand. Before simplifying, compare the area on a copy.\n"
+    },
+    {
+      "key": "script.48accb90757e",
+      "tr": "(8) FARKLI SINIFLI ÖRTÜŞME (>%%5) : %d çift\n",
+      "en": "(8) CROSS-CLASS OVERLAP (>5%%), pairs : %d\n"
+    },
+    {
+      "key": "script.081bcc5277d5",
+      "tr": "✓ Anotasyon QC tamamlandı: %d anotasyon incelendi, %d sorunlu giriş.",
+      "en": "✓ Annotation QC complete: %d annotations inspected, %d problematic entries."
+    },
+    {
+      "key": "script.1502303bd171",
+      "tr": "\n  ⚠ Alan kayması ve kısayol öğrenme riski\n",
+      "en": "\n  ⚠ Risk of domain shift and shortcut learning\n"
+    },
+    {
+      "key": "script.ddf0e7e525a5",
+      "tr": "    • %d farklı tarayıcı veya yazılım kaydı var.\n",
+      "en": "    • Distinct scanner or software entries — %d\n"
+    },
+    {
+      "key": "script.70665e31080e",
+      "tr": "    • Farklı büyütmeler — ",
+      "en": "    • Mixed magnifications — "
+    },
+    {
+      "key": "script.a0ba1eddaa7f",
+      "tr": "    • %d farklı ICC renk profili var. Yazılım güncellemesi de profili değiştirebilir.\n",
+      "en": "    • Distinct ICC colour profiles — %d. A software update can also change a profile.\n"
+    },
+    {
+      "key": "script.4177f2ddd946",
+      "tr": "    • Tarayıcı | Büyütme | ICC profili\n",
+      "en": "    • Scanner | Magnification | ICC profile\n"
+    },
+    {
+      "key": "script.be41c575efb5",
+      "tr": "bilinmiyor",
+      "en": "unknown"
+    },
+    {
+      "key": "script.6cbb1f87b6bb",
+      "tr": "      %s — lam sayısı %,d\n",
+      "en": "      %s — slide count %,d\n"
+    },
+    {
+      "key": "script.dd074a71b6b6",
+      "tr": "    Sınıfların bu gruplara nasıl dağıldığını kontrol edin. Model, sınıfı teknik ipuçlarından öğrenebilir.\n",
+      "en": "    Check how classes are distributed across these groups. The model may learn technical cues that predict the class.\n"
+    },
+    {
+      "key": "script.1704ba8f81bf",
+      "tr": "Geçersiz seçenek. Yalnız rapor=evet, mevcut=ekle veya mevcut=degistir kullanın.",
+      "en": "Invalid option. Use only rapor=evet, mevcut=ekle or mevcut=degistir."
+    },
+    {
+      "key": "script.44a8034164f2",
+      "tr": "Önce en az iki gözlemci sınıfı içeren bir lam açın.",
+      "en": "Open a slide with at least two observer classes first."
+    },
+    {
+      "key": "script.5dff0ba81a2f",
+      "tr": "Çoklu gözlemci uzlaşısı için en az İKİ farklı sınıfta alan anotasyonu gerekir.",
+      "en": "Select area annotations from at least two different observer classes."
+    },
+    {
+      "key": "script.f28efe235e3e",
+      "tr": "Çoklu gözlemci anotasyon uzlaşısı",
+      "en": "Multi-observer annotation agreement"
+    },
+    {
+      "key": "script.b240ecbfd075",
+      "tr": "Karşılaştırılacak gözlemci sınıflarını seçin (en az 2):",
+      "en": "Select at least two observer classes to compare."
+    },
+    {
+      "key": "script.44ec0543bb08",
+      "tr": "Tam Uzlaşı (Kesişim) ve Uyuşmazlık (Fark) anotasyonlarını oluştur",
+      "en": "Create full agreement (intersection) and disagreement (difference) annotations"
+    },
+    {
+      "key": "script.b47b01476e24",
+      "tr": "Aynı görüntü düzleminde çizilmiş sınıfları seçin. Hiçbir değişiklik yapılmadı.",
+      "en": "Select classes drawn on the same image plane. No changes were made."
+    },
+    {
+      "key": "script.8338aa091c65",
+      "tr": "DURDURULDU: Önceki uzlaşı anotasyonları var. Başsız kipte -a mevcut=ekle veya -a mevcut=degistir verin.",
+      "en": "Stopped because previous results exist. Use -a mevcut=ekle to add or -a mevcut=degistir to replace."
+    },
+    {
+      "key": "script.a6acda1d7a48",
+      "tr": "Öncekini değiştir (yalnız bu yardımcının uzlaşı anotasyonları silinir)",
+      "en": "Replace earlier results created by this agreement tool"
+    },
+    {
+      "key": "script.f85eef32fe02",
+      "tr": "Önceki uzlaşı anotasyonları",
+      "en": "Earlier agreement annotations"
+    },
+    {
+      "key": "script.9eff82675595",
+      "tr": "Bu lamda bu yardımcının oluşturduğu %,d uzlaşı anotasyonu zaten var.\n\n\"Ekle\" hiçbir şeyi silmez. \"Değiştir\" yalnız önceki uzlaşı anotasyonlarını siler.",
+      "en": "This plane already has %,d annotations from this tool.\n\nAdd keeps all results. Replace removes only earlier results created by this tool."
+    },
+    {
+      "key": "script.0f367bb82c3c",
+      "tr": "Önceki uzlaşı anotasyonları silinecek",
+      "en": "Remove previous agreement annotations?"
+    },
+    {
+      "key": "script.d8434baf5b27",
+      "tr": "%,d önceki uzlaşı anotasyonu silinecek. Kendi gözlemci anotasyonlarınıza dokunulmaz.\n\nDevam edilsin mi?",
+      "en": "This will remove %,d previous agreement annotations. Observer annotations will remain.\n\nContinue?"
+    },
+    {
+      "key": "script.f71f9da13684",
+      "tr": "Geometri hesaplanamadı. Çizimleri denetleyin. Önceki sonuçlar korundu.",
+      "en": "Could not process the geometry. Check the outlines. Previous results are unchanged."
+    },
+    {
+      "key": "script.3c1c373ef9df",
+      "tr": "ÇOKLU GÖZLEMCİ ANOTASYON UZLAŞISI (DICE / IoU)\n",
+      "en": "MULTI-OBSERVER ANNOTATION AGREEMENT (Dice / IoU)\n"
+    },
+    {
+      "key": "script.d932b75c9b17",
+      "tr": "Gözlemci sınıfı : %d  |  Alan birimi : %s\n\n",
+      "en": "Observer classes : %d  |  Area unit : %s\n\n"
+    },
+    {
+      "key": "script.30a4ff6436fd",
+      "tr": "Sınıf toplam alanları:\n",
+      "en": "Total area per class\n"
+    },
+    {
+      "key": "script.a00a14f48e0b",
+      "tr": "İkili uzlaşı tablosu (Dice ve IoU):\n",
+      "en": "Pairwise agreement (Dice and IoU)\n"
+    },
+    {
+      "key": "script.44a39e2659a5",
+      "tr": "Sınıf A",
+      "en": "Class A"
+    },
+    {
+      "key": "script.a29ec609fe63",
+      "tr": "Sınıf B",
+      "en": "Class B"
+    },
+    {
+      "key": "script.6508c0c1d8c7",
+      "tr": "Kesişim",
+      "en": "Intersection"
+    },
+    {
+      "key": "script.b7f96013d048",
+      "tr": "  Ortalama ikili Dice : %.3f  |  Ortalama ikili IoU : %.3f\n\n",
+      "en": "  Mean pairwise Dice : %.3f  |  Mean pairwise IoU : %.3f\n\n"
+    },
+    {
+      "key": "script.4f251817cf96",
+      "tr": "Genel çoklu gözlemci özeti:\n",
+      "en": "Overall agreement across observers\n"
+    },
+    {
+      "key": "script.390af1f86781",
+      "tr": "  • Tam uzlaşı (tüm sınıfların kesişimi) : %,.1f %s (genel IoU = %.3f)\n  • Toplam birleşim alanı                : %,.1f %s\n  • Uyuşmazlık alanı (birleşim − kesişim): %,.1f %s\n",
+      "en": "  • Full agreement (all-class intersection) : %,.1f %s (overall IoU = %.3f)\n  • Total union area                       : %,.1f %s\n  • Disagreement (union minus intersection): %,.1f %s\n"
+    },
+    {
+      "key": "script.360e891ece4c",
+      "tr": "\nÖnceki sonuçlar korundu. Silmek için Hierarchy bölümünde ilgili çıktıyı seçin.\n",
+      "en": "\nEarlier results were retained. To remove one, select the corresponding output in Hierarchy.\n"
+    },
+    {
+      "key": "script.da67a2d3b6d7",
+      "tr": "\n✓ %,d uzlaşı/uyuşmazlık anotasyonu eklendi.\n",
+      "en": "\nAdded %,d agreement or disagreement annotations.\n"
+    },
+    {
+      "key": "script.7b432a4633e9",
+      "tr": "✓ Çoklu gözlemci uzlaşısı tamamlandı: %d sınıf, ort. Dice=%.3f, ort. IoU=%.3f.",
+      "en": "✓ Observer agreement complete. %d classes, mean Dice=%.3f, mean IoU=%.3f."
     }
   ],
   "source_contracts": {
@@ -29553,7 +30686,7 @@
     },
     "membran-boya.groovy": {
       "revision": "cdb47e2c49bffdd7f1c060edd8261aad673f9076",
-      "sha256": "eac1f830ce6898b43ecd6c71e4774fdd0e91230b124d95ae04fe51b8752f24a0",
+      "sha256": "98edc7b65b65f5049b1d69635fe87f0862176e2df024324fc9798f136e4aebb1",
       "baseline_reviews": [
         {
           "revision": "9d5bc70c2277c9ef91a23360f994d9578bb96d50",
@@ -29584,6 +30717,12 @@
           "previous_sha256": "6b4b4baa55f8268c2dcf12eb2132594c40d4fa7c3fba1b2bb2045962aa023703",
           "sha256": "eac1f830ce6898b43ecd6c71e4774fdd0e91230b124d95ae04fe51b8752f24a0",
           "record": "docs/accuracy-contract-review-2026-11-16.md"
+        },
+        {
+          "revision": "a3c5fe68ac83c2a8974d952ba615569fc0bc5c17",
+          "previous_sha256": "eac1f830ce6898b43ecd6c71e4774fdd0e91230b124d95ae04fe51b8752f24a0",
+          "sha256": "98edc7b65b65f5049b1d69635fe87f0862176e2df024324fc9798f136e4aebb1",
+          "record": "docs/reference-comment-review-2026-12-12.md"
         }
       ]
     },
@@ -29631,7 +30770,7 @@
     },
     "yardimci-kalibrasyon.groovy": {
       "revision": "6c648c9c95b7d3cefe35588d2420554dcf87ddc3",
-      "sha256": "646035dee1105c287ec385d4125e3b8a87955d51a1f5bd5555c08b46028ec0c8",
+      "sha256": "0ba5675da7ec7404b4967d3b79db98bc5d88f514fda693aa2aa6559657693478",
       "expressions": [
         {
           "original": "\"ℹ Bu görüntü ZATEN kalibre: ${s.curStr}.\\n\\n\"",
@@ -29652,6 +30791,12 @@
           "previous_sha256": "5cf681acb55f6690ab28377e17d595c68c6add6cb215a0ed031d6accac1d3dce",
           "sha256": "646035dee1105c287ec385d4125e3b8a87955d51a1f5bd5555c08b46028ec0c8",
           "record": "docs/english-coverage-2026-11-15.md"
+        },
+        {
+          "revision": "1c097bd881bcd2183f2bdf9e2f4418deaa25aa93",
+          "previous_sha256": "646035dee1105c287ec385d4125e3b8a87955d51a1f5bd5555c08b46028ec0c8",
+          "sha256": "0ba5675da7ec7404b4967d3b79db98bc5d88f514fda693aa2aa6559657693478",
+          "record": "src/test/groovy/io/github/sbalci/qupath/workshop/CalibrationRegressionTest.groovy"
         }
       ]
     },
@@ -29674,14 +30819,20 @@
       ]
     },
     "yardimci-metadata-sihirbaz.groovy": {
-      "revision": "6c648c9c95b7d3cefe35588d2420554dcf87ddc3",
-      "sha256": "8b87917084374e7f4184288a25185e352d15bc6f4ef0f50cbeeeefe623ca7100",
+      "revision": "c195f20ba289e34b9ddae526ae47e5912257dd85",
+      "sha256": "fdaa964a067571ec7946c4d279dffcba3184dc0552cb392ce783478d071ed57b",
       "baseline_reviews": [
         {
           "revision": "30c1f81d651d74f9f4004e642a1ab45fd28c72fb",
           "previous_sha256": "d8d465de7d0105aed88a04d448f35e68901f054bdea6e34221dc434ffb129d63",
           "sha256": "8b87917084374e7f4184288a25185e352d15bc6f4ef0f50cbeeeefe623ca7100",
           "record": "docs/source-baseline-review-2026-11-15.md"
+        },
+        {
+          "revision": "c195f20ba289e34b9ddae526ae47e5912257dd85",
+          "previous_sha256": "8b87917084374e7f4184288a25185e352d15bc6f4ef0f50cbeeeefe623ca7100",
+          "sha256": "fdaa964a067571ec7946c4d279dffcba3184dc0552cb392ce783478d071ed57b",
+          "record": "docs/script-review-2026-12-15.md"
         }
       ]
     },
@@ -29818,8 +30969,8 @@
       "sha256": "44de68de42478b5abc09d13e6eabff4d74c698ca2b899dda3db17f764ad2ccba"
     },
     "yardimci-anotasyon-qc.groovy": {
-      "revision": "7de156cb15b7f8e0ae3b1fd990ee65d2d160a655",
-      "sha256": "a15de3c5a72c9cb1e430364718fa5b4455bd47f659e2dd18629580605ca49861",
+      "revision": "c195f20ba289e34b9ddae526ae47e5912257dd85",
+      "sha256": "a4c667bb8082ce99a3506ae4bf85920d862609ecd61336ef91ae735438e907b7",
       "baseline_reviews": [
         {
           "revision": "30c1f81d651d74f9f4004e642a1ab45fd28c72fb",
@@ -29832,6 +30983,12 @@
           "previous_sha256": "f780ac5c4dc9b08c1a57b32450961fe9cb634b2d6800caac3cfd6b806f9afb94",
           "sha256": "a15de3c5a72c9cb1e430364718fa5b4455bd47f659e2dd18629580605ca49861",
           "record": "docs/english-coverage-2026-11-15.md"
+        },
+        {
+          "revision": "c195f20ba289e34b9ddae526ae47e5912257dd85",
+          "previous_sha256": "a15de3c5a72c9cb1e430364718fa5b4455bd47f659e2dd18629580605ca49861",
+          "sha256": "a4c667bb8082ce99a3506ae4bf85920d862609ecd61336ef91ae735438e907b7",
+          "record": "docs/script-review-2026-12-15.md"
         }
       ]
     },
@@ -31822,6 +32979,18 @@
           "record": "docs/english-coverage-2026-11-15.md"
         }
       ]
+    },
+    "yardimci-tma-sihirbaz.groovy": {
+      "revision": "661a6c567406888874e4a17a2f02e20631f5d9d6",
+      "sha256": "5190b8e2f4d86b0d103d41f8072a42392b50c16ffe0c656ff28cf5eba565ebb3"
+    },
+    "yardimci-siniflandirici-olcutleri.groovy": {
+      "revision": "acef5b2e1b17fd936eb99d1670baa8ed9e2117fb",
+      "sha256": "75ae498015923457fcb43db0d948d3f46a5fae50c211d739d5508b3d809fc36b"
+    },
+    "yardimci-anotasyon-konsensus.groovy": {
+      "revision": "c1405a427dadb2449ac6390a14f65ecf922beb5c",
+      "sha256": "a93ef3109b6fdfacb1bc5fba1d82e67ca646657f91f78b5949e486c6abf86877"
     }
   }
 }

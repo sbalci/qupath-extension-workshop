@@ -28,6 +28,9 @@
  *     dosyalarda (SVS, TIFF, BigTIFF) doğrudan dosya başlığından SALT OKUNUR
  *     okunur: Bio-Formats ve OpenSlide sunucuları bu anahtarları açığa
  *     çıkarmaz. Aperio dışı biçimlerde bu alanlar boş kalır — hata değil.
+ *   • Özet, tarayıcı, büyütme ve ICC profili çeşitliliğini gösterir. Büyütme
+ *     için sırasıyla AppMag, objektif ve piksel boyutundan kestirim kullanılır.
+ *     Eksik bilgi tek başına teknik farklılık sayılmaz.
  *   • Aynı okuma, kimlik / yarı kimlik taşıyabilen gömülü alanların envanterini
  *     de verir (embedded_identity_filled / _blank): Filename, Date, Time, User,
  *     ScanScope ID, ImageID, Barcode, Rack, Slide … Liste WSI anonimleştirme
@@ -609,10 +612,47 @@ def buildSummary = { List rows, List errors, File outDir, File csvFile, boolean 
     }
     int withPyr = rows.count { it.has_pyramid }
     sb << String.format(java.util.Locale.US, workshopText('script.a13ff5bff28f', '  Piramitli       : %,d / %,d%n'), withPyr, rows.size())
-    def scanners = rows.collect { it.scanner }.findAll { it }.countBy { it }
+    // Normalize 40, 40.0× and 40x before counting. Never rewrite exported metadata.
+    def magnitude = { row ->
+        for (def value in [row.apparent_magnification, row.objective_magnification, row.estimated_magnification]) {
+            String raw = value?.toString()?.trim()?.replaceFirst(/(?i)\s*[x×]$/, '')?.replace(',', '.')
+            if (raw && raw ==~ /\d+(?:\.\d+)?/) {
+                def n = new BigDecimal(raw)
+                if (n.signum() > 0) return n.stripTrailingZeros().toPlainString() + '×'
+            }
+        }
+        return null
+    }
+    def combinations = rows.collect { row ->
+        [row.scanner?.toString()?.trim() ?: null, magnitude(row), row.icc_md5?.toString() ?: null]
+    }.countBy { it }
+    def counts = { int column ->
+        def totals = [:]
+        combinations.each { tuple, n ->
+            def key = tuple[column]
+            if (key) totals[key] = (totals[key] ?: 0) + n
+        }
+        return totals
+    }
+    def scanners = counts(0), magnifications = counts(1), iccs = counts(2)
+    // Group by full hashes. Only abbreviate unique prefixes in the display.
+    def prefixes = iccs.keySet().countBy { it.take(12) }
+    def profile = { String code -> prefixes[code.take(12)] == 1 ? code.take(12) : code }
     if (!scanners.isEmpty()) sb << workshopText('script.9c023475715f', '  Tarayıcılar     : ') + scanners.collect { k, v -> k + ' (' + v + ')' }.join(', ') + '\n'
-    def iccs = rows.collect { it.icc_md5 }.findAll { it }.countBy { it.toString().substring(0, 12) }
-    if (!iccs.isEmpty()) sb << workshopText('script.aaccf6caa5d6', '  ICC profilleri  : ') + iccs.size() + workshopText('script.6ab09234ab20', ' farklı: ') + iccs.collect { k, v -> k + ' (' + v + ')' }.join(', ') + '\n'
+    if (!iccs.isEmpty()) sb << workshopText('script.aaccf6caa5d6', '  ICC profilleri  : ') + iccs.size() + workshopText('script.6ab09234ab20', ' farklı: ') + iccs.collect { k, v -> profile(k) + ' (' + v + ')' }.join(', ') + '\n'
+    if (scanners.size() > 1 || magnifications.size() > 1 || iccs.size() > 1) {
+        sb << workshopText('script.1502303bd171', '\n  ⚠ Alan kayması ve kısayol öğrenme riski\n')
+        if (scanners.size() > 1) sb << String.format(java.util.Locale.US, workshopText('script.ddf0e7e525a5', '    • %d farklı tarayıcı veya yazılım kaydı var.\n'), scanners.size())
+        if (magnifications.size() > 1) sb << workshopText('script.70665e31080e', '    • Farklı büyütmeler — ') + magnifications.collect { k, v -> k + ' (' + v + ')' }.join(', ') + '\n'
+        if (iccs.size() > 1) sb << String.format(java.util.Locale.US, workshopText('script.a0ba1eddaa7f', '    • %d farklı ICC renk profili var. Yazılım güncellemesi de profili değiştirebilir.\n'), iccs.size())
+        sb << workshopText('script.4177f2ddd946', '    • Tarayıcı | Büyütme | ICC profili\n')
+        String unknown = workshopText('script.be41c575efb5', 'bilinmiyor')
+        combinations.each { tuple, n ->
+            def label = [tuple[0] ?: unknown, tuple[1] ?: unknown, tuple[2] ? profile(tuple[2]) : unknown].join(' | ')
+            sb << String.format(java.util.Locale.US, workshopText('script.6cbb1f87b6bb', '      %s — lam sayısı %,d\n'), label, n)
+        }
+        sb << workshopText('script.dd074a71b6b6', '    Sınıfların bu gruplara nasıl dağıldığını kontrol edin. Model, sınıfı teknik ipuçlarından öğrenebilir.\n')
+    }
     def formats = rows.collect { it.file_extension }.findAll { it }.countBy { it }
     if (!formats.isEmpty()) sb << workshopText('script.00e3f5cdd8c6', '  Biçimler        : ') + formats.collect { k, v -> k + '(' + v + ')' }.join(', ') + '\n'
     double totMB = 0.0d; rows.each { if (it.file_size_mb != null) totMB += (double) it.file_size_mb }
