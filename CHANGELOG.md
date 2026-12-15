@@ -4,7 +4,13 @@ All notable changes to `qupath-extension-workshop` are documented in this file.
 Versions follow `X.Y.Z` or `X.Y.Z-rcN` (the pre-release format supported by QuPath's extension manager).
 Dates are tag dates. Entries before `0.2.2-rc9` were reconstructed from the git history on 15 November 2026.
 
-## [Unreleased] — branch `fix/ask-first-and-rc9` (next test build: `0.2.2-rc9`)
+## [0.2.2-rc12] — release candidate
+
+- Compare paired reference and predicted labels from tables or classified detections. The bilingual report includes majority and random baselines, balanced accuracy, macro-F1, multiclass MCC and per-class measures.
+- Flag dense annotation boundaries and cross-class overlaps on the same image plane. Summarize differences in scanner, magnification and ICC profiles without changing exported metadata.
+- Include the TMA wizard and local workflow tools added since rc11. See the [script review](docs/script-review-2026-12-15.md) and [local workflow validation](docs/local-workflow-validation-2026-11-18.md) for coverage and limitations.
+
+## Earlier candidate work · rc9 through rc11
 
 The review record for the behaviour changes is `docs/ask-first-review-2026-11-15.md`.
 

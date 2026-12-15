@@ -30096,6 +30096,81 @@
       "key": "script.9ceb36e42161",
       "tr": "✓ Sınıflandırıcı başarım ölçütleri hesaplandı (salt okunur).",
       "en": "✓ Classifier performance metrics computed (read-only)."
+    },
+    {
+      "key": "script.aa8f6e2ff466",
+      "tr": "%s (%d köşe%s)",
+      "en": "%s (%d vertices%s)"
+    },
+    {
+      "key": "script.cf55194ad64b",
+      "tr": ", %.0f köşe/mm",
+      "en": ", %.0f vertices/mm"
+    },
+    {
+      "key": "script.8044caca2bc7",
+      "tr": "%s [%s] ↔ %s [%s] (örtüşme=%.1f%%)",
+      "en": "%s [%s] ↔ %s [%s] (overlap=%.1f%%)"
+    },
+    {
+      "key": "script.f9c0c39770c6",
+      "tr": "(7) YÜKSEK KÖŞE YOĞUNLUĞU (>5000 köşe veya >500 köşe/mm) : %d\n",
+      "en": "(7) HIGH VERTEX DENSITY (>5000 vertices or >500 vertices/mm) : %d\n"
+    },
+    {
+      "key": "script.615a9011e2a4",
+      "tr": "    Fırça veya Sihirli Değnek ile çizilen sınırları büyüterek inceleyin. Sadeleştirme yapacaksanız önce bir kopyada alanı karşılaştırın.\n",
+      "en": "    Zoom in on boundaries drawn with the Brush or Wand. Before simplifying, compare the area on a copy.\n"
+    },
+    {
+      "key": "script.48accb90757e",
+      "tr": "(8) FARKLI SINIFLI ÖRTÜŞME (>%%5) : %d çift\n",
+      "en": "(8) CROSS-CLASS OVERLAP (>5%%), pairs : %d\n"
+    },
+    {
+      "key": "script.081bcc5277d5",
+      "tr": "✓ Anotasyon QC tamamlandı: %d anotasyon incelendi, %d sorunlu giriş.",
+      "en": "✓ Annotation QC complete: %d annotations inspected, %d problematic entries."
+    },
+    {
+      "key": "script.1502303bd171",
+      "tr": "\n  ⚠ Alan kayması ve kısayol öğrenme riski\n",
+      "en": "\n  ⚠ Risk of domain shift and shortcut learning\n"
+    },
+    {
+      "key": "script.ddf0e7e525a5",
+      "tr": "    • %d farklı tarayıcı veya yazılım kaydı var.\n",
+      "en": "    • Distinct scanner or software entries — %d\n"
+    },
+    {
+      "key": "script.70665e31080e",
+      "tr": "    • Farklı büyütmeler — ",
+      "en": "    • Mixed magnifications — "
+    },
+    {
+      "key": "script.a0ba1eddaa7f",
+      "tr": "    • %d farklı ICC renk profili var. Yazılım güncellemesi de profili değiştirebilir.\n",
+      "en": "    • Distinct ICC colour profiles — %d. A software update can also change a profile.\n"
+    },
+    {
+      "key": "script.4177f2ddd946",
+      "tr": "    • Tarayıcı | Büyütme | ICC profili\n",
+      "en": "    • Scanner | Magnification | ICC profile\n"
+    },
+    {
+      "key": "script.be41c575efb5",
+      "tr": "bilinmiyor",
+      "en": "unknown"
+    },
+    {
+      "key": "script.6cbb1f87b6bb",
+      "tr": "      %s — lam sayısı %,d\n",
+      "en": "      %s — slide count %,d\n"
+    },
+    {
+      "key": "script.dd074a71b6b6",
+      "tr": "    Sınıfların bu gruplara nasıl dağıldığını kontrol edin. Model, sınıfı teknik ipuçlarından öğrenebilir.\n",
+      "en": "    Check how classes are distributed across these groups. The model may learn technical cues that predict the class.\n"
     }
   ],
   "source_contracts": {
@@ -30596,14 +30671,20 @@
       ]
     },
     "yardimci-metadata-sihirbaz.groovy": {
-      "revision": "6c648c9c95b7d3cefe35588d2420554dcf87ddc3",
-      "sha256": "8b87917084374e7f4184288a25185e352d15bc6f4ef0f50cbeeeefe623ca7100",
+      "revision": "c195f20ba289e34b9ddae526ae47e5912257dd85",
+      "sha256": "fdaa964a067571ec7946c4d279dffcba3184dc0552cb392ce783478d071ed57b",
       "baseline_reviews": [
         {
           "revision": "30c1f81d651d74f9f4004e642a1ab45fd28c72fb",
           "previous_sha256": "d8d465de7d0105aed88a04d448f35e68901f054bdea6e34221dc434ffb129d63",
           "sha256": "8b87917084374e7f4184288a25185e352d15bc6f4ef0f50cbeeeefe623ca7100",
           "record": "docs/source-baseline-review-2026-11-15.md"
+        },
+        {
+          "revision": "c195f20ba289e34b9ddae526ae47e5912257dd85",
+          "previous_sha256": "8b87917084374e7f4184288a25185e352d15bc6f4ef0f50cbeeeefe623ca7100",
+          "sha256": "fdaa964a067571ec7946c4d279dffcba3184dc0552cb392ce783478d071ed57b",
+          "record": "docs/script-review-2026-12-15.md"
         }
       ]
     },
@@ -30740,8 +30821,8 @@
       "sha256": "44de68de42478b5abc09d13e6eabff4d74c698ca2b899dda3db17f764ad2ccba"
     },
     "yardimci-anotasyon-qc.groovy": {
-      "revision": "7de156cb15b7f8e0ae3b1fd990ee65d2d160a655",
-      "sha256": "a15de3c5a72c9cb1e430364718fa5b4455bd47f659e2dd18629580605ca49861",
+      "revision": "c195f20ba289e34b9ddae526ae47e5912257dd85",
+      "sha256": "a4c667bb8082ce99a3506ae4bf85920d862609ecd61336ef91ae735438e907b7",
       "baseline_reviews": [
         {
           "revision": "30c1f81d651d74f9f4004e642a1ab45fd28c72fb",
@@ -30754,6 +30835,12 @@
           "previous_sha256": "f780ac5c4dc9b08c1a57b32450961fe9cb634b2d6800caac3cfd6b806f9afb94",
           "sha256": "a15de3c5a72c9cb1e430364718fa5b4455bd47f659e2dd18629580605ca49861",
           "record": "docs/english-coverage-2026-11-15.md"
+        },
+        {
+          "revision": "c195f20ba289e34b9ddae526ae47e5912257dd85",
+          "previous_sha256": "a15de3c5a72c9cb1e430364718fa5b4455bd47f659e2dd18629580605ca49861",
+          "sha256": "a4c667bb8082ce99a3506ae4bf85920d862609ecd61336ef91ae735438e907b7",
+          "record": "docs/script-review-2026-12-15.md"
         }
       ]
     },
