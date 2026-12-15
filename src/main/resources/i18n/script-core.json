@@ -103,7 +103,9 @@
     "yardimci-tumor-tomurcuklanma.groovy",
     "yardimci-valis-sihirbaz.groovy",
     "yardimci-warpy-sihirbaz.groovy",
-    "yardimci-tma-sihirbaz.groovy"
+    "yardimci-tma-sihirbaz.groovy",
+    "yardimci-siniflandirici-olcutleri.groovy",
+    "yardimci-anotasyon-konsensus.groovy"
   ],
   "strings": [
     {
@@ -29700,6 +29702,611 @@
       "key": "script.b98bbb3d8268",
       "tr": "QuPath Atölye Betikleri · yalnızca ölçüm · araştırma/eğitim amaçlı",
       "en": "QuPath Workshop Scripts · measurement only · research/education use"
+    },
+    {
+      "key": "script.70420bc74beb",
+      "tr": "SINIFLANDIRICI BAŞARIM ÖLÇÜTLERİ (salt okunur)\n",
+      "en": "CLASSIFIER PERFORMANCE METRICS (read-only)\n"
+    },
+    {
+      "key": "script.8788742df4b9",
+      "tr": "\n1) VERİ\n",
+      "en": "\n1) DATA\n"
+    },
+    {
+      "key": "script.c9192c2c84a7",
+      "tr": "   Kayıt sayısı (N)                       : %,d\n",
+      "en": "   Records (N)                            : %,d\n"
+    },
+    {
+      "key": "script.85ceac25443c",
+      "tr": "   Gerçek etiketlerdeki sınıf sayısı (K)  : %d\n",
+      "en": "   Classes in the true labels (K)         : %d\n"
+    },
+    {
+      "key": "script.b15b34665eec",
+      "tr": "   En sık gerçek sınıf                    : %s (%%%.1f)\n",
+      "en": "   Most frequent true class               : %s (%.1f%%)\n"
+    },
+    {
+      "key": "script.4307aaeece77",
+      "tr": "\n2) GENEL ÖLÇÜTLER\n",
+      "en": "\n2) OVERALL METRICS\n"
+    },
+    {
+      "key": "script.863b195ab1e4",
+      "tr": "   Doğruluk (accuracy)                    : %s\n",
+      "en": "   Accuracy                               : %s\n"
+    },
+    {
+      "key": "script.c7beca1c2474",
+      "tr": "     Çoğunluk taban çizgisi (baseline)    : %s   fark %s   (her kayda \"%s\" demek)\n",
+      "en": "     Majority baseline                    : %s   difference %s   (calling every record \"%s\")\n"
+    },
+    {
+      "key": "script.65abb31391f8",
+      "tr": "   Dengeli doğruluk (balanced accuracy)   : %s\n",
+      "en": "   Balanced accuracy                      : %s\n"
+    },
+    {
+      "key": "script.6576dbd9029f",
+      "tr": "     Rastgele taban çizgisi (1/K)         : %s   fark %s\n",
+      "en": "     Random baseline (1/K)                : %s   difference %s\n"
+    },
+    {
+      "key": "script.4c42cb902341",
+      "tr": "   Makro-F1                               : %s\n",
+      "en": "   Macro-F1                               : %s\n"
+    },
+    {
+      "key": "script.cc1e01b6c966",
+      "tr": "   MCC (Matthews korelasyon katsayısı)    : %s\n",
+      "en": "   MCC (Matthews correlation coefficient) : %s\n"
+    },
+    {
+      "key": "script.a519983a895a",
+      "tr": "\n3) SINIF BAZINDA\n",
+      "en": "\n3) PER CLASS\n"
+    },
+    {
+      "key": "script.2a113320bec0",
+      "tr": "Gerçek n",
+      "en": "True n"
+    },
+    {
+      "key": "script.dcc03238b0d9",
+      "tr": "Tahmin n",
+      "en": "Pred. n"
+    },
+    {
+      "key": "script.49fd5270cd53",
+      "tr": "Duyarlılık",
+      "en": "Recall"
+    },
+    {
+      "key": "script.677d7ceeb570",
+      "tr": "Kesinlik",
+      "en": "Precision"
+    },
+    {
+      "key": "script.5a290ce1a97e",
+      "tr": "   — : tanımsız (payda sıfır: sınıf gerçek etiketlerde ya da tahminlerde hiç yok).\n",
+      "en": "   — : undefined (zero denominator: the class never occurs in the true labels or in the predictions).\n"
+    },
+    {
+      "key": "script.902605495044",
+      "tr": "\n   Yalnızca tahminlerde görülen sınıflar: %s\n",
+      "en": "\n   Classes that occur only in the predictions: %s\n"
+    },
+    {
+      "key": "script.758c848d118e",
+      "tr": "     Bu sınıflara düşen her kayıt hata sayılır; sınıflar K sayısına ve ortalamalara girmez.\n",
+      "en": "     Every record assigned to these classes counts as an error; the classes are not part of K or of the averages.\n"
+    },
+    {
+      "key": "script.bad87e725569",
+      "tr": "     Adlar birebir karşılaştırılır: gerçek \"Tumor\", tahmin \"Tumor: Positive\" ise ikisi farklı sınıftır.\n",
+      "en": "     Names are compared exactly: a true label \"Tumor\" and a prediction \"Tumor: Positive\" are two different classes.\n"
+    },
+    {
+      "key": "script.e1f406816d68",
+      "tr": "\n4) TAHMİN DAĞILIMI\n",
+      "en": "\n4) PREDICTION DISTRIBUTION\n"
+    },
+    {
+      "key": "script.0c3eb7b5a347",
+      "tr": "   En çok tahmin edilen sınıf             : %s\n",
+      "en": "   Most frequently predicted class        : %s\n"
+    },
+    {
+      "key": "script.4a68d65fbd0a",
+      "tr": "   Tahminlerdeki payı                     : %%%.1f\n",
+      "en": "   Its share of the predictions           : %.1f%%\n"
+    },
+    {
+      "key": "script.3a1b3d64583e",
+      "tr": "   Gerçek etiketlerdeki payı              : %%%.1f\n",
+      "en": "   Its share of the true labels           : %.1f%%\n"
+    },
+    {
+      "key": "script.feb4c538b780",
+      "tr": "\n5) TARAMA (sezgisel)\n",
+      "en": "\n5) SCREENING (heuristic)\n"
+    },
+    {
+      "key": "script.4abf3db14641",
+      "tr": "   Tarama uygulanmadı: gerçek etiketlerde tek sınıf var.\n",
+      "en": "   Screening was not applied: the true labels contain a single class.\n"
+    },
+    {
+      "key": "script.a3abc5179ff6",
+      "tr": "     Dengeli doğruluk, makro-F1 ve MCC bu durumda sınıflar arasındaki ayrımı ölçemez.\n",
+      "en": "     Balanced accuracy, macro-F1 and MCC cannot measure separation between classes in this case.\n"
+    },
+    {
+      "key": "script.b0b32fb9e4b5",
+      "tr": "   ⚠ TEK SINIFA ÇÖKME: tahminlerin %%%.1f kadarı \"%s\" sınıfında ve dengeli doğruluk\n     rastgele taban çizgisinin (1/K) en çok %.2f üstünde.\n",
+      "en": "   ⚠ COLLAPSE ONTO ONE CLASS: %.1f%% of the predictions are \"%s\" and balanced accuracy\n     is at most %.2f above the random baseline (1/K).\n"
+    },
+    {
+      "key": "script.0221c19104fd",
+      "tr": "     Bu durumda doğruluk, o sınıfın gerçek etiketlerdeki payına yaklaşır; sınıfların\n     birbirinden ayrıldığını göstermez.\n",
+      "en": "     In this case accuracy approaches that class's share of the true labels; it does not show\n     that the classes are told apart.\n"
+    },
+    {
+      "key": "script.92f3a54159ca",
+      "tr": "   ⚠ ŞANS DÜZEYİ: dengeli doğruluk rastgele taban çizgisinin (1/K) en çok %.2f üstünde.\n",
+      "en": "   ⚠ NEAR CHANCE: balanced accuracy is at most %.2f above the random baseline (1/K).\n"
+    },
+    {
+      "key": "script.e26ba33d0669",
+      "tr": "     Tahminler tek sınıfta toplanmamış: en çok tahmin edilen sınıfın payı %%%.1f.\n",
+      "en": "     The predictions are not concentrated in one class: the most frequently predicted class has %.1f%%.\n"
+    },
+    {
+      "key": "script.e785f69bcc47",
+      "tr": "   Tarama işareti yok: aşağıdaki iki örüntü de görülmedi.\n",
+      "en": "   No screening flag: neither of the two patterns below was found.\n"
+    },
+    {
+      "key": "script.0597b296196b",
+      "tr": "     Bu, sınıflandırıcının yeterli olduğu anlamına gelmez; yalnızca bu iki örüntünün görülmediğini bildirir.\n",
+      "en": "     This does not mean the classifier is adequate; it only reports that these two patterns were not found.\n"
+    },
+    {
+      "key": "script.7c4a354dfcbc",
+      "tr": "\n   Tarama kuralı: dengeli doğruluk − 1/K ≤ %.2f ise \"şans düzeyi\"; buna ek olarak tahminlerin\n   en az %%%.0f kadarı tek sınıftaysa \"tek sınıfa çökme\".\n",
+      "en": "\n   Screening rule: \"near chance\" when balanced accuracy − 1/K ≤ %.2f; \"collapse onto one class\" when,\n   in addition, at least %.0f%% of the predictions fall in one class.\n"
+    },
+    {
+      "key": "script.04b1b919e62d",
+      "tr": "   Eşikler sezgiseldir; bir kılavuzdan ya da yayından alınmamıştır.\n",
+      "en": "   The thresholds are heuristic; they are not taken from a guideline or a publication.\n"
+    },
+    {
+      "key": "script.2681b49779cf",
+      "tr": "\nÖLÇÜTLER\n",
+      "en": "\nMETRICS\n"
+    },
+    {
+      "key": "script.fba8f8d5187f",
+      "tr": "   • Dengeli doğruluk: sınıf duyarlılıklarının ortalaması (Brodersen 2010).\n",
+      "en": "   • Balanced accuracy: the mean of the per-class recalls (Brodersen 2010).\n"
+    },
+    {
+      "key": "script.90223deaeb69",
+      "tr": "   • Makro-F1: sınıf F1 değerlerinin ağırlıksız ortalaması.\n",
+      "en": "   • Macro-F1: the unweighted mean of the per-class F1 values.\n"
+    },
+    {
+      "key": "script.52e7791c9c1b",
+      "tr": "   • MCC: çok sınıflı Matthews korelasyon katsayısı (Gorodkin 2004); −1 ile +1 arasındadır,\n     0 tahmin ile gerçek arasında ilişki olmadığını gösterir.\n",
+      "en": "   • MCC: the multiclass Matthews correlation coefficient (Gorodkin 2004); it ranges from −1 to +1,\n     and 0 means no association between prediction and truth.\n"
+    },
+    {
+      "key": "script.caf566161b08",
+      "tr": "   • Ortalamalar gerçek etiketlerdeki K sınıf üzerinden alınır.\n",
+      "en": "   • Averages are taken over the K classes in the true labels.\n"
+    },
+    {
+      "key": "script.3586325b688a",
+      "tr": "   • Doğruluk ile dengeli doğruluk arasındaki fark: Kang ve ark. 2026, arXiv:2612.08448 (ön baskı).\n",
+      "en": "   • The gap between accuracy and balanced accuracy: Kang et al. 2026, arXiv:2612.08448 (preprint).\n"
+    },
+    {
+      "key": "script.88cf667cefe9",
+      "tr": "\nBu bir ÖLÇÜM raporudur: nesne oluşturmaz, değiştirmez ve kaydetmez; dosya yazmaz.\n",
+      "en": "\nThis is a MEASUREMENT report: it creates, changes and saves no objects and writes no file.\n"
+    },
+    {
+      "key": "script.d017a77c26a6",
+      "tr": "Sınıflandırıcı başarım ölçütleri",
+      "en": "Classifier performance metrics"
+    },
+    {
+      "key": "script.1bf688ca8f70",
+      "tr": "sekme",
+      "en": "tab"
+    },
+    {
+      "key": "script.594c9465ab30",
+      "tr": "noktalı virgül",
+      "en": "semicolon"
+    },
+    {
+      "key": "script.51f7c5e383ef",
+      "tr": "virgül",
+      "en": "comma"
+    },
+    {
+      "key": "script.c970c4ed1de5",
+      "tr": "Dosyanın %d. satırında açılan çift tırnak kapatılmamış. Dosya okunmadı.",
+      "en": "A double quote opened on line %d of the file is never closed. The file was not read."
+    },
+    {
+      "key": "script.6636dece9b16",
+      "tr": "Sütun bulunamadı. Aranan: gerçek = \"%s\", tahmin = \"%s\".\nDosyadaki sütunlar (ayırıcı: %s): %s",
+      "en": "Column not found. Looked for: truth = \"%s\", prediction = \"%s\".\nColumns in the file (separator: %s): %s"
+    },
+    {
+      "key": "script.0c45a5159e68",
+      "tr": "HATA: anahtar=değer biçiminde olmayan argüman: %s.",
+      "en": "ERROR: argument is not in key=value form: %s."
+    },
+    {
+      "key": "script.e0e0c5263c8b",
+      "tr": "HATA: dosya ve anahtar birlikte verilemez; anahtar yalnızca tespit kipinde geçerlidir.",
+      "en": "ERROR: dosya and anahtar cannot be given together; anahtar applies only in detection mode."
+    },
+    {
+      "key": "script.f3c1e2c1c414",
+      "tr": "HATA: gercek ve tahmin yalnızca dosya ile birlikte geçerlidir.",
+      "en": "ERROR: gercek and tahmin apply only together with dosya."
+    },
+    {
+      "key": "script.c412658f089b",
+      "tr": "HATA: açık görüntü yok. Etiket dosyası için --args \"dosya=<csv/tsv yolu>\" verin ya da betiği -i <görüntü> ile çalıştırın.",
+      "en": "ERROR: no image is open. Pass --args \"dosya=<csv/tsv path>\" for a label file, or run the script with -i <image>."
+    },
+    {
+      "key": "script.1630e76bfb59",
+      "tr": "HATA: gercek ve tahmin aynı sütun olamaz.",
+      "en": "ERROR: gercek and tahmin cannot be the same column."
+    },
+    {
+      "key": "script.4558b1559f77",
+      "tr": "Açık görüntüdeki sınıflı tespitler",
+      "en": "Classified detections in the open image"
+    },
+    {
+      "key": "script.3f2d88c22341",
+      "tr": "CSV/TSV dosyası (gerçek ve tahmin sütunları)",
+      "en": "CSV/TSV file (truth and prediction columns)"
+    },
+    {
+      "key": "script.f510d256a545",
+      "tr": "Etiketler nereden okunsun?",
+      "en": "Where should the labels be read from?"
+    },
+    {
+      "key": "script.aa53860bcbcc",
+      "tr": "Etiket dosyasını seçin (CSV/TSV: gerçek ve tahmin sütunları)",
+      "en": "Choose the label file (CSV/TSV: truth and prediction columns)"
+    },
+    {
+      "key": "script.4fb1c0a42c8d",
+      "tr": "Etiket tablosu (*.csv, *.tsv, *.txt)",
+      "en": "Label table (*.csv, *.tsv, *.txt)"
+    },
+    {
+      "key": "script.252f785739e3",
+      "tr": "Dosya bulunamadı: %s",
+      "en": "File not found: %s"
+    },
+    {
+      "key": "script.f89a9f7a2df8",
+      "tr": "Dosya çok büyük (%,d MB; sınır %d MB). Yalnızca gerçek ve tahmin sütunlarını içeren daha küçük bir tablo verin.",
+      "en": "The file is too large (%,d MB; limit %d MB). Provide a smaller table that holds only the truth and prediction columns."
+    },
+    {
+      "key": "script.27c734778cff",
+      "tr": "Dosya okunamadı.",
+      "en": "The file could not be read."
+    },
+    {
+      "key": "script.e65f15c1ff19",
+      "tr": "Dosyada en az iki adlandırılmış sütun olmalı.\nAlgılanan ayırıcı: %s\nBaşlık satırı: %s",
+      "en": "The file needs at least two named columns.\nDetected separator: %s\nHeader row: %s"
+    },
+    {
+      "key": "script.f4bf40ae63f1",
+      "tr": "GERÇEK (referans) etiket sütunu:",
+      "en": "TRUE (reference) label column:"
+    },
+    {
+      "key": "script.0bc55cdfde5b",
+      "tr": "TAHMİN (sınıflandırıcı çıktısı) sütunu:",
+      "en": "PREDICTION (classifier output) column:"
+    },
+    {
+      "key": "script.6303b9dc4348",
+      "tr": "Kaynak: dosya — %s",
+      "en": "Source: file — %s"
+    },
+    {
+      "key": "script.a72117adc243",
+      "tr": "Sütunlar: gerçek = \"%s\" · tahmin = \"%s\" · ayırıcı: %s · kodlama: %s",
+      "en": "Columns: truth = \"%s\" · prediction = \"%s\" · separator: %s · encoding: %s"
+    },
+    {
+      "key": "script.c226feab5f7e",
+      "tr": "Veri satırı: %,d · kullanılan: %,d · boş ya da NA olduğu için atlanan: %,d · eksik sütunlu olduğu için atlanan: %,d",
+      "en": "Data rows: %,d · used: %,d · skipped because empty or NA: %,d · skipped because columns are missing: %,d"
+    },
+    {
+      "key": "script.2edd55f72281",
+      "tr": "Not: dosya geçerli UTF-8 değil; yukarıdaki kodlamayla okundu. Sınıf adları bozuk görünüyorsa dosyayı \"CSV UTF-8\" olarak kaydedin.",
+      "en": "Note: the file is not valid UTF-8; it was read with the encoding above. If class names look garbled, save the file as \"CSV UTF-8\"."
+    },
+    {
+      "key": "script.e55f2037f030",
+      "tr": "İçinde bulunduğu en yakın sınıflı anotasyonun sınıfı",
+      "en": "The class of the nearest classified annotation that contains it"
+    },
+    {
+      "key": "script.1c8a92e67fc5",
+      "tr": "Tespit metadata anahtarı: %s",
+      "en": "Detection metadata key: %s"
+    },
+    {
+      "key": "script.954c72a6b8db",
+      "tr": "GERÇEK (referans) etiket nereden alınsın?",
+      "en": "Where should the TRUE (reference) label come from?"
+    },
+    {
+      "key": "script.8f055abc8115",
+      "tr": "Kaynak: açık görüntüdeki tespitler — %s",
+      "en": "Source: detections in the open image — %s"
+    },
+    {
+      "key": "script.c53cada5fde5",
+      "tr": "Tahmin: tespitin sınıfı · Gerçek: içinde bulunduğu en yakın sınıflı anotasyonun sınıfı",
+      "en": "Prediction: the class of the detection · Truth: the class of the nearest classified annotation that contains it"
+    },
+    {
+      "key": "script.74315066ae08",
+      "tr": "Tahmin: tespitin sınıfı · Gerçek: tespit metadata anahtarı \"%s\"",
+      "en": "Prediction: the class of the detection · Truth: detection metadata key \"%s\""
+    },
+    {
+      "key": "script.0460367be3a0",
+      "tr": "Tespit: %,d · kullanılan: %,d · sınıfsız olduğu için atlanan: %,d · gerçek etiketi bulunamadığı için atlanan: %,d",
+      "en": "Detections: %,d · used: %,d · skipped because unclassified: %,d · skipped because no true label was found: %,d"
+    },
+    {
+      "key": "script.13197cb745fb",
+      "tr": "Kullanılabilir kayıt yok: gerçek ve tahmin etiketi birlikte bulunan hiçbir kayıt okunamadı.",
+      "en": "No usable records: no record with both a true and a predicted label could be read."
+    },
+    {
+      "key": "script.31cacfcef126",
+      "tr": "%,d farklı etiket bulundu (sınır %d). Seçilen kaynak sınıf etiketi yerine kimlik, sayı ya da serbest metin içeriyor olabilir.",
+      "en": "%,d distinct labels were found (limit %d). The chosen source may hold identifiers, numbers or free text instead of class labels."
+    },
+    {
+      "key": "script.9ceb36e42161",
+      "tr": "✓ Sınıflandırıcı başarım ölçütleri hesaplandı (salt okunur).",
+      "en": "✓ Classifier performance metrics computed (read-only)."
+    },
+    {
+      "key": "script.aa8f6e2ff466",
+      "tr": "%s (%d köşe%s)",
+      "en": "%s (%d vertices%s)"
+    },
+    {
+      "key": "script.cf55194ad64b",
+      "tr": ", %.0f köşe/mm",
+      "en": ", %.0f vertices/mm"
+    },
+    {
+      "key": "script.8044caca2bc7",
+      "tr": "%s [%s] ↔ %s [%s] (örtüşme=%.1f%%)",
+      "en": "%s [%s] ↔ %s [%s] (overlap=%.1f%%)"
+    },
+    {
+      "key": "script.f9c0c39770c6",
+      "tr": "(7) YÜKSEK KÖŞE YOĞUNLUĞU (>5000 köşe veya >500 köşe/mm) : %d\n",
+      "en": "(7) HIGH VERTEX DENSITY (>5000 vertices or >500 vertices/mm) : %d\n"
+    },
+    {
+      "key": "script.615a9011e2a4",
+      "tr": "    Fırça veya Sihirli Değnek ile çizilen sınırları büyüterek inceleyin. Sadeleştirme yapacaksanız önce bir kopyada alanı karşılaştırın.\n",
+      "en": "    Zoom in on boundaries drawn with the Brush or Wand. Before simplifying, compare the area on a copy.\n"
+    },
+    {
+      "key": "script.48accb90757e",
+      "tr": "(8) FARKLI SINIFLI ÖRTÜŞME (>%%5) : %d çift\n",
+      "en": "(8) CROSS-CLASS OVERLAP (>5%%), pairs : %d\n"
+    },
+    {
+      "key": "script.081bcc5277d5",
+      "tr": "✓ Anotasyon QC tamamlandı: %d anotasyon incelendi, %d sorunlu giriş.",
+      "en": "✓ Annotation QC complete: %d annotations inspected, %d problematic entries."
+    },
+    {
+      "key": "script.1502303bd171",
+      "tr": "\n  ⚠ Alan kayması ve kısayol öğrenme riski\n",
+      "en": "\n  ⚠ Risk of domain shift and shortcut learning\n"
+    },
+    {
+      "key": "script.ddf0e7e525a5",
+      "tr": "    • %d farklı tarayıcı veya yazılım kaydı var.\n",
+      "en": "    • Distinct scanner or software entries — %d\n"
+    },
+    {
+      "key": "script.70665e31080e",
+      "tr": "    • Farklı büyütmeler — ",
+      "en": "    • Mixed magnifications — "
+    },
+    {
+      "key": "script.a0ba1eddaa7f",
+      "tr": "    • %d farklı ICC renk profili var. Yazılım güncellemesi de profili değiştirebilir.\n",
+      "en": "    • Distinct ICC colour profiles — %d. A software update can also change a profile.\n"
+    },
+    {
+      "key": "script.4177f2ddd946",
+      "tr": "    • Tarayıcı | Büyütme | ICC profili\n",
+      "en": "    • Scanner | Magnification | ICC profile\n"
+    },
+    {
+      "key": "script.be41c575efb5",
+      "tr": "bilinmiyor",
+      "en": "unknown"
+    },
+    {
+      "key": "script.6cbb1f87b6bb",
+      "tr": "      %s — lam sayısı %,d\n",
+      "en": "      %s — slide count %,d\n"
+    },
+    {
+      "key": "script.dd074a71b6b6",
+      "tr": "    Sınıfların bu gruplara nasıl dağıldığını kontrol edin. Model, sınıfı teknik ipuçlarından öğrenebilir.\n",
+      "en": "    Check how classes are distributed across these groups. The model may learn technical cues that predict the class.\n"
+    },
+    {
+      "key": "script.1704ba8f81bf",
+      "tr": "Geçersiz seçenek. Yalnız rapor=evet, mevcut=ekle veya mevcut=degistir kullanın.",
+      "en": "Invalid option. Use only rapor=evet, mevcut=ekle or mevcut=degistir."
+    },
+    {
+      "key": "script.44a8034164f2",
+      "tr": "Önce en az iki gözlemci sınıfı içeren bir lam açın.",
+      "en": "Open a slide with at least two observer classes first."
+    },
+    {
+      "key": "script.5dff0ba81a2f",
+      "tr": "Çoklu gözlemci uzlaşısı için en az İKİ farklı sınıfta alan anotasyonu gerekir.",
+      "en": "Select area annotations from at least two different observer classes."
+    },
+    {
+      "key": "script.f28efe235e3e",
+      "tr": "Çoklu gözlemci anotasyon uzlaşısı",
+      "en": "Multi-observer annotation agreement"
+    },
+    {
+      "key": "script.b240ecbfd075",
+      "tr": "Karşılaştırılacak gözlemci sınıflarını seçin (en az 2):",
+      "en": "Select at least two observer classes to compare."
+    },
+    {
+      "key": "script.44ec0543bb08",
+      "tr": "Tam Uzlaşı (Kesişim) ve Uyuşmazlık (Fark) anotasyonlarını oluştur",
+      "en": "Create full agreement (intersection) and disagreement (difference) annotations"
+    },
+    {
+      "key": "script.b47b01476e24",
+      "tr": "Aynı görüntü düzleminde çizilmiş sınıfları seçin. Hiçbir değişiklik yapılmadı.",
+      "en": "Select classes drawn on the same image plane. No changes were made."
+    },
+    {
+      "key": "script.8338aa091c65",
+      "tr": "DURDURULDU: Önceki uzlaşı anotasyonları var. Başsız kipte -a mevcut=ekle veya -a mevcut=degistir verin.",
+      "en": "Stopped because previous results exist. Use -a mevcut=ekle to add or -a mevcut=degistir to replace."
+    },
+    {
+      "key": "script.a6acda1d7a48",
+      "tr": "Öncekini değiştir (yalnız bu yardımcının uzlaşı anotasyonları silinir)",
+      "en": "Replace earlier results created by this agreement tool"
+    },
+    {
+      "key": "script.f85eef32fe02",
+      "tr": "Önceki uzlaşı anotasyonları",
+      "en": "Earlier agreement annotations"
+    },
+    {
+      "key": "script.9eff82675595",
+      "tr": "Bu lamda bu yardımcının oluşturduğu %,d uzlaşı anotasyonu zaten var.\n\n\"Ekle\" hiçbir şeyi silmez. \"Değiştir\" yalnız önceki uzlaşı anotasyonlarını siler.",
+      "en": "This plane already has %,d annotations from this tool.\n\nAdd keeps all results. Replace removes only earlier results created by this tool."
+    },
+    {
+      "key": "script.0f367bb82c3c",
+      "tr": "Önceki uzlaşı anotasyonları silinecek",
+      "en": "Remove previous agreement annotations?"
+    },
+    {
+      "key": "script.d8434baf5b27",
+      "tr": "%,d önceki uzlaşı anotasyonu silinecek. Kendi gözlemci anotasyonlarınıza dokunulmaz.\n\nDevam edilsin mi?",
+      "en": "This will remove %,d previous agreement annotations. Observer annotations will remain.\n\nContinue?"
+    },
+    {
+      "key": "script.f71f9da13684",
+      "tr": "Geometri hesaplanamadı. Çizimleri denetleyin. Önceki sonuçlar korundu.",
+      "en": "Could not process the geometry. Check the outlines. Previous results are unchanged."
+    },
+    {
+      "key": "script.3c1c373ef9df",
+      "tr": "ÇOKLU GÖZLEMCİ ANOTASYON UZLAŞISI (DICE / IoU)\n",
+      "en": "MULTI-OBSERVER ANNOTATION AGREEMENT (Dice / IoU)\n"
+    },
+    {
+      "key": "script.d932b75c9b17",
+      "tr": "Gözlemci sınıfı : %d  |  Alan birimi : %s\n\n",
+      "en": "Observer classes : %d  |  Area unit : %s\n\n"
+    },
+    {
+      "key": "script.30a4ff6436fd",
+      "tr": "Sınıf toplam alanları:\n",
+      "en": "Total area per class\n"
+    },
+    {
+      "key": "script.a00a14f48e0b",
+      "tr": "İkili uzlaşı tablosu (Dice ve IoU):\n",
+      "en": "Pairwise agreement (Dice and IoU)\n"
+    },
+    {
+      "key": "script.44a39e2659a5",
+      "tr": "Sınıf A",
+      "en": "Class A"
+    },
+    {
+      "key": "script.a29ec609fe63",
+      "tr": "Sınıf B",
+      "en": "Class B"
+    },
+    {
+      "key": "script.6508c0c1d8c7",
+      "tr": "Kesişim",
+      "en": "Intersection"
+    },
+    {
+      "key": "script.b7f96013d048",
+      "tr": "  Ortalama ikili Dice : %.3f  |  Ortalama ikili IoU : %.3f\n\n",
+      "en": "  Mean pairwise Dice : %.3f  |  Mean pairwise IoU : %.3f\n\n"
+    },
+    {
+      "key": "script.4f251817cf96",
+      "tr": "Genel çoklu gözlemci özeti:\n",
+      "en": "Overall agreement across observers\n"
+    },
+    {
+      "key": "script.390af1f86781",
+      "tr": "  • Tam uzlaşı (tüm sınıfların kesişimi) : %,.1f %s (genel IoU = %.3f)\n  • Toplam birleşim alanı                : %,.1f %s\n  • Uyuşmazlık alanı (birleşim − kesişim): %,.1f %s\n",
+      "en": "  • Full agreement (all-class intersection) : %,.1f %s (overall IoU = %.3f)\n  • Total union area                       : %,.1f %s\n  • Disagreement (union minus intersection): %,.1f %s\n"
+    },
+    {
+      "key": "script.360e891ece4c",
+      "tr": "\nÖnceki sonuçlar korundu. Silmek için Hierarchy bölümünde ilgili çıktıyı seçin.\n",
+      "en": "\nEarlier results were retained. To remove one, select the corresponding output in Hierarchy.\n"
+    },
+    {
+      "key": "script.da67a2d3b6d7",
+      "tr": "\n✓ %,d uzlaşı/uyuşmazlık anotasyonu eklendi.\n",
+      "en": "\nAdded %,d agreement or disagreement annotations.\n"
+    },
+    {
+      "key": "script.7b432a4633e9",
+      "tr": "✓ Çoklu gözlemci uzlaşısı tamamlandı: %d sınıf, ort. Dice=%.3f, ort. IoU=%.3f.",
+      "en": "✓ Observer agreement complete. %d classes, mean Dice=%.3f, mean IoU=%.3f."
     }
   ],
   "source_contracts": {
@@ -30200,14 +30807,20 @@
       ]
     },
     "yardimci-metadata-sihirbaz.groovy": {
-      "revision": "6c648c9c95b7d3cefe35588d2420554dcf87ddc3",
-      "sha256": "8b87917084374e7f4184288a25185e352d15bc6f4ef0f50cbeeeefe623ca7100",
+      "revision": "c195f20ba289e34b9ddae526ae47e5912257dd85",
+      "sha256": "fdaa964a067571ec7946c4d279dffcba3184dc0552cb392ce783478d071ed57b",
       "baseline_reviews": [
         {
           "revision": "30c1f81d651d74f9f4004e642a1ab45fd28c72fb",
           "previous_sha256": "d8d465de7d0105aed88a04d448f35e68901f054bdea6e34221dc434ffb129d63",
           "sha256": "8b87917084374e7f4184288a25185e352d15bc6f4ef0f50cbeeeefe623ca7100",
           "record": "docs/source-baseline-review-2026-11-15.md"
+        },
+        {
+          "revision": "c195f20ba289e34b9ddae526ae47e5912257dd85",
+          "previous_sha256": "8b87917084374e7f4184288a25185e352d15bc6f4ef0f50cbeeeefe623ca7100",
+          "sha256": "fdaa964a067571ec7946c4d279dffcba3184dc0552cb392ce783478d071ed57b",
+          "record": "docs/script-review-2026-12-15.md"
         }
       ]
     },
@@ -30344,8 +30957,8 @@
       "sha256": "44de68de42478b5abc09d13e6eabff4d74c698ca2b899dda3db17f764ad2ccba"
     },
     "yardimci-anotasyon-qc.groovy": {
-      "revision": "7de156cb15b7f8e0ae3b1fd990ee65d2d160a655",
-      "sha256": "a15de3c5a72c9cb1e430364718fa5b4455bd47f659e2dd18629580605ca49861",
+      "revision": "c195f20ba289e34b9ddae526ae47e5912257dd85",
+      "sha256": "a4c667bb8082ce99a3506ae4bf85920d862609ecd61336ef91ae735438e907b7",
       "baseline_reviews": [
         {
           "revision": "30c1f81d651d74f9f4004e642a1ab45fd28c72fb",
@@ -30358,6 +30971,12 @@
           "previous_sha256": "f780ac5c4dc9b08c1a57b32450961fe9cb634b2d6800caac3cfd6b806f9afb94",
           "sha256": "a15de3c5a72c9cb1e430364718fa5b4455bd47f659e2dd18629580605ca49861",
           "record": "docs/english-coverage-2026-11-15.md"
+        },
+        {
+          "revision": "c195f20ba289e34b9ddae526ae47e5912257dd85",
+          "previous_sha256": "a15de3c5a72c9cb1e430364718fa5b4455bd47f659e2dd18629580605ca49861",
+          "sha256": "a4c667bb8082ce99a3506ae4bf85920d862609ecd61336ef91ae735438e907b7",
+          "record": "docs/script-review-2026-12-15.md"
         }
       ]
     },
@@ -32334,6 +32953,14 @@
     "yardimci-tma-sihirbaz.groovy": {
       "revision": "661a6c567406888874e4a17a2f02e20631f5d9d6",
       "sha256": "5190b8e2f4d86b0d103d41f8072a42392b50c16ffe0c656ff28cf5eba565ebb3"
+    },
+    "yardimci-siniflandirici-olcutleri.groovy": {
+      "revision": "acef5b2e1b17fd936eb99d1670baa8ed9e2117fb",
+      "sha256": "75ae498015923457fcb43db0d948d3f46a5fae50c211d739d5508b3d809fc36b"
+    },
+    "yardimci-anotasyon-konsensus.groovy": {
+      "revision": "c1405a427dadb2449ac6390a14f65ecf922beb5c",
+      "sha256": "a93ef3109b6fdfacb1bc5fba1d82e67ca646657f91f78b5949e486c6abf86877"
     }
   }
 }

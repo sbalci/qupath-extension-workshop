@@ -39,15 +39,19 @@ class ParameterValidationTest extends GroovyTestCase {
         assertNull(check('atolye.minArea', 400))
     }
     void testActionableErrorsUseRootCause() {
-        assertTrue(WorkshopErrors.guidance(new RuntimeException(new FileNotFoundException('model'))).contains('dosya'))
-        assertTrue(WorkshopErrors.guidance(new OutOfMemoryError()).contains('küçük'))
-        assertTrue(WorkshopErrors.guidance(new IllegalArgumentException('NaN')).contains('ölçek'))
-        assertTrue(WorkshopErrors.guidance(new IllegalArgumentException('missing column')).contains('sütun'))
-        assertTrue(WorkshopErrors.guidance(new IllegalArgumentException('unsupported bio-formats image server')).contains('piramit'))
-        assertTrue(WorkshopErrors.guidance(new IllegalStateException('H-DAB stain deconvolution vector missing')).contains('H-DAB'))
-        assertTrue(WorkshopErrors.guidance(new IllegalStateException('empty ROI selected')).contains('ROI'))
-        assertTrue(WorkshopErrors.guidance(new RuntimeException('cellpose python environment missing')).contains('Ortam kontrolü'))
-        assertTrue(WorkshopErrors.guidance(null).contains('Show log'))
+        assertTrue(WorkshopErrors.guidance(new RuntimeException(new FileNotFoundException('model')), false).contains('dosya'))
+        assertTrue(WorkshopErrors.guidance(new OutOfMemoryError(), false).contains('küçük'))
+        assertTrue(WorkshopErrors.guidance(new IllegalArgumentException('NaN'), false).contains('ölçek'))
+        assertTrue(WorkshopErrors.guidance(new IllegalArgumentException('missing column'), false).contains('sütun'))
+        assertTrue(WorkshopErrors.guidance(new IllegalArgumentException('unsupported bio-formats image server'), false).contains('piramit'))
+        assertTrue(WorkshopErrors.guidance(new IllegalStateException('H-DAB stain deconvolution vector missing'), false).contains('H-DAB'))
+        assertTrue(WorkshopErrors.guidance(new IllegalStateException('empty ROI selected'), false).contains('ROI'))
+        assertTrue(WorkshopErrors.guidance(new RuntimeException('cellpose python environment missing'), false).contains('Ortam kontrolü'))
+        assertTrue(WorkshopErrors.guidance(null, false).contains('Show log'))
+        def missing = new RuntimeException(new FileNotFoundException('model'))
+        assertTrue(WorkshopErrors.guidance(missing, true).contains('file not found'))
+        assertEquals(WorkshopErrors.guidance(missing, WorkshopI18n.isEnglish()),
+                WorkshopErrors.guidance(missing))
     }
     // Y5: a typed number, a tool fault and a word containing "nan" each get their own next step.
     void testGuidanceDoesNotBlameTheSlideForOtherFaults() {
@@ -92,11 +96,17 @@ class ParameterValidationTest extends GroovyTestCase {
             assertEquals(declaredKeys, WorkshopMicrocopy.KNOWN_KEYS)
         }
         WorkshopMicrocopy.KNOWN_KEYS.each { String key ->
-            String label = WorkshopMicrocopy.labelFor(key)
-            String tip = WorkshopMicrocopy.tooltipFor(key)
-            assertFalse("Unmapped label for ${key}", label == key)
-            assertTrue("Missing clinical bridge in tooltip for ${key}", tip.contains('Klinik:'))
-            assertTrue("Missing mathematical bridge in tooltip for ${key}", tip.contains('Matematik:'))
+            [false, true].each { boolean english ->
+                String label = WorkshopMicrocopy.labelFor(key, english)
+                String tip = WorkshopMicrocopy.tooltipFor(key, english)
+                assertFalse("Unmapped label for ${key}", label == key)
+                assertTrue("Missing clinical bridge in tooltip for ${key}",
+                        tip.contains(english ? 'Clinical:' : 'Klinik:'))
+                assertTrue("Missing mathematical bridge in tooltip for ${key}",
+                        tip.contains(english ? 'Computation:' : 'Matematik:'))
+            }
+            assertEquals(WorkshopMicrocopy.tooltipFor(key, WorkshopI18n.isEnglish()),
+                    WorkshopMicrocopy.tooltipFor(key))
         }
     }
     static class SlideFormatException extends Exception {}

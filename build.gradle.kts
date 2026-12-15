@@ -24,7 +24,7 @@ plugins {
 }
 
 group = "io.github.sbalci"
-version = "0.2.2-rc11"
+version = "0.2.2-rc13"
 description = "QuPath atölyesi: hücre tespiti, IHC kantifikasyonu, tümör/stroma, cTCF — bir menü ile."
 
 java {
@@ -88,6 +88,8 @@ tasks.compileJava {
 tasks.processResources {
     filteringCharset = "UTF-8"
     exclude("**/__pycache__/**", "**/*.pyc")
+    // A JVM may write diagnostics in the working directory of a loose script.
+    exclude("**/hs_err_pid*.log", "**/replay_pid*.log", "**/*.hprof")
 }
 
 // Generates build-info.properties fresh on every build (timestamp computed at

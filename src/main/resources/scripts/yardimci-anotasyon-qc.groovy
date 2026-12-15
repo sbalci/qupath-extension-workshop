@@ -6,7 +6,7 @@
  * NE YAPAR:
  *   Açık görüntünün anotasyon koleksiyonunu SALT OKUNUR biçimde denetler.
  *   Hiyerarşiyi değiştirmez, ölçüm yazmaz. Olası geometri sorunlarını
- *   altı başlık altında sayar ve kısa hatalı-anotasyon listeleri sunar:
+ *   sekiz başlık altında sayar ve kısa hatalı-anotasyon listeleri sunar:
  *     (1) ÖRTÜŞME    — bounding-box ön süzgeci, ardından JTS kesişim alanı
  *                      küçük anotasyonun alanının >%5'ini kapsıyorsa çift sayılır.
  *     (2) NEREDEYSE-KOPYA — ağırlık merkezleri < 10 µm VE göreli alan farkı < %1.
@@ -14,6 +14,9 @@
  *     (4) İSİMSİZ+SINIFSIZ — getName() null/boş VE getPathClass()==null.
  *     (5) SINIR DIŞI   — ROI sınırlayıcı kutusu sunucu genişlik/yüksekliğinin dışında.
  *     (6) GEÇERSİZ GEOMETRİ — getROI().getGeometry().isValid()==false.
+ *     (7) YÜKSEK KÖŞE YOĞUNLUĞU — 5.000'den fazla köşe ya da kalibre
+ *         edilmiş bir sınırda mm başına 500'den fazla köşe.
+ *     (8) FARKLI SINIFLI ÖRTÜŞME — (1) içinde farklı iki sınıfa ait çiftler.
  *
  * NE ÖLÇER:
  *   Anotasyon sayıları, örtüşme oranları, alan değerleri (µm² ya da px²),
@@ -118,7 +121,7 @@ double srvH = server.getHeight() as double
 def cal = server.getPixelCalibration()
 double pw = cal.getPixelWidthMicrons()
 double ph = cal.getPixelHeightMicrons()
-boolean calibrated = (pw > 0 && ph > 0)
+boolean calibrated = Double.isFinite(pw) && pw > 0 && Double.isFinite(ph) && ph > 0
 String areaUnit = calibrated ? "µm²" : workshopText('script.c7ff0bb23539', 'px² (kalibrasyon yok)')
 // Alanı µm² veya px² döndüren kapanım
 def toArea = { double pxArea -> calibrated ? pxArea * pw * ph : pxArea }
@@ -160,6 +163,8 @@ def emptyTrivial     = []
 def unnamedUnclassed = []
 def outOfBounds      = []
 def invalidGeom      = []
+def vertexBloat      = []
+def classConflictPairs = []
 
 // Geometrileri önbelleğe al (null-safe)
 def geomCache = [:]
@@ -213,6 +218,28 @@ annots.each { ann ->
     catch (Throwable ig) { invalidGeom << label(ann) }
 }
 
+// ── (7) YÜKSEK KÖŞE YOĞUNLUĞU ───────────────────────────────────────────────
+int MAX_VERTICES = 5000
+double MAX_VERTICES_PER_MM = 500.0d
+// Anizotropik piksellerde uzunluğu her iki eksende ayrı ölçekleyin.
+// JTS dönüşümü kaynak geometriyi değiştirmez.
+def toMicrons = calibrated ? org.locationtech.jts.geom.util.AffineTransformation.scaleInstance(pw, ph) : null
+annots.each { ann ->
+    def g = geomCache[ann]
+    if (g == null || g.isEmpty()) return
+    int nPts = g.getNumPoints()
+    // Küçük, basit şekillerde birkaç köşe yüksek bir oran verebilir.
+    // Bu nedenle yoğunluğu yalnızca >500 köşede ve >50 µm çevrede değerlendirin.
+    double lengthMm = calibrated && nPts > 500 ? toMicrons.transform(g).getLength() / 1000.0d : 0.0d
+    double density = lengthMm > 0.05d ? nPts / lengthMm : 0.0d
+    if (nPts > MAX_VERTICES || density > MAX_VERTICES_PER_MM) {
+        String suffix = density > 0 ? String.format(java.util.Locale.US,
+            workshopText('script.cf55194ad64b', ', %.0f köşe/mm'), density) : ''
+        vertexBloat << String.format(java.util.Locale.US,
+            workshopText('script.aa8f6e2ff466', '%s (%d köşe%s)'), label(ann), nPts, suffix)
+    }
+}
+
 // ── (1) ÖRTÜŞME + (2) NEREDEYSE-KOPYA (çift döngü) ─────────────────────────
 double OVERLAP_FRAC = 0.05   // Küçük anotasyon alanının >%5'i
 double NEAR_DUP_DIST_UM = 10.0
@@ -222,7 +249,7 @@ def annotList = annots.toList()
 for (int i = 0; i < annotList.size() - 1; i++) {
     def a = annotList[i]
     def ga = geomCache[a]
-    if (ga == null) continue
+    if (ga == null || ga.isEmpty()) continue
     double areaA = toArea(ga.getArea())
 
     def roiA = a.getROI()
@@ -232,11 +259,12 @@ for (int i = 0; i < annotList.size() - 1; i++) {
     for (int j = i + 1; j < annotList.size(); j++) {
         def b = annotList[j]
         def gb = geomCache[b]
-        if (gb == null) continue
+        if (gb == null || gb.isEmpty()) continue
         double areaB = toArea(gb.getArea())
 
         // ─ Bounding-box ön süzgeci (örtüşme için) ─
         def roiB = b.getROI()
+        if (roiA.getZ() != roiB.getZ() || roiA.getT() != roiB.getT()) continue
         double bxMin = roiB.getBoundsX(), bxMax = bxMin + roiB.getBoundsWidth()
         double byMin = roiB.getBoundsY(), byMax = byMin + roiB.getBoundsHeight()
         boolean bbOverlap = !(axMax <= bxMin || bxMax <= axMin || ayMax <= byMin || byMax <= ayMin)
@@ -254,35 +282,36 @@ for (int i = 0; i < annotList.size() - 1; i++) {
 
         // ─ (1) ÖRTÜŞME (JTS kesişim) ─
         if (bbOverlap && smallerArea > 0) {
+            def inter
+            boolean rescued = false
             try {
-                def inter = ga.intersection(gb)
-                if (inter != null && !inter.isEmpty()) {
-                    double interArea = toArea(inter.getArea())
-                    double frac = interArea / smallerArea
-                    if (frac >= 0.999d) {
-                        nestedPairs++
-                    } else if (frac > OVERLAP_FRAC) {
-                        overlapPairs << String.format(java.util.Locale.US,
-                            workshopText('script.87b4ba6e1324', '%s ↔ %s (örtüşme=%.1f%% küçük anot.)'),
-                            label(a), label(b), frac * 100)
-                    }
-                }
-            } catch (Throwable t) {
-                // buffer(0) kurtarma
+                inter = ga.intersection(gb)
+            } catch (RuntimeException firstError) {
+                // buffer(0) kurtarma. İki yolda da aynı sınıf denetimini uygulayın.
                 try {
-                    def inter = ga.buffer(0).intersection(gb.buffer(0))
-                    if (inter != null && !inter.isEmpty()) {
-                        double interArea = toArea(inter.getArea())
-                        double frac = interArea / smallerArea
-                        if (frac >= 0.999d) {
-                            nestedPairs++
-                        } else if (frac > OVERLAP_FRAC) {
-                            overlapPairs << String.format(java.util.Locale.US,
-                                workshopText('script.debdbc1fa1e5', '%s ↔ %s (örtüşme=%.1f%% küçük anot., buffer kurtarma)'),
-                                label(a), label(b), frac * 100)
-                        }
-                    }
-                } catch (Throwable t2) { /* geometri tamamen geçersiz — zaten (6)'da */ }
+                    inter = ga.buffer(0).intersection(gb.buffer(0))
+                    rescued = true
+                } catch (RuntimeException secondError) {
+                    continue  // Geçersiz şekiller ayrıca (6)'da denetlenir.
+                }
+            }
+            if (inter == null || inter.isEmpty()) continue
+            double frac = toArea(inter.getArea()) / smallerArea
+            if (frac >= 0.999d) {
+                nestedPairs++
+            } else if (frac > OVERLAP_FRAC) {
+                String template = rescued ?
+                    workshopText('script.debdbc1fa1e5', '%s ↔ %s (örtüşme=%.1f%% küçük anot., buffer kurtarma)') :
+                    workshopText('script.87b4ba6e1324', '%s ↔ %s (örtüşme=%.1f%% küçük anot.)')
+                overlapPairs << String.format(java.util.Locale.US, template, label(a), label(b), frac * 100)
+                // (8) Yalnızca iki ayrı sınıfı olan kısmi örtüşmeler.
+                def clsA = a.getPathClass()?.toString()
+                def clsB = b.getPathClass()?.toString()
+                if (clsA && clsB && clsA != clsB) {
+                    classConflictPairs << String.format(java.util.Locale.US,
+                        workshopText('script.8044caca2bc7', '%s [%s] ↔ %s [%s] (örtüşme=%.1f%%)'),
+                        label(a), clsA, label(b), clsB, frac * 100)
+                }
             }
         }
     }
@@ -332,8 +361,18 @@ body << String.format(java.util.Locale.US,
     workshopText('script.36f55c1a6e94', '(6) GEÇERSİZ GEOMETRİ (JTS isValid=false) : %d\n'), invalidGeom.size())
 body << fmt(invalidGeom)
 
+body << String.format(java.util.Locale.US,
+    workshopText('script.f9c0c39770c6', '(7) YÜKSEK KÖŞE YOĞUNLUĞU (>5000 köşe veya >500 köşe/mm) : %d\n'), vertexBloat.size())
+body << fmt(vertexBloat)
+if (!vertexBloat.isEmpty()) body << workshopText('script.615a9011e2a4', '    Fırça veya Sihirli Değnek ile çizilen sınırları büyüterek inceleyin. Sadeleştirme yapacaksanız önce bir kopyada alanı karşılaştırın.\n')
+
+body << String.format(java.util.Locale.US,
+    workshopText('script.48accb90757e', '(8) FARKLI SINIFLI ÖRTÜŞME (>%%5) : %d çift\n'), classConflictPairs.size())
+body << fmt(classConflictPairs)
+
 int totalIssues = overlapPairs.size() + nearDupPairs.size() + emptyTrivial.size() +
-                  unnamedUnclassed.size() + outOfBounds.size() + invalidGeom.size()
+                  unnamedUnclassed.size() + outOfBounds.size() + invalidGeom.size() +
+                  vertexBloat.size() + classConflictPairs.size()
 body << "────────────────────────────────────────────────────\n"
 body << String.format(java.util.Locale.US,
     workshopText('script.7a1d6b35812b', 'Toplam sorunlu giriş (çiftler ayrı sayılır) : %d\n\n'), totalIssues)
@@ -343,7 +382,7 @@ body << workshopText('script.c46d6fa5b1b9', '⚠️ Yalnızca araştırma/eğiti
 
 showResultWindow(workshopText('script.535fe979150a', 'Anotasyon Yapısı QC'), body.toString())
 println String.format(java.util.Locale.US,
-    "✓ Anotasyon QC tamamlandı: %d anotasyon incelendi, %d sorunlu giriş.",
+    workshopText('script.081bcc5277d5', '✓ Anotasyon QC tamamlandı: %d anotasyon incelendi, %d sorunlu giriş.'),
     total, totalIssues)
 
 // Resolve extension UI language; standalone scripts keep their Turkish fallback.
