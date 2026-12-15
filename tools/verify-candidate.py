@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Inspect the actual built JAR; write evidence and SHA-256 beside it."""
 import argparse
+import fnmatch
 import gzip
 import hashlib
 import json
@@ -12,6 +13,13 @@ import tempfile
 import tarfile
 import io
 
+
+def jvm_diagnostic(path):
+    name = path.rsplit('/', 1)[-1].lower()
+    return any(fnmatch.fnmatchcase(name, pattern)
+               for pattern in ('hs_err_pid*.log', 'replay_pid*.log', '*.hprof'))
+
+
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--jar', type=Path, help='Verify an existing JAR against source')
 parser.add_argument('--source-ref', help='Compare with this exact git commit rather than the checkout')
@@ -21,7 +29,10 @@ root = Path(__file__).resolve().parents[1]
 # git archive contains repository-controlled paths; extract only regular files.
 snapshot = tempfile.TemporaryDirectory() if args.source_ref else None
 if snapshot:
-    archive = subprocess.check_output(['git', 'archive', args.source_ref], cwd=root)
+    # Compare the release against the committed resource bytes, independent of
+    # the verifier's Windows checkout preferences. Never rewrite the JAR.
+    archive = subprocess.check_output(
+        ['git', '-c', 'core.autocrlf=false', '-c', 'core.eol=lf', 'archive', args.source_ref], cwd=root)
     root = Path(snapshot.name)
     with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
         for entry in tar:
@@ -36,6 +47,16 @@ if args.expect_sha256:
     assert digest == args.expect_sha256, 'Artifact digest mismatch'
 with zipfile.ZipFile(jar) as z:
     names = set(z.namelist())
+    if len(names) != len(z.infolist()):
+        raise SystemExit('Duplicate JAR entries')
+    for name in names:
+        if jvm_diagnostic(name):
+            raise SystemExit('JVM diagnostic in JAR: ' + name)
+    resources = root / 'src/main/resources'
+    expected_scripts = {'scripts/' + p.name for p in (resources / 'scripts').glob('*.groovy') if p.is_file()}
+    packaged_scripts = {n for n in names if n.startswith('scripts/') and not n.endswith('/')}
+    if packaged_scripts != expected_scripts:
+        raise SystemExit('JAR script inventory mismatch: ' + ', '.join(sorted(packaged_scripts ^ expected_scripts)))
     manifest = z.read('META-INF/MANIFEST.MF').decode()
     assert f'Implementation-Version: {version}' in manifest
     info = z.read('build-info.properties').decode()
@@ -48,9 +69,8 @@ with zipfile.ZipFile(jar) as z:
     assert b'0.2.2-rc5' not in cls
     # All source resources must survive packaging byte for byte, including the
     # classifier, icon, service descriptor, Groovy scripts and Python bridges.
-    resources = root / 'src/main/resources'
     for p in resources.rglob('*'):
-        if p.is_file():
+        if p.is_file() and not jvm_diagnostic(p.name):
             assert z.read(p.relative_to(resources).as_posix()) == p.read_bytes(), str(p)
     java_source = (root / 'src/main/java/io/github/sbalci/qupath/workshop/WorkshopExtension.java').read_text(encoding='utf-8')
     scripts = sorted(set(re.findall(r'"([^"/]+\.groovy)"', java_source)))
