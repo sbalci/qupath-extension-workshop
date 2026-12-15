@@ -511,6 +511,22 @@ def svVecOf = { s -> [s.getRed() as double, s.getGreen() as double, s.getBlue() 
 def svClose = { double[] a, double[] b ->
     Math.abs(a[0] - b[0]) <= SV_TOL && Math.abs(a[1] - b[1]) <= SV_TOL && Math.abs(a[2] - b[2]) <= SV_TOL
 }
+// ImageRegion can round a negative fractional origin to zero. Reject invalid
+// samples before conversion, since clipping would change the measured area.
+def checkedImageRegion = { imageServer, sampleROI ->
+    double x = sampleROI.getBoundsX()
+    double y = sampleROI.getBoundsY()
+    double w = sampleROI.getBoundsWidth()
+    double h = sampleROI.getBoundsHeight()
+    int z = sampleROI.getZ()
+    int t = sampleROI.getT()
+    if (!Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(w) || !Double.isFinite(h) ||
+            x < 0 || y < 0 || w <= 0 || h <= 0 ||
+            x + w > imageServer.getWidth() || y + h > imageServer.getHeight() ||
+            z < 0 || z >= imageServer.nZSlices() || t < 0 || t >= imageServer.nTimepoints())
+        return null
+    return qupath.lib.regions.ImageRegion.createInstance(sampleROI)
+}
 def suggestStainVectors = { ->
     def svId = QP.getCurrentImageData()
     if (svId == null) return
@@ -539,10 +555,13 @@ def suggestStainVectors = { ->
     try {
         def svRoi = svSel[0].getROI()
         def svServer = svId.getServer()
+        def svRegion = checkedImageRegion(svServer, svRoi)
+        if (svRegion == null)
+            throw new IllegalArgumentException(workshopText('script.f14ef1da87e7', 'Görüntü düzlemi içinde geçerli bir alan seçin. Piksel okunmadı.'))
         double svPix = (svRoi.getBoundsWidth() as double) * (svRoi.getBoundsHeight() as double)
         double svDown = Math.max(1.0d, Math.sqrt(svPix / 16_000_000d))
         def svImg = svServer.readRegion(
-            qupath.lib.regions.RegionRequest.createInstance(svServer.getPath(), svDown, svRoi))
+            qupath.lib.regions.RegionRequest.createInstance(svServer.getPath(), svDown, svRegion))
         def svOld = svId.getColorDeconvolutionStains()
         def svNew = qupath.lib.analysis.algorithms.EstimateStainVectors.estimateStains(
             svImg, svOld, 0.05d, 1.0d, 1.0d, true)
