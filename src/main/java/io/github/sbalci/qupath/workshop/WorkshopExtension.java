@@ -177,6 +177,7 @@ public class WorkshopExtension implements QuPathExtension, GitHubProject {
             new ScriptEntry("En yakın komşu mesafesi",           "yardimci-nn-mesafe.groovy"),
             new ScriptEntry("Yoğunluk haritası",                 "yardimci-yogunluk-haritasi.groovy"),
             new ScriptEntry("Kesişim alanı (örtüşme)",           "yardimci-kesisim-alani.groovy"),
+            new ScriptEntry("Çoklu gözlemci anotasyon uzlaşısı (Dice / IoU)", "yardimci-anotasyon-konsensus.groovy"),
             new ScriptEntry("Peritümöral bant (halka)",          "yardimci-peritumoral-bant.groovy"),
             new ScriptEntry("Dış bükey zarf (convex hull)",      "yardimci-konveks-zarf.groovy"),
             new ScriptEntry("Türler arası en yakın komşu (A→B)", "yardimci-capraz-nn-mesafe.groovy"),
