@@ -20,7 +20,9 @@ class SafetyRegressionTest extends GroovyTestCase {
         String jar = System.getenv('WORKSHOP_SCRIPT_JAR')
         if (!jar) return new File(ROOT + file).getText('UTF-8').replace('\r\n', '\n')
         new java.util.zip.ZipFile(jar).withCloseable { zip ->
-            zip.getInputStream(zip.getEntry('scripts/' + file)).withCloseable { it.getText('UTF-8').replace('\r\n', '\n') }
+            def entry = zip.getEntry('scripts/' + file)
+            assert entry != null : "Missing packaged script: scripts/$file"
+            zip.getInputStream(entry).withCloseable { it.getText('UTF-8').replace('\r\n', '\n') }
         }
     }
 

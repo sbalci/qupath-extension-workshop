@@ -13,7 +13,6 @@ class AnnotationConsensusTest extends GroovyTestCase {
     private static final String COMMON = 'Tam Uzlaşı (Kesişim)'
     private static final String DIFFERENCE = 'Uyuşmazlık (Fark)'
     private static final ImagePlane PLANE = ImagePlane.getPlane(2, 3)
-    private static final Class PROGRAM = headlessProgram()
 
     private static Class headlessProgram() {
         String source = SafetyRegressionTest.source('yardimci-anotasyon-konsensus.groovy')
@@ -36,7 +35,9 @@ class AnnotationConsensusTest extends GroovyTestCase {
         def image = new Expando(getHierarchy: { tree }, getServer: { server })
         def qp = new Expando(getCurrentImageData: { image }, getAnnotationObjects: { tree.getAnnotationObjects() })
         def report = new StringWriter()
-        Script script = (Script) PROGRAM.getDeclaredConstructor().newInstance()
+        // Legacy JARs predate this script. Resolve it inside each named test so
+        // a missing resource cannot collapse the suite into a class init error.
+        Script script = (Script) headlessProgram().getDeclaredConstructor().newInstance()
         script.binding = new Binding([
             QP: qp, isHeadless: true, args: args, out: new PrintWriter(report, true),
             showResultWindow: { title, body -> report << body },
