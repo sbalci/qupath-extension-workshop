@@ -10,8 +10,12 @@ The report checks boundary complexity and partial overlaps between different cla
 
 Scanner, numeric magnification and ICC profile combinations are counted in the summary. Unknown values remain visible. They cannot alone establish heterogeneity. Magnification prefers the recorded apparent magnification, then objective, then estimated value. Equivalent numeric representations are grouped. Profile comparison uses the complete digest even when a short prefix is displayed. The exported metadata schema and source values remain unchanged.
 
+## Multi-observer annotation agreement
+
+The spatial analysis menu now includes the workshop's agreement helper. It combines each observer's regions before computing pairwise Dice and IoU and the intersection across observers. Results stay on the selected image plane. Mixed planes or invalid geometry stop calculation. Use `rapor=evet` for a read-only headless report. Without that option, a repeat requires an explicit choice. `mevcut=ekle` adds another copy and `mevcut=degistir` replaces only tagged results on the current plane. A matching name cannot authorize deletion.
+
 ## Classifier exercise
 
 Use two columns, `truth` and `predicted`, with one reference/prediction pair per row. For a three-class reference with 90, 5 and 5 records and only the majority class predicted, the expected accuracy is 0.90, balanced accuracy 1/3, macro-F1 6/19 and MCC 0. This comparison assumes labels are paired already. Instance matching must be assessed separately. The warning cutoffs are workshop heuristics.
 
-`ClassifierMetricsTest` compares the Groovy and Java calculations with independent synthetic examples. Regenerate the reference check with `python tools/build-classifier-metrics-oracle.py --check`. Run `python tools/build-script-strings.py --check` and a clean Gradle build to verify both languages and the helper tests.
+`ClassifierMetricsTest` compares the Groovy and Java calculations with independent synthetic examples generated with scikit-learn 1.7.2. Regenerate the reference check with `python tools/build-classifier-metrics-oracle.py --check`. Run `python tools/build-script-strings.py --check` and a clean Gradle build to verify both languages and the helper tests.

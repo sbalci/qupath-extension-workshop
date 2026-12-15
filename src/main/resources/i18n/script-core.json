@@ -104,7 +104,8 @@
     "yardimci-valis-sihirbaz.groovy",
     "yardimci-warpy-sihirbaz.groovy",
     "yardimci-tma-sihirbaz.groovy",
-    "yardimci-siniflandirici-olcutleri.groovy"
+    "yardimci-siniflandirici-olcutleri.groovy",
+    "yardimci-anotasyon-konsensus.groovy"
   ],
   "strings": [
     {
@@ -30171,6 +30172,141 @@
       "key": "script.dd074a71b6b6",
       "tr": "    Sınıfların bu gruplara nasıl dağıldığını kontrol edin. Model, sınıfı teknik ipuçlarından öğrenebilir.\n",
       "en": "    Check how classes are distributed across these groups. The model may learn technical cues that predict the class.\n"
+    },
+    {
+      "key": "script.1704ba8f81bf",
+      "tr": "Geçersiz seçenek. Yalnız rapor=evet, mevcut=ekle veya mevcut=degistir kullanın.",
+      "en": "Invalid option. Use only rapor=evet, mevcut=ekle or mevcut=degistir."
+    },
+    {
+      "key": "script.44a8034164f2",
+      "tr": "Önce en az iki gözlemci sınıfı içeren bir lam açın.",
+      "en": "Open a slide with at least two observer classes first."
+    },
+    {
+      "key": "script.5dff0ba81a2f",
+      "tr": "Çoklu gözlemci uzlaşısı için en az İKİ farklı sınıfta alan anotasyonu gerekir.",
+      "en": "Select area annotations from at least two different observer classes."
+    },
+    {
+      "key": "script.f28efe235e3e",
+      "tr": "Çoklu gözlemci anotasyon uzlaşısı",
+      "en": "Multi-observer annotation agreement"
+    },
+    {
+      "key": "script.b240ecbfd075",
+      "tr": "Karşılaştırılacak gözlemci sınıflarını seçin (en az 2):",
+      "en": "Select at least two observer classes to compare."
+    },
+    {
+      "key": "script.44ec0543bb08",
+      "tr": "Tam Uzlaşı (Kesişim) ve Uyuşmazlık (Fark) anotasyonlarını oluştur",
+      "en": "Create full agreement (intersection) and disagreement (difference) annotations"
+    },
+    {
+      "key": "script.b47b01476e24",
+      "tr": "Aynı görüntü düzleminde çizilmiş sınıfları seçin. Hiçbir değişiklik yapılmadı.",
+      "en": "Select classes drawn on the same image plane. No changes were made."
+    },
+    {
+      "key": "script.8338aa091c65",
+      "tr": "DURDURULDU: Önceki uzlaşı anotasyonları var. Başsız kipte -a mevcut=ekle veya -a mevcut=degistir verin.",
+      "en": "Stopped because previous results exist. Use -a mevcut=ekle to add or -a mevcut=degistir to replace."
+    },
+    {
+      "key": "script.a6acda1d7a48",
+      "tr": "Öncekini değiştir (yalnız bu yardımcının uzlaşı anotasyonları silinir)",
+      "en": "Replace earlier results created by this agreement tool"
+    },
+    {
+      "key": "script.f85eef32fe02",
+      "tr": "Önceki uzlaşı anotasyonları",
+      "en": "Earlier agreement annotations"
+    },
+    {
+      "key": "script.9eff82675595",
+      "tr": "Bu lamda bu yardımcının oluşturduğu %,d uzlaşı anotasyonu zaten var.\n\n\"Ekle\" hiçbir şeyi silmez. \"Değiştir\" yalnız önceki uzlaşı anotasyonlarını siler.",
+      "en": "This plane already has %,d annotations from this tool.\n\nAdd keeps all results. Replace removes only earlier results created by this tool."
+    },
+    {
+      "key": "script.0f367bb82c3c",
+      "tr": "Önceki uzlaşı anotasyonları silinecek",
+      "en": "Remove previous agreement annotations?"
+    },
+    {
+      "key": "script.d8434baf5b27",
+      "tr": "%,d önceki uzlaşı anotasyonu silinecek. Kendi gözlemci anotasyonlarınıza dokunulmaz.\n\nDevam edilsin mi?",
+      "en": "This will remove %,d previous agreement annotations. Observer annotations will remain.\n\nContinue?"
+    },
+    {
+      "key": "script.f71f9da13684",
+      "tr": "Geometri hesaplanamadı. Çizimleri denetleyin. Önceki sonuçlar korundu.",
+      "en": "Could not process the geometry. Check the outlines. Previous results are unchanged."
+    },
+    {
+      "key": "script.3c1c373ef9df",
+      "tr": "ÇOKLU GÖZLEMCİ ANOTASYON UZLAŞISI (DICE / IoU)\n",
+      "en": "MULTI-OBSERVER ANNOTATION AGREEMENT (Dice / IoU)\n"
+    },
+    {
+      "key": "script.d932b75c9b17",
+      "tr": "Gözlemci sınıfı : %d  |  Alan birimi : %s\n\n",
+      "en": "Observer classes : %d  |  Area unit : %s\n\n"
+    },
+    {
+      "key": "script.30a4ff6436fd",
+      "tr": "Sınıf toplam alanları:\n",
+      "en": "Total area per class\n"
+    },
+    {
+      "key": "script.a00a14f48e0b",
+      "tr": "İkili uzlaşı tablosu (Dice ve IoU):\n",
+      "en": "Pairwise agreement (Dice and IoU)\n"
+    },
+    {
+      "key": "script.44a39e2659a5",
+      "tr": "Sınıf A",
+      "en": "Class A"
+    },
+    {
+      "key": "script.a29ec609fe63",
+      "tr": "Sınıf B",
+      "en": "Class B"
+    },
+    {
+      "key": "script.6508c0c1d8c7",
+      "tr": "Kesişim",
+      "en": "Intersection"
+    },
+    {
+      "key": "script.b7f96013d048",
+      "tr": "  Ortalama ikili Dice : %.3f  |  Ortalama ikili IoU : %.3f\n\n",
+      "en": "  Mean pairwise Dice : %.3f  |  Mean pairwise IoU : %.3f\n\n"
+    },
+    {
+      "key": "script.4f251817cf96",
+      "tr": "Genel çoklu gözlemci özeti:\n",
+      "en": "Overall agreement across observers\n"
+    },
+    {
+      "key": "script.390af1f86781",
+      "tr": "  • Tam uzlaşı (tüm sınıfların kesişimi) : %,.1f %s (genel IoU = %.3f)\n  • Toplam birleşim alanı                : %,.1f %s\n  • Uyuşmazlık alanı (birleşim − kesişim): %,.1f %s\n",
+      "en": "  • Full agreement (all-class intersection) : %,.1f %s (overall IoU = %.3f)\n  • Total union area                       : %,.1f %s\n  • Disagreement (union minus intersection): %,.1f %s\n"
+    },
+    {
+      "key": "script.360e891ece4c",
+      "tr": "\nÖnceki sonuçlar korundu. Silmek için Hierarchy bölümünde ilgili çıktıyı seçin.\n",
+      "en": "\nEarlier results were retained. To remove one, select the corresponding output in Hierarchy.\n"
+    },
+    {
+      "key": "script.da67a2d3b6d7",
+      "tr": "\n✓ %,d uzlaşı/uyuşmazlık anotasyonu eklendi.\n",
+      "en": "\nAdded %,d agreement or disagreement annotations.\n"
+    },
+    {
+      "key": "script.7b432a4633e9",
+      "tr": "✓ Çoklu gözlemci uzlaşısı tamamlandı: %d sınıf, ort. Dice=%.3f, ort. IoU=%.3f.",
+      "en": "✓ Observer agreement complete. %d classes, mean Dice=%.3f, mean IoU=%.3f."
     }
   ],
   "source_contracts": {
@@ -32821,6 +32957,10 @@
     "yardimci-siniflandirici-olcutleri.groovy": {
       "revision": "acef5b2e1b17fd936eb99d1670baa8ed9e2117fb",
       "sha256": "75ae498015923457fcb43db0d948d3f46a5fae50c211d739d5508b3d809fc36b"
+    },
+    "yardimci-anotasyon-konsensus.groovy": {
+      "revision": "c1405a427dadb2449ac6390a14f65ecf922beb5c",
+      "sha256": "a93ef3109b6fdfacb1bc5fba1d82e67ca646657f91f78b5949e486c6abf86877"
     }
   }
 }
