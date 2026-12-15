@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        candidate: [rc12]
+        candidate: [rc11]
     env:
       CANDIDATE: ${{ matrix.candidate }}
     steps:
