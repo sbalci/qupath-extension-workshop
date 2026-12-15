@@ -4,6 +4,12 @@ All notable changes to `qupath-extension-workshop` are documented in this file.
 Versions follow `X.Y.Z` or `X.Y.Z-rcN` (the pre-release format supported by QuPath's extension manager).
 Dates are tag dates. Entries before `0.2.2-rc9` were reconstructed from the git history on 15 November 2026.
 
+## [0.2.2-rc13] — release candidate
+
+- Retain the classifier, observer agreement, quality control and metadata tools from rc12. All 106 Groovy scripts and 33 Python bridge files are unchanged.
+- Exclude JVM crash reports and heap dumps from the extension. Packaging checks reject duplicate entries and unexpected files in the script directory.
+- Report missing consensus tools in historical comparisons under the five individual test names.
+
 ## [0.2.2-rc12] — release candidate
 
 - Compare paired reference and predicted labels from tables or classified detections. The bilingual report includes majority and random baselines, balanced accuracy, macro-F1, multiclass MCC and per-class measures.
