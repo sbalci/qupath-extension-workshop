@@ -16,3 +16,8 @@ handson/tiatoolbox-results/
 audit-artifacts/
 __pycache__/
 *.py[cod]
+
+# JVM diagnostics can include local environment details.
+hs_err_pid*.log
+replay_pid*.log
+*.hprof

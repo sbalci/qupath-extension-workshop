@@ -442,19 +442,28 @@ if (isHeadless) {
     def scriptArgs = []
     try { if (binding.hasVariable('args')) { def a = binding.getVariable('args'); if (a != null) scriptArgs = (a as List) } } catch (Throwable ignore) {}
     def am = [:]
-    scriptArgs.each { a -> def sa = a?.toString() ?: ''; int ia = sa.indexOf('='); if (ia > 0) am[sa.substring(0, ia).trim().toLowerCase(java.util.Locale.ROOT)] = sa.substring(ia + 1).trim() }
     def KNOWN = ['adim', 'yontem', 'cap', 'satir', 'sutun', 'sira', 'yogunluk', 'olcek', 'izgara', 'harita', 'olgu', 'cozunurluk', 'doku', 'dab', 'kenar', 'mevcut', 'kontrol', 'hata', 'esik', 'kopyalar']
-    def bad = am.keySet().findAll { !KNOWN.contains(it) }
     def log = []
     def stop = { String m ->
         if (!log.isEmpty()) println workshopText('script.105a0463cc9a', 'Bu çalıştırmada tamamlanan adımlar (yazılanlar duruyor):') + '\n' + log.join('\n')
         println m
         println workshopText('script.fd751779c7c0', 'Bu adımda hiçbir şey yazılmadı.')
     }
+    for (def arg : scriptArgs) {
+        def parts = (arg?.toString() ?: '').split('=', 2)
+        String key = parts[0].trim().toLowerCase(java.util.Locale.ROOT)
+        if (!key || parts.size() != 2 || !parts[1].trim() || am.containsKey(key)) {
+            stop(workshopText('script.fe926b9e4d06', 'Her parametreyi yalnız bir kez anahtar=değer biçiminde girin.'))
+            return
+        }
+        am[key] = parts[1].trim()
+    }
+    def bad = am.keySet().findAll { !KNOWN.contains(it) }
     if (!bad.isEmpty()) { stop(String.format(java.util.Locale.US, workshopText('script.4525116c1c0e', 'HATA: bilinmeyen anahtar: %s.'), bad.join(', '))); return }
-    def enumOk = { String k, List vals -> am[k] == null || vals.contains(am[k].toLowerCase(java.util.Locale.ROOT)) }
     def checks = [yontem: ['dearray', 'nokta'], sira: ['satir', 'sutun'], izgara: ['koru', 'degistir'], olgu: ['bos', 'ustune'], mevcut: ['ekle', 'degistir'], esik: ['oner'], kopyalar: ['enyeni', 'hepsi']]
-    def badEnum = checks.findAll { k, v -> !enumOk(k, v) }.keySet()
+    // Doğrulama ve uygulama aynı değeri kullanmalı. Dosya yolları ve kor etiketleri korunur.
+    checks.keySet().each { k -> if (am.containsKey(k)) am[k] = am[k].toLowerCase(java.util.Locale.ROOT) }
+    def badEnum = checks.findAll { k, v -> am[k] != null && !v.contains(am[k]) }.keySet()
     if (!badEnum.isEmpty()) { stop(String.format(java.util.Locale.US, workshopText('script.3d214f8b2713', 'HATA: geçersiz değer: %s.'), badEnum.collect { it + '=' + am[it] }.join(', '))); return }
     def num = { String k, double dflt ->
         if (am[k] == null) return dflt

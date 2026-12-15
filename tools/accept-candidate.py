@@ -41,6 +41,13 @@ CANDIDATES = {
         jar_sha256='7424fe0d4ce0f9c24f9ad66c7de270f4030ae8a9e07f8f7d9e02fd38ce05deab',
         artifact_id=14323504234, run_id=44074585895, version='0.2.2-rc11',
         wizard_sha256='fb28537560b764fe84970d0d790e7bd66f56497f112c196b02ff36cd4b0f8c03'),
+    # PR #14. The pull-request merge checkout and the archived JAR were checked together.
+    'rc13': dict(source_ref='58fa8cbbc57f2b02b737dc8a9fa6f5ba9a4c27c5',
+        checkout_ref='7c139ccae0e02bf06b6f00be09516d8c4e3cd703',
+        archive_sha256='17e09d80a6f1e5090098e7a05a9e4a10e248f38576568ac52499c850e770c94d',
+        jar_sha256='b26e6506c3959bb1f7791a33526c9320e7346b4b753532d8919878c8a56867f2',
+        artifact_id=16857712303, run_id=49494880370, version='0.2.2-rc13',
+        wizard_sha256='fb28537560b764fe84970d0d790e7bd66f56497f112c196b02ff36cd4b0f8c03'),
 }
 WIZARD_SHA = 'b6f3d19559e00d90b7efc8c6142c6e0c1b3b06778e62b2a774b8a28bcd68b307'
 

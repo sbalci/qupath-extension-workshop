@@ -157,6 +157,59 @@ def b = 'TMA: DAB+ alan %'
         } finally { csv.delete() }
     }
 
+    // Execute the actual argument parser, grid builder and CSV importer together.
+    static String headless(PathObjectHierarchy h, List arguments) {
+        def calibration = new Expando(hasPixelSizeMicrons: { true }, getAveragedPixelSizeMicrons: { 1d })
+        def server = new Expando(getPixelCalibration: { calibration })
+        def image = new Expando(getHierarchy: { h }, getServer: { server })
+        String source = SafetyRegressionTest.source(FILE)
+        String constants = source.readLines().findAll { it.startsWith('def CORE_COLS') || it.startsWith('def CASE_COLS') }.join('\n')
+        int start = source.indexOf('if (isHeadless) {')
+        int end = source.indexOf('javafx.application.Platform.runLater {', start)
+        assert start > 0 && end > start
+        def output = new StringWriter()
+        run([isHeadless: true, imageData: image, args: arguments, out: new PrintWriter(output)],
+                PURE + ['pointLabels', 'pointsOf', 'coresFromCells', 'buildGridFromPoints', 'preflight'],
+                constants + '\n' + SafetyRegressionTest.closure(FILE, 'readMap') + '\n' + source.substring(start, end))
+        return output.toString()
+    }
+
+    void testMixedCaseOrderKeepsDonorsAtTheirPhysicalPositions() {
+        File csv = File.createTempFile('MixedCase=DonorMap-', '.csv')
+        try {
+            csv.setText('core,case\n1-1,D-A\n1-2,D-B\n2-1,D-C\n2-2,D-D\n', 'UTF-8')
+            ['SATIR': ['D-A','D-B','D-C','D-D'], 'sUtUn': ['D-A','D-C','D-B','D-D']].each { order, expected ->
+                def h = new PathObjectHierarchy()
+                [[200,200],[100,100],[100,200],[200,100]].each { x,y -> addPoint(h, x, y) }
+                headless(h, ['ADIM=IzGaRa,HARITA','yontem=NOKTA','cap=0.08','satir=1-2','sutun=1-2',
+                             'SIRA=' + order, 'harita=' + csv.absolutePath])
+                def cores = h.getTMAGrid().getTMACoreList()
+                assert cores.collect { [it.getROI().getCentroidX(), it.getROI().getCentroidY()] } ==
+                    [[100d,100d],[200d,100d],[100d,200d],[200d,200d]]
+                assert cores.collect { it.getCaseID() } == expected
+            }
+        } finally { csv.delete() }
+    }
+
+    void testHeadlessKeepAndAmbiguousArgumentsCannotReplaceGrid() {
+        def h = gridHierarchy()
+        def grid = h.getTMAGrid()
+        def core = grid.getTMACore('A-1')
+        core.setCaseID('Preserve-Id')
+        core.getMeasurementList().put('Test', 17d)
+        addPoint(h, 100, 100)
+        def create = ['adim=izgara','yontem=nokta','cap=0.08','satir=X','sutun=1']
+        assert headless(h, create + ['izgara=KORU']).contains('Izgara korundu.')
+        assert h.getTMAGrid().is(grid)
+        for (def options : [['izgara=koru','IZGARA=degistir'], ['izgara=degistir','SIRA'], ['izgara=degistir','sira=']]) {
+            assert headless(h, create + options).contains('anahtar=değer')
+            assert h.getTMAGrid().is(grid)
+        }
+        assert core.getCaseID() == 'Preserve-Id' && core.getMeasurementList().get('Test') == 17d
+        headless(h, create + ['izgara=DeGiStIr'])
+        assert h.getTMAGrid().getTMACoreList()*.name == ['X-1']
+    }
+
     void testGridFromPointsRefusesDuplicatesAndEmpty() {
         def call = "gridFromPoints(pts, 100d, ['A'], ['1', '2', '3'], true)"
         def dup = pure([pts: [[100, 100, false], [130, 110, true], [300, 100, false]]], call)
