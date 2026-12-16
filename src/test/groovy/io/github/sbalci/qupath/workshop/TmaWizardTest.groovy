@@ -101,7 +101,8 @@ def b = 'TMA: DAB+ alan %'
         def actualThird = grid.getTMACore('A-3')
         assert !actualThird.isMissing() && actualThird.getROI().getCentroidX() == 300d
         def donors = ['A-1': 'DONOR-1', 'A-2': 'DONOR-2', 'A-3': 'DONOR-3']
-        def plan = pure([donors: donors], "planCaseIds(donors, [:], 'bos')")
+        def existing = grid.getTMACoreList().collectEntries { [(it.getName()): it.getCaseID()] }
+        def plan = pure([donors: donors, existing: existing], "planCaseIds(donors, existing, 'bos')")
         grid.getTMACoreList().each { c -> if (plan.write.containsKey(c.getName())) c.setCaseID(plan.write[c.getName()]) }
         assert actualThird.getCaseID() == 'DONOR-3'
         assert h.getAnnotationObjects().size() == 6
@@ -136,20 +137,11 @@ def b = 'TMA: DAB+ alan %'
         assert build(h, 'A', '01 03 05').ok
 
         // Run the actual headless import branch on the newly built QuPath grid.
-        String source = SafetyRegressionTest.source(FILE)
-        String marker = "} else if (st == 'harita') {"
-        int start = source.indexOf(marker) + marker.length()
-        int end = source.indexOf("} else if (st == 'olcum') {", start)
-        assert start >= marker.length() && end > start
-        String constants = source.readLines().findAll { it.startsWith('def CORE_COLS') || it.startsWith('def CASE_COLS') }.join('\n')
         File csv = File.createTempFile('tma-donor-map-', '.csv')
         try {
             csv.setText('core,case\nA-01,DONOR-01\nA-03,DONOR-03\nA-05,DONOR-05\n', 'UTF-8')
-            def log = []
-            def stop = { message -> throw new AssertionError(message.toString()) }
-            run([h: h, am: [harita: csv.absolutePath], log: log, stop: stop], PURE,
-                constants + '\n' + SafetyRegressionTest.closure(FILE, 'readMap') + '\n' + source.substring(start, end))
-            assert log.size() == 1
+            String out = headless(h, ['adim=harita', 'harita=' + csv.absolutePath])
+            assert out.contains('3 kor eşleşti')
             def imported = h.getTMAGrid().getTMACoreList().collect { c ->
                 [c.getName(), c.getROI().getCentroidX(), c.getCaseID()]
             }
@@ -164,14 +156,38 @@ def b = 'TMA: DAB+ alan %'
         def image = new Expando(getHierarchy: { h }, getServer: { server })
         String source = SafetyRegressionTest.source(FILE)
         String constants = source.readLines().findAll { it.startsWith('def CORE_COLS') || it.startsWith('def CASE_COLS') }.join('\n')
-        int start = source.indexOf('if (isHeadless) {')
+        int start = source.indexOf('def parseHeadless =')
         int end = source.indexOf('javafx.application.Platform.runLater {', start)
         assert start > 0 && end > start
         def output = new StringWriter()
         run([isHeadless: true, imageData: image, args: arguments, out: new PrintWriter(output)],
-                PURE + ['pointLabels', 'pointsOf', 'coresFromCells', 'buildGridFromPoints', 'preflight'],
+                PURE + ['mapDifferences', 'mapSummary', 'labelsOk', 'gridParamsOk', 'parseCoreList', 'invalidControl',
+                        'pointLabels', 'pointsOf', 'coresFromCells', 'buildGridFromPoints', 'preflight', 'needHdab'],
                 constants + '\n' + SafetyRegressionTest.closure(FILE, 'readMap') + '\n' + source.substring(start, end))
         return output.toString()
+    }
+
+    // Evaluate the actual console branch, with a real hierarchy and no image reads.
+    // Replacing the grid or measuring on a rejected command must fail the test.
+    static def headlessRunner(PathObjectHierarchy hierarchy, Map overrides = [:]) {
+        def source = SafetyRegressionTest.source(FILE)
+        def code = source.substring(source.indexOf('def parseHeadless ='), source.indexOf('javafx.application.Platform.runLater {'))
+        def mapColumns = source.substring(source.indexOf('def CORE_COLS ='), source.indexOf('def readMap ='))
+        def methods = ['parseCoreList', 'invalidControl', 'labelsOk', 'gridParamsOk', 'readMap',
+                       'gridCores', 'planCaseIds', 'mapDifferences', 'mapSummary']
+        def failWrite = { Object... ignored -> throw new AssertionError('Unexpected write before validation') }
+        def vars = [isHeadless: true, imageData: new Expando(getHierarchy: { hierarchy }),
+                    workshopText: { key, fallback -> fallback }, preflight: { null }, needHdab: { true },
+                    buildGridFromPoints: failWrite, runDearrayer: failWrite, measureAll: failWrite, exportAll: failWrite] + overrides
+        def script = SafetyRegressionTest.shell(vars).parse(mapColumns +
+                methods.collect { SafetyRegressionTest.closure(FILE, it) }.join('\n') + '\n' + code)
+        return { List args ->
+            def output = new StringWriter()
+            script.binding.setVariable('out', new PrintWriter(output))
+            script.binding.setVariable('args', args)
+            script.run()
+            output.toString()
+        }
     }
 
     void testMixedCaseOrderKeepsDonorsAtTheirPhysicalPositions() {
@@ -299,6 +315,109 @@ def b = 'TMA: DAB+ alan %'
             assert r[1].map == ['B-1': 'X']
             assert r[2].error && r[2].error.contains('A-1')
             assert r[3].error
+        } finally { dir.deleteDir() }
+    }
+
+    void testMapReportsBothDirectionsWithoutLeakingCaseIdsOrTruncatingNames() {
+        def rows = ['A-1': 'PRIVATE', 'A-2': 'PRIVATE']
+        (1..12).each { rows["X-$it".toString()] = 'PRIVATE' }
+        def grid = ['A-1': null, 'A-2': 'ORIGINAL', 'A-3': null]
+        def result = run([rows: rows, grid: grid], ['planCaseIds', 'mapDifferences', 'mapSummary'], '''
+def plan = planCaseIds(rows, grid, 'bos')
+[plan, mapDifferences(plan), mapSummary(plan)]
+''')
+        def plan = result[0]
+        assert plan.write == ['A-1': 'PRIVATE'] && plan.conflicts == ['A-2']
+        assert plan.gridOnly == ['A-3'] && plan.fileOnly == (1..12).collect { "X-$it".toString() }
+        assert result[1].contains('(12)') && result[1].contains('X-12') && result[1].contains('(1) · A-3')
+        assert result[2].contains('14') && plan.matched == 2
+        assert !(result[1] + result[2]).contains('PRIVATE')
+    }
+
+    void testRejectMalformedAndOutOfRangeOptionsBeforeAnyStep() {
+        def dir = File.createTempDir()
+        try {
+            def h = gridHierarchy()
+            def execute = headlessRunner(h)
+            def f = new File(dir, 'Map.csv')
+            f.setText('core,case\nA-1,Changed\n', 'UTF-8')
+            def valid = ['adim=harita', 'harita=' + f.path]
+            ['invalid', '=1', 'cap=', 'adim=harita', 'HARITA=duplicate', 'izgara=maybe', 'unknown=1',
+             'yogunluk=1.5', 'yogunluk=NaN', 'yogunluk=-1', 'yogunluk=101', 'yogunluk=2147483648',
+             'olcek=NaN', 'olcek=Infinity', 'olcek=50.5', 'olcek=49', 'olcek=151', 'satir=A-',
+             'sutun=1-2-3', 'satir=B B', 'cap=0', 'cap=1e999', 'cozunurluk=0', 'kenar=-1',
+             'doku=NaN', 'dab=4oops', 'hata=100', 'esik=oner'].each { option ->
+                assert execute(valid + option).contains('hiçbir şey yazılmadı') : option
+                assert h.getTMAGrid().getTMACore('A-1').getCaseID() == null : option
+            }
+            ['harita,', 'harita,,aktar', 'harita,Harita', 'harita,bad'].each { phases ->
+                assert execute(['adim=' + phases, 'harita=' + f.path]).contains('hiçbir şey yazılmadı')
+            }
+            ['A-3', 'UNKNOWN'].each { control ->
+                def command = ['adim=harita,olcum', 'harita=' + f.path, 'esik=ONER', 'kontrol=' + control]
+                assert execute(command).contains('hiçbir şey yazılmadı')
+            }
+            assert h.getTMAGrid().getTMACore('A-1').getCaseID() == null
+            def firstGrid = ['adim=izgara,harita', 'izgara=degistir', 'cap=1']
+            assert execute(firstGrid).contains('harita=<dosya>')
+            assert execute(firstGrid + ['harita=' + new File(dir, 'none').path]).contains('okunamadı')
+            f.setText('core,case\nA-1,Changed\nA-2\n', 'UTF-8')
+            assert execute(firstGrid + ['harita=' + f.path]).contains('Sütun sayısını')
+        } finally { dir.deleteDir() }
+    }
+
+    void testNormalizeChoicesWithoutChangingLabelsPathsOrExistingGrid() {
+        def dir = File.createTempDir()
+        try {
+            def h = gridHierarchy()
+            def original = h.getTMAGrid()
+            original.getTMACore('A-1').setCaseID('First')
+            original.getTMACore('A-1').getMeasurementList().put('Retain', 123d)
+            def f = new File(dir, 'Mixed=Case.csv')
+            f.setText('core,case\nA-1,Replacement\nA-2,NewId\nEXTRA,Fiction\n', 'UTF-8')
+            def seen = []
+            def execute = headlessRunner(h, [runDearrayer: { d, cap, rows, cols, order, density, bounds ->
+                seen << [rows, cols, order, density, bounds]
+                [ok: true, msg: 'dearray']
+            }])
+            def output = execute(['ADIM=IZGARA,HARITA', 'IZGARA=KORU', 'cap=1', 'OLGU=BoS', 'harita=' + f.path])
+            assert output.contains('Izgara korundu.') && output.contains('(1) · EXTRA') && output.contains('(1) · A-3')
+            assert original.is(h.getTMAGrid()) && original.getTMACore('A-1').getCaseID() == 'First'
+            assert original.getTMACore('A-1').getMeasurementList().get('Retain') == 123d
+            assert original.getTMACore('A-2').getCaseID() == 'NewId'
+            assert execute(['adim=izgara', 'izgara=KORU']).contains('Izgara korundu.')
+            execute(['adim=harita', 'olgu=USTUNE', 'harita=' + f.path])
+            assert original.getTMACore('A-1').getCaseID() == 'Replacement'
+            execute(['adim=izgara', 'izgara=DEGISTIR', 'yontem=DEARRAY', 'cap=1', 'sira=SATIR',
+                     'satir=A-C', 'sutun=01 03', 'yogunluk=0', 'olcek=150'])
+            assert seen == [['A-C', '01 03', true, 0, 150]]
+        } finally { dir.deleteDir() }
+    }
+
+    void testTwoSameSecondExportsPreserveAllThreeOriginalFiles() {
+        def dir = File.createTempDir()
+        try {
+            def h = gridHierarchy()
+            measure(h, 'add')
+            def server = new Expando(getMetadata: { new Expando(getName: { 'Synthetic' }) })
+            def image = new Expando(getHierarchy: { h }, getServer: { server }, getColorDeconvolutionStains: { null })
+            def project = new Expando(getPath: { new File(dir, 'synthetic.qpproj').toPath() })
+            def vars = [QP: new Expando(getProject: { project }), imageData: image, workshopText: { k, f -> f },
+                        now: java.time.LocalDateTime.of(2026, 12, 15, 11, 20, 30)]
+            def source = SafetyRegressionTest.source(FILE)
+            def imports = source.readLines().findAll { it.startsWith('import java.') }.join('\n')
+            def helpers = ['gridCores', 'measName', 'fmt', 'exportAll'].collect { SafetyRegressionTest.closure(FILE, it) }.join('\n')
+            def script = SafetyRegressionTest.shell(vars).parse(imports + '\n' + CONSTANTS +
+                    "\ndef NO_CASE = '(olgu yok)'\n" + helpers + '\nexportAll(imageData, [1], now)')
+            def first = script.run().dir
+            assert first.name == '2026-12-15_112030'
+            assert (first.list() as Set) == ['tma_kor_olcum.tsv', 'tma_olgu_ozet.tsv', 'tma_parametreler.json'].toSet()
+            first.listFiles().each { it.append('preserve', 'UTF-8') }
+            def second = script.run().dir
+            assert first != second && second.name.startsWith(first.name + '-')
+            assert (first.list() as Set) == (second.list() as Set)
+            assert first.listFiles().every { it.getText('UTF-8').endsWith('preserve') }
+            assert second.listFiles().every { it.length() > 0 && !it.getText('UTF-8').endsWith('preserve') }
         } finally { dir.deleteDir() }
     }
 

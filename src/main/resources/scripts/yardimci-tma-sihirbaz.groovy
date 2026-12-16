@@ -51,6 +51,9 @@ import qupath.lib.regions.RegionRequest
 import qupath.lib.roi.GeometryTools
 import qupath.lib.scripting.QP
 
+import java.nio.file.Files
+import java.nio.file.FileAlreadyExistsException
+import java.nio.file.StandardOpenOption
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -138,12 +141,24 @@ def percentileUpper = { long[] hist, double pct ->
 def planCaseIds = { Map coreToCase, Map existing, String mode ->
     def write = [:]
     def conflicts = []
+    def fileOnly = []
     coreToCase.each { k, v ->
+        if (!existing.containsKey(k)) { fileOnly << k; return }
         String old = existing[k]
         if (old == null || old.trim().isEmpty() || old == v) { if (old != v) write[k] = v }
         else { conflicts << k; if (mode == 'ustune') write[k] = v }
     }
-    return [write: write, conflicts: conflicts]
+    def gridOnly = existing.keySet().findAll { !coreToCase.containsKey(it) } as List
+    return [write: write, conflicts: conflicts, total: coreToCase.size(),
+            matched: coreToCase.size() - fileOnly.size(), fileOnly: fileOnly, gridOnly: gridOnly]
+}
+def mapDifferences = { Map plan ->
+    String.format(java.util.Locale.US, workshopText('script.b2e3ef04636b', 'Yalnız dosyada (%d) · %s\nYalnız ızgarada (%d) · %s'),
+        plan.fileOnly.size(), plan.fileOnly.join(', ') ?: '-', plan.gridOnly.size(), plan.gridOnly.join(', ') ?: '-')
+}
+def mapSummary = { Map plan ->
+    String.format(java.util.Locale.US, workshopText('script.d3571a96c659', 'Haritada %d satır var. %d kor eşleşti. %d kora yazıldı. Çakışma sayısı %d.'),
+        plan.total, plan.matched, plan.write.size(), plan.conflicts.size())
 }
 
 // ── Görüntü ve ızgara erişimi ─────────────────────────────────────────
@@ -173,7 +188,20 @@ def coresFromCells = { List cells, double dPx, def plane ->
     }
 }
 
-def labelsOk = { String s -> s != null && s.trim().matches('[A-Za-z0-9 \\-]+') }
+// QuPath etiket aralıklarını açmadan önce iki ucu da denetle.
+def labelsOk = { String spec ->
+    if (!spec?.trim()) return false
+    def labels = spec.trim().split(/ +/) as List
+    if (labels.every { it ==~ /[a-zA-Z0-9]+/ }) return labels.toSet().size() == labels.size()
+    if (labels.size() != 1) return false
+    if (labels[0] ==~ /[A-Z]-[A-Z]|[a-z]-[a-z]/) return true
+    if (!(labels[0] ==~ /[0-9]+-[0-9]+/)) return false
+    def ends = labels[0].split('-')
+    if (!ends.every { it.isInteger() }) return false
+    // Avoid unbounded expansion in PathObjectTools.parseTMALabelString.
+    return Math.abs(ends[1].toLong() - ends[0].toLong()) < 10000
+}
+def gridParamsOk = { int density, int bounds -> density >= 0 && density <= 100 && bounds >= 50 && bounds <= 150 }
 
 // A range is one token with exactly two compatible endpoints. QuPath otherwise
 // ignores extra dash tokens and falls back to the first character of invalid endpoints.
@@ -224,13 +252,16 @@ def buildGridFromPoints = { imageData, double diamMm, String rowsLbl, String col
 
 
 def runDearrayer = { imageData, double diamMm, String rowsLbl, String colsLbl, boolean rowFirst, int density, int bounds ->
-    if (!labelsOk(rowsLbl) || !labelsOk(colsLbl)) return [ok: false, msg: workshopText('script.7ea5c0280f90', 'Satır/sütun etiketleri yalnız harf, rakam, boşluk ve tire içerebilir (ör. A-J, 1-16). Hiçbir şey yazılmadı.')]
+    if (!labelsOk(rowsLbl) || !labelsOk(colsLbl)) return [ok: false, msg: workshopText('script.0a878dd573f5', 'Satır ve sütun için bir aralık (A-J veya 1-16) ya da boşlukla ayrılmış benzersiz etiketler girin.')]
+    if (!gridParamsOk(density, bounds)) return [ok: false, msg: workshopText('script.ec31dc5ce362', 'Yoğunluk için 0–100, sınır ölçeği için 50–150 arasında bir tam sayı girin.')]
+    colsLbl = colsLbl.trim().replaceAll(/ +/, ' ')
+    rowsLbl = rowsLbl.trim().replaceAll(/ +/, ' ')
     String json = String.format(java.util.Locale.US, '{"coreDiameterMM":%.3f,"labelsHorizontal":"%s","labelsVertical":"%s","labelOrder":"%s","densityThreshold":%d,"boundsScale":%d}',
-        diamMm, colsLbl.trim(), rowsLbl.trim(), rowFirst ? 'Row first' : 'Column first', density, bounds)
+        diamMm, colsLbl, rowsLbl, rowFirst ? 'Row first' : 'Column first', density, bounds)
     QP.runPlugin('qupath.imagej.detect.dearray.TMADearrayerPluginIJ', imageData, json)
     def g = imageData.getHierarchy().getTMAGrid()
-    int wantW = PathObjectTools.parseTMALabelString(colsLbl.trim()).length
-    int wantH = PathObjectTools.parseTMALabelString(rowsLbl.trim()).length
+    int wantW = PathObjectTools.parseTMALabelString(colsLbl).length
+    int wantH = PathObjectTools.parseTMALabelString(rowsLbl).length
     if (g == null) return [ok: false, msg: workshopText('script.462119f304ad', 'Dearrayer ızgara üretmedi.')]
     String m = String.format(java.util.Locale.US, workshopText('script.059b3d00e4b4', 'Dearrayer: %d × %d istendi, %d × %d bulundu (%d kor, %d eksik).'), wantW, wantH, g.getGridWidth(), g.getGridHeight(), g.nCores(), g.getTMACoreList().count { it.isMissing() } as int)
     if (g.getGridWidth() < wantW || g.getGridHeight() < wantH)
@@ -242,7 +273,9 @@ def runDearrayer = { imageData, double diamMm, String rowsLbl, String colsLbl, b
 def CORE_COLS = ['core', 'kor', 'core id', 'kor id', 'tma core']
 def CASE_COLS = ['case id', 'case', 'olgu', 'olgu id', 'hasta', 'hasta id', 'unique id']
 def readMap = { File f ->
-    def lines = f.readLines('UTF-8').findAll { it.trim() }
+    def lines
+    try { lines = f.readLines('UTF-8').findAll { it.trim() } }
+    catch (IOException ignored) { return [error: workshopText('script.17fcaba0d437', 'Harita dosyası okunamadı. Dosya yolunu ve okuma iznini kontrol edin.')] }
     if (lines.isEmpty()) return [error: workshopText('script.36c8cd08c676', 'Dosya boş.')]
     String head = lines[0].replace('﻿', '')
     String sep = head.contains('\t') ? '\t' : (head.contains(';') ? ';' : ',')
@@ -252,15 +285,15 @@ def readMap = { File f ->
     if (ic < 0 || ik < 0) return [error: workshopText('script.869d6378b79b', 'Başlık satırında kor sütunu (core / kor) ve olgu sütunu (Case ID / olgu / hasta) bulunamadı.')]
     def map = new LinkedHashMap()
     def dupRows = []
-    lines.drop(1).each { ln ->
+    for (String ln : lines.drop(1)) {
         def parts = ln.split(java.util.regex.Pattern.quote(sep), -1).collect { it.trim().replaceAll('^"|"$', '') }
-        if (parts.size() <= Math.max(ic, ik)) return
+        if (parts.size() != cols.size() || !parts[ic] || !parts[ik]) return [error: workshopText('script.b836c82f4aac', 'Haritada her satır için geçerli bir kor adı ve olgu kimliği gerekli. Sütun sayısını ve hücreleri kontrol edin.')]
         String k = parts[ic], v = parts[ik]
-        if (!k) return
         if (map.containsKey(k)) dupRows << k
         map[k] = v
     }
     if (!dupRows.isEmpty()) return [error: String.format(java.util.Locale.US, workshopText('script.cbbc3fd36904', 'Aynı kor birden çok satırda: %s. Hiçbir şey yazılmadı.'), dupRows.unique().join(', '))]
+    if (map.isEmpty()) return [error: workshopText('script.b836c82f4aac', 'Haritada her satır için geçerli bir kor adı ve olgu kimliği gerekli. Sütun sayısını ve hücreleri kontrol edin.')]
     return [map: map]
 }
 
@@ -312,15 +345,20 @@ def pxAreaMm2 = { server, double ds ->
 def parseCoreList = { String s -> (s ?: '').split('[,;\\s]+').collect { it.trim() }.findAll { it } }
 
 // Kontrol korlarından eşik önerisi: her kontrolün dokusundaki DAB OD'nin (100 − e). yüzdeliği; en büyüğü.
+def invalidControl = { Map byName, List names ->
+    def unknown = names.findAll { !byName.containsKey(it) }
+    if (!unknown.isEmpty()) return [ok: false, msg: String.format(java.util.Locale.US, workshopText('script.31f873ec7d50', 'Izgarada olmayan kor adı: %s.'), unknown.join(', '))]
+    def missing = names.findAll { byName[it].isMissing() }
+    if (!missing.isEmpty()) return [ok: false, msg: String.format(java.util.Locale.US, workshopText('script.68f008ffdc64', 'Eksik işaretli kor kontrol olamaz: %s.'), missing.join(', '))]
+    return null
+}
 def suggestFromControls = { imageData, List names, double errPct, double resUm, double thrTis, double edgeUm, double curDab ->
     def h = imageData.getHierarchy()
     def server = imageData.getServer()
     def stains = imageData.getColorDeconvolutionStains()
     def byName = gridCores(h).collectEntries { [(it.getName()): it] }
-    def unknown = names.findAll { !byName.containsKey(it) }
-    if (!unknown.isEmpty()) return [ok: false, msg: String.format(java.util.Locale.US, workshopText('script.31f873ec7d50', 'Izgarada olmayan kor adı: %s.'), unknown.join(', '))]
-    def missing = names.findAll { byName[it].isMissing() }
-    if (!missing.isEmpty()) return [ok: false, msg: String.format(java.util.Locale.US, workshopText('script.68f008ffdc64', 'Eksik işaretli kor kontrol olamaz: %s.'), missing.join(', '))]
+    def invalid = invalidControl(byName, names)
+    if (invalid) return invalid
     def rows = []
     double best = Double.NaN
     names.each { n ->
@@ -379,13 +417,17 @@ def measureAll = { imageData, double resUm, double thrTis, double thrDab, double
 
 // ── Dışa aktarım ──────────────────────────────────────────────────────
 def fmt = { double v, String pat -> Double.isFinite(v) ? String.format(java.util.Locale.US, pat, v) : '' }
-def exportAll = { imageData, List setsToWrite ->
+def exportAll = { imageData, List setsToWrite, LocalDateTime now = LocalDateTime.now() ->
     def h = imageData.getHierarchy()
     def cores = gridCores(h)
     def project = QP.getProject()
-    String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern('yyyy-MM-dd_HHmmss'))
-    File outDir = project != null ? new File(new File(project.getPath().getParent().toFile(), 'exports'), stamp) : new File(System.getProperty('java.io.tmpdir'), 'qupath_tma_' + stamp)
-    outDir.mkdirs()
+    String stamp = now.format(DateTimeFormatter.ofPattern('yyyy-MM-dd_HHmmss'))
+    def parent = project != null ? project.getPath().getParent().resolve('exports') : new File(System.getProperty('java.io.tmpdir')).toPath()
+    String prefix = project != null ? stamp : 'qupath_tma_' + stamp
+    Files.createDirectories(parent)
+    def outDir
+    try { outDir = Files.createDirectory(parent.resolve(prefix)) }
+    catch (FileAlreadyExistsException collision) { outDir = Files.createTempDirectory(parent, prefix + '-') }
     String img = imageData.getServer().getMetadata().getName()
     def sb = new StringBuilder('Görüntü\tSet\tKor\tOlgu\tEksik\tDoku mm2\tDAB+ mm2\tDAB+ %\tOrtalama DAB OD\tDAB eşiği\tDoku eşiği\tKenar um\tÇözünürlük um/px\n')
     def perCase = new LinkedHashMap()
@@ -403,7 +445,7 @@ def exportAll = { imageData, List setsToWrite ->
             if (!c.isMissing() && Double.isFinite(t) && t > 0d) { agg.valid++; agg.t += t; agg.p += p; agg.pcts << pc }
         }
     }
-    new File(outDir, 'tma_kor_olcum.tsv').write(sb.toString(), 'UTF-8')
+    Files.writeString(outDir.resolve('tma_kor_olcum.tsv'), sb.toString(), StandardOpenOption.CREATE_NEW)
     def sc = new StringBuilder('Görüntü\tSet\tOlgu\tKor\tGeçerli kor\tToplam doku mm2\tToplam DAB+ mm2\tBirleşik DAB+ %\tKor DAB+ % ortalaması\tKor DAB+ % en düşük\tKor DAB+ % en yüksek\n')
     perCase.each { k, a ->
         def kk = k.split('\t', 2)
@@ -412,7 +454,7 @@ def exportAll = { imageData, List setsToWrite ->
         double lo = a.pcts.isEmpty() ? Double.NaN : (double) a.pcts.min(), hi = a.pcts.isEmpty() ? Double.NaN : (double) a.pcts.max()
         sc << [img, kk[0], kk[1], a.n, a.valid, fmt(a.t, '%.4f'), fmt(a.p, '%.4f'), fmt(pooled, '%.2f'), fmt(mean, '%.2f'), fmt(lo, '%.2f'), fmt(hi, '%.2f')].join('\t') << '\n'
     }
-    new File(outDir, 'tma_olgu_ozet.tsv').write(sc.toString(), 'UTF-8')
+    Files.writeString(outDir.resolve('tma_olgu_ozet.tsv'), sc.toString(), StandardOpenOption.CREATE_NEW)
     def meta = new LinkedHashMap()
     meta.image = img
     meta.sets = setsToWrite.collect { int set ->
@@ -424,8 +466,8 @@ def exportAll = { imageData, List setsToWrite ->
     meta.stains = imageData.getColorDeconvolutionStains()?.toString()
     meta.qupath = qupath.lib.common.GeneralTools.getVersion()
     meta.note = 'Measurement only; research/education use.'
-    new File(outDir, 'tma_parametreler.json').write(qupath.lib.io.GsonTools.getInstance(true).toJson(meta), 'UTF-8')
-    return [ok: true, dir: outDir, msg: String.format(java.util.Locale.US, workshopText('script.7fdf2bcfb8d2', 'Yazıldı: %s\n  tma_kor_olcum.tsv · tma_olgu_ozet.tsv · tma_parametreler.json (set: %s)'), outDir.getAbsolutePath(), setsToWrite.join(', '))]
+    Files.writeString(outDir.resolve('tma_parametreler.json'), qupath.lib.io.GsonTools.getInstance(true).toJson(meta), StandardOpenOption.CREATE_NEW)
+    return [ok: true, dir: outDir.toFile(), msg: String.format(java.util.Locale.US, workshopText('script.7fdf2bcfb8d2', 'Yazıldı: %s\n  tma_kor_olcum.tsv · tma_olgu_ozet.tsv · tma_parametreler.json (set: %s)'), outDir.toAbsolutePath().toString(), setsToWrite.join(', '))]
 }
 
 // ── Ortak ön kontrol ─────────────────────────────────────────────────
@@ -438,48 +480,78 @@ def preflight = { def d ->
 def needHdab = { def d -> String.valueOf(d.getImageType()?.name()).contains('H_DAB') }
 
 // ═════════════════════════ BAŞSIZ KİP ═════════════════════════════════
-if (isHeadless) {
-    def scriptArgs = []
-    try { if (binding.hasVariable('args')) { def a = binding.getVariable('args'); if (a != null) scriptArgs = (a as List) } } catch (Throwable ignore) {}
+def parseHeadless = { List scriptArgs ->
     def am = [:]
+    for (def arg : scriptArgs) {
+        def parts = (arg?.toString() ?: '').split('=', 2)
+        String key = parts[0].trim().toLowerCase(java.util.Locale.ROOT)
+        if (!key || parts.size() != 2 || !parts[1].trim() || am.containsKey(key))
+            return [error: workshopText('script.fe926b9e4d06', 'Her parametreyi yalnız bir kez anahtar=değer biçiminde girin.')]
+        am[key] = parts[1].trim()
+    }
     def KNOWN = ['adim', 'yontem', 'cap', 'satir', 'sutun', 'sira', 'yogunluk', 'olcek', 'izgara', 'harita', 'olgu', 'cozunurluk', 'doku', 'dab', 'kenar', 'mevcut', 'kontrol', 'hata', 'esik', 'kopyalar']
+    def bad = am.keySet().findAll { !KNOWN.contains(it) }
+    if (bad) return [error: String.format(java.util.Locale.US, workshopText('script.4525116c1c0e', 'HATA: bilinmeyen anahtar: %s.'), bad.join(', '))]
+    // Dosya yollarını, kor adlarını ve etiketleri değiştirmeden yalnız seçenekleri normalleştir.
+    def checks = [yontem: ['dearray', 'nokta'], sira: ['satir', 'sutun'], izgara: ['koru', 'degistir'], olgu: ['bos', 'ustune'], mevcut: ['ekle', 'degistir'], esik: ['oner'], kopyalar: ['enyeni', 'hepsi']]
+    checks.keySet().each { k -> if (am.containsKey(k)) am[k] = am[k].toLowerCase(java.util.Locale.ROOT) }
+    def badEnum = checks.findAll { k, v -> am[k] != null && !v.contains(am[k]) }.keySet()
+    if (badEnum) return [error: String.format(java.util.Locale.US, workshopText('script.3d214f8b2713', 'HATA: geçersiz değer: %s.'), badEnum.collect { it + '=' + am[it] }.join(', '))]
+    def steps = (am.adim ?: '').split(',', -1).collect { it.trim().toLowerCase(java.util.Locale.ROOT) }
+    if (steps.toSet().size() != steps.size() || steps.any { !['izgara', 'harita', 'olcum', 'aktar'].contains(it) })
+        return [error: workshopText('script.e8a54392c36b', 'HATA: adim=izgara,harita,olcum,aktar (bir ya da birkaçı) verin.')]
+    if (['satir', 'sutun'].any { am[it] != null && !labelsOk(am[it]) }) return [error: workshopText('script.0a878dd573f5', 'Satır ve sütun için bir aralık (A-J veya 1-16) ya da boşlukla ayrılmış benzersiz etiketler girin.')]
+    if (steps.contains('harita') && !am.harita) return [error: workshopText('script.7ad6f2f5ef89', 'HATA: -a harita=<dosya> gerekli.')]
+    if ((am.esik == 'oner' || am.kontrol != null) && parseCoreList(am.kontrol).isEmpty())
+        return [error: workshopText('script.c8a237153392', 'HATA: esik=oner için -a kontrol=A-1;B-2 gerekli.')]
+    if (['yogunluk', 'olcek'].any { am[it] != null && !am[it].isInteger() }) return [error: workshopText('script.ec31dc5ce362', 'Yoğunluk için 0–100, sınır ölçeği için 50–150 arasında bir tam sayı girin.')]
+    int dens = Integer.parseInt(am.yogunluk ?: '5')
+    int bnd = Integer.parseInt(am.olcek ?: '105')
+    if (!gridParamsOk(dens, bnd)) return [error: workshopText('script.ec31dc5ce362', 'Yoğunluk için 0–100, sınır ölçeği için 50–150 arasında bir tam sayı girin.')]
+    def p = [cap: 1.0d, cozunurluk: 2.0d, doku: 0.10d, dab: 0.20d, kenar: 0d, hata: 1.0d]
+    for (String key : p.keySet()) {
+        if (am[key] == null) continue
+        if (!(am[key] ==~ /[+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?/))
+            return [error: workshopText('script.9cb61e28cb00', 'HATA: sayısal parametrelerden biri geçersiz.')]
+        p[key] = Double.parseDouble(am[key])
+    }
+    if (p.values().any { !Double.isFinite(it) || it < 0d } || p.cap <= 0d || p.cozunurluk <= 0d || p.hata >= 100d)
+        return [error: workshopText('script.9cb61e28cb00', 'HATA: sayısal parametrelerden biri geçersiz.')]
+    return [options: am, steps: steps, density: dens, bounds: bnd, params: p]
+}
+
+if (isHeadless) {
+    def scriptArgs = binding.hasVariable('args') ? (binding.getVariable('args') ?: []) as List : []
     def log = []
     def stop = { String m ->
         if (!log.isEmpty()) println workshopText('script.105a0463cc9a', 'Bu çalıştırmada tamamlanan adımlar (yazılanlar duruyor):') + '\n' + log.join('\n')
         println m
         println workshopText('script.fd751779c7c0', 'Bu adımda hiçbir şey yazılmadı.')
     }
-    for (def arg : scriptArgs) {
-        def parts = (arg?.toString() ?: '').split('=', 2)
-        String key = parts[0].trim().toLowerCase(java.util.Locale.ROOT)
-        if (!key || parts.size() != 2 || !parts[1].trim() || am.containsKey(key)) {
-            stop(workshopText('script.fe926b9e4d06', 'Her parametreyi yalnız bir kez anahtar=değer biçiminde girin.'))
-            return
-        }
-        am[key] = parts[1].trim()
-    }
-    def bad = am.keySet().findAll { !KNOWN.contains(it) }
-    if (!bad.isEmpty()) { stop(String.format(java.util.Locale.US, workshopText('script.4525116c1c0e', 'HATA: bilinmeyen anahtar: %s.'), bad.join(', '))); return }
-    def checks = [yontem: ['dearray', 'nokta'], sira: ['satir', 'sutun'], izgara: ['koru', 'degistir'], olgu: ['bos', 'ustune'], mevcut: ['ekle', 'degistir'], esik: ['oner'], kopyalar: ['enyeni', 'hepsi']]
-    // Doğrulama ve uygulama aynı değeri kullanmalı. Dosya yolları ve kor etiketleri korunur.
-    checks.keySet().each { k -> if (am.containsKey(k)) am[k] = am[k].toLowerCase(java.util.Locale.ROOT) }
-    def badEnum = checks.findAll { k, v -> am[k] != null && !v.contains(am[k]) }.keySet()
-    if (!badEnum.isEmpty()) { stop(String.format(java.util.Locale.US, workshopText('script.3d214f8b2713', 'HATA: geçersiz değer: %s.'), badEnum.collect { it + '=' + am[it] }.join(', '))); return }
-    def num = { String k, double dflt ->
-        if (am[k] == null) return dflt
-        try { return Double.parseDouble(am[k]) } catch (Throwable t) { return Double.NaN }
-    }
-    def steps = (am.adim ?: '').split(',').collect { it.trim().toLowerCase(java.util.Locale.ROOT) }.findAll { it }
-    if (steps.isEmpty() || steps.any { !['izgara', 'harita', 'olcum', 'aktar'].contains(it) }) { stop(workshopText('script.e8a54392c36b', 'HATA: adim=izgara,harita,olcum,aktar (bir ya da birkaçı) verin.')); return }
+    def request = parseHeadless(scriptArgs)
+    if (request.error) { stop(request.error); return }
+    def am = request.options, steps = request.steps, p = request.params
     def pf = preflight(imageData)
     if (pf != null) { stop(pf); return }
     def h = imageData.getHierarchy()
-    double cap = num('cap', 1.0d), res = num('cozunurluk', 2.0d), tis = num('doku', 0.10d), dabT = num('dab', 0.20d), edge = num('kenar', 0d), err = num('hata', 1.0d)
-    int dens = (int) num('yogunluk', 5d), bnd = (int) num('olcek', 105d)
-    if ([cap, res, tis, dabT, edge, err].any { !Double.isFinite(it) } || cap <= 0d || res <= 0d || edge < 0d || err < 0d || err >= 100d) { stop(workshopText('script.9cb61e28cb00', 'HATA: sayısal parametrelerden biri geçersiz.')); return }
+    double cap = p.cap, res = p.cozunurluk, tis = p.doku, dabT = p.dab, edge = p.kenar, err = p.hata
+    int dens = request.density, bnd = request.bounds
+    if (steps.contains('izgara') && am.cap == null && !(h.getTMAGrid()?.nCores() > 0 && am.izgara == 'koru')) {
+        stop(workshopText('script.b1c49e930a4d', 'HATA: izgara adımı için -a cap=<kor çapı mm> gerekli.')); return
+    }
+    if (steps.contains('olcum') && !needHdab(imageData)) { stop(workshopText('script.b60e238fddac', 'Görüntü tipi Brightfield (H-DAB) değil. DAB ölçümü için Image sekmesinden tipi ve boya vektörlerini ayarlayın.')); return }
+    // Harita sonraki bir adımda kullanılacak olsa bile ilk değişiklikten önce dosyayı doğrula.
+    def rm = steps.contains('harita') ? readMap(new File(am.harita)) : null
+    if (rm?.error) { stop(rm.error); return }
+    // Kor adları ancak yeni ızgara oluşturulursa çalışma sırasında belli olur.
+    def controls = parseCoreList(am.kontrol)
+    if (am.esik == 'oner' && steps.contains('olcum') &&
+            (!steps.contains('izgara') || (am.izgara == 'koru' && h.getTMAGrid()?.nCores() > 0))) {
+        def invalid = invalidControl(gridCores(h).collectEntries { [(it.getName()): it] }, controls)
+        if (invalid) { stop(invalid.msg); return }
+    }
     for (String st : steps) {
         if (st == 'izgara') {
-            if (am.cap == null && !(h.getTMAGrid() != null && am.izgara == 'koru')) { stop(workshopText('script.b1c49e930a4d', 'HATA: izgara adımı için -a cap=<kor çapı mm> gerekli.')); return }
             if (h.getTMAGrid() != null && h.getTMAGrid().nCores() > 0) {
                 if (am.izgara == null) { stop(workshopText('script.3713562dd5eb', 'Görüntüde zaten bir TMA ızgarası var. Korumak için adimdan izgarayı çıkarın; değiştirmek için -a izgara=degistir verin (kor adları, olgu kimlikleri ve kor ölçümleri kaybolur).')); return }
                 if (am.izgara == 'koru') { log << workshopText('script.b42b43fe1c91', 'Izgara korundu.'); continue }
@@ -490,23 +562,17 @@ if (isHeadless) {
             if (!r.ok) { stop(r.msg); return }
             log << r.msg
         } else if (st == 'harita') {
-            if (am.harita == null) { stop(workshopText('script.7ad6f2f5ef89', 'HATA: -a harita=<dosya> gerekli.')); return }
-            def rm = readMap(new File(am.harita))
-            if (rm.error) { stop(rm.error); return }
             def cores = gridCores(h)
-            def names = cores.collect { it.getName() } as Set
-            def map = rm.map.findAll { k, v -> names.contains(k) }
-            def plan = planCaseIds(map, cores.collectEntries { [(it.getName()): it.getCaseID()] }, am.olgu ?: 'bos')
+            if (cores.isEmpty()) { stop(workshopText('script.0c116f574280', 'Önce ızgara gerekli.')); return }
+            def plan = planCaseIds(rm.map, cores.collectEntries { [(it.getName()): it.getCaseID()] }, am.olgu ?: 'bos')
+            println mapDifferences(plan)
             if (!plan.conflicts.isEmpty() && am.olgu == null) { stop(String.format(java.util.Locale.US, workshopText('script.d3363525de44', '%d korda farklı bir olgu kimliği zaten var (%s). Yalnız boşları doldurmak için -a olgu=bos, üzerine yazmak için -a olgu=ustune verin.'), plan.conflicts.size(), plan.conflicts.take(5).join(', '))); return }
             cores.each { c -> if (plan.write.containsKey(c.getName())) c.setCaseID(plan.write[c.getName()]) }
-            log << String.format(java.util.Locale.US, workshopText('script.29f59ff1aeba', 'Harita: %d satır, %d kor eşleşti, %d kora yazıldı, %d çakışma; dosyada olup ızgarada olmayan: %s'), rm.map.size(), map.size(), plan.write.size(), plan.conflicts.size(), (rm.map.keySet() - names).take(10).join(', ') ?: '-')
+            log << mapSummary(plan)
         } else if (st == 'olcum') {
             if (gridCores(h).isEmpty()) { stop(workshopText('script.0c116f574280', 'Önce ızgara gerekli.')); return }
-            if (!needHdab(imageData)) { stop(workshopText('script.b60e238fddac', 'Görüntü tipi Brightfield (H-DAB) değil. DAB ölçümü için Image sekmesinden tipi ve boya vektörlerini ayarlayın.')); return }
             if (am.esik == 'oner') {
-                def names = parseCoreList(am.kontrol)
-                if (names.isEmpty()) { stop(workshopText('script.c8a237153392', 'HATA: esik=oner için -a kontrol=A-1;B-2 gerekli.')); return }
-                def s = suggestFromControls(imageData, names, err, res, tis, edge, dabT)
+                def s = suggestFromControls(imageData, controls, err, res, tis, edge, dabT)
                 if (!s.ok) { stop(s.msg); return }
                 log << s.msg
                 dabT = (double) s.value
@@ -638,7 +704,7 @@ javafx.application.Platform.runLater {
         def d = current(); if (d == null) return
         double diam
         try { diam = Double.parseDouble(fDiam.getText().trim().replace(',', '.')) } catch (Throwable t) { diam = Double.NaN }
-        if (!(diam > 0d)) { say(workshopText('script.852467875ddf', 'Kor çapı pozitif bir sayı olmalı (mm).')); return }
+        if (!Double.isFinite(diam) || diam <= 0d) { say(workshopText('script.852467875ddf', 'Kor çapı pozitif bir sayı olmalı (mm).')); return }
         def g = d.getHierarchy().getTMAGrid()
         if (g != null && g.nCores() > 0) {
             askInline(String.format(java.util.Locale.US, workshopText('script.71d5017c7cb8', 'Bu görüntüde zaten %d korlu bir ızgara var.'), g.nCores()),
@@ -656,10 +722,10 @@ javafx.application.Platform.runLater {
     // ── Sekme 2: Harita ──
     def btnMap = new javafx.scene.control.Button(workshopText('script.0db6d1437b3e', 'Harita dosyası seç ve içe aktar…'))
     actionButtons << btnMap
-    def applyMap = { d, Map plan, int total, int matched, List extra ->
+    def applyMap = { d, Map plan ->
         gridCores(d.getHierarchy()).each { c -> if (plan.write.containsKey(c.getName())) c.setCaseID(plan.write[c.getName()]) }
         d.getHierarchy().fireHierarchyChangedEvent(this)
-        say(String.format(java.util.Locale.US, workshopText('script.29f59ff1aeba', 'Harita: %d satır, %d kor eşleşti, %d kora yazıldı, %d çakışma; dosyada olup ızgarada olmayan: %s'), total, matched, plan.write.size(), plan.conflicts.size(), extra.take(10).join(', ') ?: '-'))
+        say(mapSummary(plan))
         refresh()
     }
     btnMap.setOnAction({
@@ -670,16 +736,14 @@ javafx.application.Platform.runLater {
         if (f == null) return
         def rm = readMap(f)
         if (rm.error) { say(rm.error); return }
-        def names = cores.collect { it.getName() } as Set
-        def map = rm.map.findAll { k, v -> names.contains(k) }
         def existing = cores.collectEntries { [(it.getName()): it.getCaseID()] }
-        def extra = (rm.map.keySet() - names) as List
-        def planEmpty = planCaseIds(map, existing, 'bos')
-        if (planEmpty.conflicts.isEmpty()) { applyMap(d, planEmpty, rm.map.size(), map.size(), extra); return }
+        def planEmpty = planCaseIds(rm.map, existing, 'bos')
+        say(mapDifferences(planEmpty))
+        if (planEmpty.conflicts.isEmpty()) { applyMap(d, planEmpty); return }
         askInline(String.format(java.util.Locale.US, workshopText('script.317dc77b71c5', '%d korda dosyadakinden farklı bir olgu kimliği zaten var (ilkleri: %s).'), planEmpty.conflicts.size(), planEmpty.conflicts.take(5).join(', ')),
             [workshopText('script.2b1689f77323', 'Yalnız boş olanları doldur (varsayılan)'), workshopText('script.983952c4424b', 'Üzerine yaz')], 1,
             String.format(java.util.Locale.US, workshopText('script.a3af6232ac44', '%d korun olgu kimliği dosyadaki değerle değiştirilecek. Devam edilsin mi?'), planEmpty.conflicts.size()),
-            { int idx -> applyMap(d, idx == 1 ? planCaseIds(map, existing, 'ustune') : planEmpty, rm.map.size(), map.size(), extra) })
+            { int idx -> applyMap(d, idx == 1 ? planCaseIds(rm.map, existing, 'ustune') : planEmpty) })
     })
     def tabMap = new javafx.scene.layout.VBox(8,
         lbl(workshopText('script.752e74260e83', 'Virgül, noktalı virgül ya da sekmeyle ayrılmış bir tablo seçin. Başlıkta bir kor sütunu (core / kor) ve bir olgu sütunu (Case ID / olgu / hasta) olmalı; kor adları ızgaradaki adlarla birebir aynı olmalı (ör. A-1). Aynı olgunun birden çok koru olabilir.')),
@@ -707,7 +771,7 @@ javafx.application.Platform.runLater {
             def p = [res: Double.parseDouble(fRes.getText().trim().replace(',', '.')), tis: Double.parseDouble(fTis.getText().trim().replace(',', '.')),
                      dab: Double.parseDouble(fDab.getText().trim().replace(',', '.')), edge: Double.parseDouble(fEdge.getText().trim().replace(',', '.')),
                      err: Double.parseDouble(fErr.getText().trim().replace(',', '.'))]
-            if (p.res <= 0d || p.edge < 0d || p.err < 0d || p.err >= 100d) return null
+            if (p.values().any { !Double.isFinite(it) || it < 0d } || p.res <= 0d || p.err >= 100d) return null
             return p
         } catch (Throwable t) { return null }
     }

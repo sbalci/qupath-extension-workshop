@@ -29214,11 +29214,6 @@
       "en": "Grid built from points: %d points → %d rows × %d columns (%d missing placeholders). Cores per row: %s. Compare the labels with your TMA map."
     },
     {
-      "key": "script.7ea5c0280f90",
-      "tr": "Satır/sütun etiketleri yalnız harf, rakam, boşluk ve tire içerebilir (ör. A-J, 1-16). Hiçbir şey yazılmadı.",
-      "en": "Row/column labels may contain only letters, digits, spaces and hyphens (e.g. A-J, 1-16). Nothing was written."
-    },
-    {
       "key": "script.462119f304ad",
       "tr": "Dearrayer ızgara üretmedi.",
       "en": "The dearrayer produced no grid."
@@ -29364,14 +29359,39 @@
       "en": "%d cores already have a different case ID (%s). To fill only empty ones give -a olgu=bos, to overwrite give -a olgu=ustune."
     },
     {
-      "key": "script.29f59ff1aeba",
-      "tr": "Harita: %d satır, %d kor eşleşti, %d kora yazıldı, %d çakışma; dosyada olup ızgarada olmayan: %s",
-      "en": "Map: %d rows, %d cores matched, written to %d cores, %d conflicts; in the file but not in the grid: %s"
-    },
-    {
       "key": "script.0c116f574280",
       "tr": "Önce ızgara gerekli.",
       "en": "A grid is needed first."
+    },
+    {
+      "key": "script.d3571a96c659",
+      "tr": "Haritada %d satır var. %d kor eşleşti. %d kora yazıldı. Çakışma sayısı %d.",
+      "en": "The map has %d rows. %d cores matched. Wrote to %d cores. Conflicts found in %d cores."
+    },
+    {
+      "key": "script.b2e3ef04636b",
+      "tr": "Yalnız dosyada (%d) · %s\nYalnız ızgarada (%d) · %s",
+      "en": "Only in the file (%d) · %s\nOnly in the grid (%d) · %s"
+    },
+    {
+      "key": "script.ec31dc5ce362",
+      "tr": "Yoğunluk için 0–100, sınır ölçeği için 50–150 arasında bir tam sayı girin.",
+      "en": "Enter an integer from 0 to 100 for density and from 50 to 150 for bounds scale."
+    },
+    {
+      "key": "script.17fcaba0d437",
+      "tr": "Harita dosyası okunamadı. Dosya yolunu ve okuma iznini kontrol edin.",
+      "en": "Cannot read the map file. Check the path and read permissions."
+    },
+    {
+      "key": "script.b836c82f4aac",
+      "tr": "Haritada her satır için geçerli bir kor adı ve olgu kimliği gerekli. Sütun sayısını ve hücreleri kontrol edin.",
+      "en": "Each map row needs a valid core name and case ID. Check the number of columns and the cell values."
+    },
+    {
+      "key": "script.0a878dd573f5",
+      "tr": "Satır ve sütun için bir aralık (A-J veya 1-16) ya da boşlukla ayrılmış benzersiz etiketler girin.",
+      "en": "Enter a range (A-J or 1-16) or unique space-separated labels for each axis."
     },
     {
       "key": "script.b60e238fddac",
@@ -33060,7 +33080,7 @@
     },
     "yardimci-tma-sihirbaz.groovy": {
       "revision": "661a6c567406888874e4a17a2f02e20631f5d9d6",
-      "sha256": "0e8084ad3972bc49858cbd1fdd195952e2a600fea1e80da5bbdf3db7e2964b15",
+      "sha256": "a8a2c76ed33e86eee7829ae02dd13689910ca0aa90dd02b522426954e068fb7d",
       "revision_history": [
         {
           "revision": "fa9b353ee0d6eb883b631efe9d35664a7cae1a0f",
