@@ -16,10 +16,12 @@
  *   filtrelenip sınıf başına sayılır.
  *
  * NEDEN BU SİHİRBAZ:
- *   Resmî TIA Toolbox QuPath eklentisi (v0.5.0) çıkarımı bir BÖLGEYE kısıtlayamaz —
- *   yalnız "Current image" / "All project images". Bu sihirbaz, patoloğun beklediği
- *   "bir alan seç, modeli yalnız orada çalıştır" akışını sağlar (ör. 10 BBA sıcak-nokta
- *   içinde mitoz say). Boya-normalizasyonu sihirbazından (yardimci-tiatoolbox-sihirbaz)
+ *   Resmî TIA Toolbox QuPath eklentisinin erken sürümleri (v0.5.0) çıkarımı bir BÖLGEYE
+ *   kısıtlayamıyordu; v0.7.0 (QuPath 0.7.0+ hedefli, TIAToolbox 2.2.1) açık görüntüde
+ *   "Selected annotations" seçeneğini ekledi. Bu sihirbaz atölyenin QuPath 0.6.0+
+ *   tabanında çalışır ve patoloğun beklediği "bir alan seç, modeli yalnız orada çalıştır"
+ *   akışını (ör. 10 BBA yoğun odağında mitoz say) sınıf başına özetlerle sağlar.
+ *   Boya-normalizasyonu sihirbazından (yardimci-tiatoolbox-sihirbaz)
  *   farkı: o PNG'leri işler ve torch GEREKMEZ; bu, WSI'yi doğrudan açan TIA Toolbox
  *   MODEL motorlarını çalıştırır (tiatoolbox + torch ortamı gerekir).
  *

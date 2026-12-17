@@ -207,7 +207,7 @@ if (maskW > 10000 || maskH > 10000) {
 // ──────────────────────────────────────────────────────────────
 def classes = classifiedAnns.collect { it.getPathClass() }.unique().sort { it.toString() }
 def builder = new LabeledImageServer.Builder(imageData)
-    // Arka plan paletinde SİYAH olmalı: TIA Toolbox (2.1.3, models/dataset/dataset_abc.py) maske yolunu
+    // Arka plan paletinde SİYAH olmalı: TIA Toolbox (2.1.3–2.2.x, models/dataset/dataset_abc.py) maske yolunu
     // cv2 ile RENK olarak okur, griye çevirir ve "> 0" alır. Beyaz arka plan (255) bütün lamı maske içi yapar;
     // 2026-11-17'de bu yolun birebir benzetimiyle ölçüldü (beyaz: %100 içeride, siyah: anotasyonla aynı).
     .backgroundLabel(0, ColorTools.BLACK)

@@ -12,8 +12,9 @@ NE YAPAR:
     =False` ile yalnizca maskenin sifir-disi oldugu yerde cikarim yapar. Cikti,
     QuPath'e geri alinabilen bir **GeoJSON** (taban-piksel koordinatlari) dosyasidir.
 
-    Resmi TIA Toolbox QuPath eklentisi bir bolgeye kisitlama YAPAMAZ (yalniz
-    "Current image" / "All project images"); bu kopru o boslugu doldurur. Tasarim
+    Resmi TIA Toolbox QuPath eklentisinin erken surumleri (v0.5.0) bolgeye kisitlama
+    yapamiyordu (v0.7.0 / QuPath 0.7.0+ acik goruntude Selected annotations ekledi);
+    bu kopru QuPath 0.6.0+ tabaninda bolge-kisitli cikarim saglar. Tasarim
     eklentinin kendi sidecar'indaki visible-bounds maskesiyle ayni: ikili numpy
     maskesini `engine.run(masks=[...], auto_get_mask=False)`'a verir.
 

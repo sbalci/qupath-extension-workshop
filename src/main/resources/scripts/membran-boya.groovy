@@ -351,10 +351,16 @@ def runDetection = { double m1, double m2, double m3, double pd1, double pd2, do
     // Piksel sınıflandırma sunucusunu kapat (tekrar çalıştırmalarda tile önbelleği sızmasın).
     try { pixServer.close() } catch (Throwable ignored) {}
 
-    def pxArea1   = (targetAnnotation.measurements["${pixPrefix}: Pixel-1+ area µm^2"]       ?: 0.0) as double
-    def pxArea2   = (targetAnnotation.measurements["${pixPrefix}: Pixel-2+ area µm^2"]       ?: 0.0) as double
-    def pxArea3   = (targetAnnotation.measurements["${pixPrefix}: Pixel-3+ area µm^2"]       ?: 0.0) as double
-    def pxAreaNeg = (targetAnnotation.measurements["${pixPrefix}: Pixel-Negative area µm^2"] ?: 0.0) as double
+    boolean pixCalibrated = cal.hasPixelSizeMicrons()
+    def pxRead = { String clsName ->
+        def v = targetAnnotation.measurements["${pixPrefix}: ${clsName} area µm^2"]
+        if (v == null) v = targetAnnotation.measurements["${pixPrefix}: ${clsName} area px^2"]
+        return (v ?: 0.0) as double
+    }
+    def pxArea1   = pxRead("Pixel-1+")
+    def pxArea2   = pxRead("Pixel-2+")
+    def pxArea3   = pxRead("Pixel-3+")
+    def pxAreaNeg = pxRead("Pixel-Negative")
     def pxAreaDenom = pxArea1 + pxArea2 + pxArea3 + pxAreaNeg
     def pxPct1    = pxAreaDenom > 0 ? 100.0 * pxArea1   / pxAreaDenom : 0.0
     def pxPct2    = pxAreaDenom > 0 ? 100.0 * pxArea2   / pxAreaDenom : 0.0
@@ -367,9 +373,8 @@ def runDetection = { double m1, double m2, double m3, double pd1, double pd2, do
 
     // ROI alanı ve büyük-ROI uyarısı
     // Piksel boyutu yoksa alan NaN olur — birincil piksel H-score'u kalibrasyon
-    // gerektirmez, bu yüzden betiği durdurmayız; yalnızca alanı "kalibre değil"
-    // gösterir ve büyük-ROI uyarısını atlarız.
-    boolean pixCalibrated = cal.getPixelWidthMicrons() > 0
+    // gerektirmez ("area px^2" okunur), bu yüzden betiği durdurmayız; yalnızca
+    // alanı "kalibre değil" gösterir ve büyük-ROI uyarısını atlarız.
     double areaMm2 = pixCalibrated
         ? targetAnnotation.getROI().getScaledArea(cal.getPixelWidthMicrons(), cal.getPixelHeightMicrons()) / 1e6
         : Double.NaN
@@ -556,7 +561,9 @@ def runDetection = { double m1, double m2, double m3, double pd1, double pd2, do
                         "${String.format(java.util.Locale.US, '%.2f', pixDABthresholds[1])} / " +
                         "${String.format(java.util.Locale.US, '%.2f', pixDABthresholds[2])}] OD," +
                   "  H mask ${String.format(java.util.Locale.US, '%.2f', pixHthreshold)} OD\n" +
-        String.format(java.util.Locale.US, workshopText('script.7bb486751399', '  Alan (boyalı)    : %s µm²\n'), String.format(java.util.Locale.US, '%,.0f', pxAreaDenom)) +
+        (pixCalibrated
+            ? String.format(java.util.Locale.US, workshopText('script.7bb486751399', '  Alan (boyalı)    : %s µm²\n'), String.format(java.util.Locale.US, '%,.0f', pxAreaDenom))
+            : String.format(java.util.Locale.US, workshopText('script.7bb486751399', '  Alan (boyalı)    : %s µm²\n'), String.format(java.util.Locale.US, '%,.0f', pxAreaDenom)).replace('µm²', 'px²')) +
         workshopText('script.0ab1c9e7a7c9', '  Bölge            : seçili ROI · ') + (pixCalibrated ? "${String.format(java.util.Locale.US, '%.2f', areaMm2)} mm²" : workshopText('script.cbb528582308', 'kalibre değil')) +
                             String.format(java.util.Locale.US, workshopText('script.74b8a02c36f7', '  (süre: %s sn)\n\n'), String.format(java.util.Locale.US, '%.1f', pixElapsed))
 

@@ -5,7 +5,7 @@
 # maskesi icin yeterlidir. (tiatoolbox kurulumu torch/opencv gibi ek bagimliliklar
 # da getirir — sorun degil; boya normalizasyonu/doku maskesi torch KULLANMAZ.)
 #
-# Python 3.11-3.14 desteklenir.
+# Python 3.12-3.14 desteklenir (tiatoolbox>=2.2; Python 3.11 destegi 2.2.0'da kaldirildi).
 # Kurulum:
 #   python -m venv .venv-tiatoolbox
 #   .venv-tiatoolbox\Scripts\activate          (Windows)

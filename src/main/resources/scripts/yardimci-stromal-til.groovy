@@ -273,7 +273,7 @@ if (redetectPrev > 0) {
 println "Stroma alanında çekirdek tespiti..."
 QP.selectObjects(stromaAnnotations)
 QP.runPlugin(
-    'qupath.imagej.detect.cells.PositiveCellDetection',
+    'qupath.imagej.detect.cells.WatershedCellDetection',
     '{' +
         '"detectionImageBrightfield":"' + detectionChannel + '",' +
         '"requestedPixelSizeMicrons":' + pixelSizeMicrons + ',' +
@@ -287,12 +287,7 @@ QP.runPlugin(
         '"cellExpansionMicrons":2.0,' +
         '"includeNuclei":true,' +
         '"smoothBoundaries":true,' +
-        '"makeMeasurements":true,' +
-        '"thresholdCompartment":"Nucleus: DAB OD mean",' +
-        '"thresholdPositive1":0.20,' +
-        '"thresholdPositive2":0.40,' +
-        '"thresholdPositive3":0.60,' +
-        '"singleThreshold":true' +
+        '"makeMeasurements":true' +
     '}'
 )
 
@@ -319,8 +314,11 @@ stromaAnnotations.each { ann ->
     totalStromaMm2 += aMm2
 
     int n = cells.size()
-    int nLympho = cells.count { def a = nucArea(it); !Double.isNaN(a) && a > 0 && a <= lymphocyteMaxAreaUm2 } as int
-    if (cells.any { !Double.isNaN(nucArea(it)) }) areaKnown++
+    boolean hasAreaMeas = cells.any { !Double.isNaN(nucArea(it)) }
+    if (hasAreaMeas) areaKnown++
+    int nLympho = hasAreaMeas
+        ? (cells.count { def a = nucArea(it); !Double.isNaN(a) && a > 0 && a <= lymphocyteMaxAreaUm2 } as int)
+        : n
 
     totalCells += n
     totalLympho += nLympho

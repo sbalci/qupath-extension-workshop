@@ -10,8 +10,8 @@
  *   `uv` tabanlı kurulum desenini TÜM entegrasyonlara genelleştirir.
  *
  *   PYTHON ÖN KOŞUL DEĞİLDİR: yönetici saf Groovy'dir ve kendi kendine yeten **uv**
- *   ikilisini çağırır; uv gerekirse Python 3.11'i kendisi indirir. uv yoksa resmî
- *   sürümü `<veri-kökü>/uv/`'a indirilir (PATH'te uv varsa o kullanılır).
+ *   ikilisini çağırır; uv gerekirse ortamın gerektirdiği Python sürümünü (ör. 3.11/3.12)
+ *   kendisi indirir. uv yoksa resmî sürümü `<veri-kökü>/uv/`'a indirilir (PATH'te uv varsa o kullanılır).
  *
  * VERİ KÖKÜ (yapılandırılabilir — C: dolmasın diye):
  *   Öntanımlı `<kullanıcı>/.atolye`. LIST ekranındaki "Veri kökü → Değiştir…" ile
@@ -80,10 +80,10 @@ def runtimesDir = { -> new File(atolyeDataRoot(), 'runtimes') }
 // ── Ortam kataloğu ───────────────────────────────────────────────────────────
 // torchBackend: uv --torch-backend (auto = CUDA sürümünü tespit et); null = torch yok.
 def CATALOG = [
-    [id:'tiatoolbox-region', label:workshopText('script.6c0695506dcb', 'TIA Toolbox — bölge modelleri (KongNet / MapDe)'), python:'3.11',
+    [id:'tiatoolbox-region', label:workshopText('script.6c0695506dcb', 'TIA Toolbox — bölge modelleri (KongNet / MapDe)'), python:'3.12',
      packages:['tiatoolbox>=2.1.2','torch','torchvision'], torchBackend:'auto', reuseOfficial:'tiatoolbox-runtime',
      note:workshopText('script.ebe126fc6158', 'Bölge sihirbazı. Resmî TIAToolbox eklentisi kuruluysa onun ortamı kullanılır (ayrı kuruluma gerek yok).')],
-    [id:'tiatoolbox-stain', label:workshopText('script.0222999b0a3d', 'TIA Toolbox — boyama normalizasyonu / doku maskesi'), python:'3.11',
+    [id:'tiatoolbox-stain', label:workshopText('script.0222999b0a3d', 'TIA Toolbox — boyama normalizasyonu / doku maskesi'), python:'3.12',
      packages:['tiatoolbox>=2.0','numpy','pillow'], torchBackend:null, reuseOfficial:null,
      note:workshopText('script.2254f20baf4a', 'Hafif (torch gerekmez). Boya-normalizasyonu / doku-maskesi sihirbazı.')],
     [id:'grandqc', label:workshopText('script.5ea9ba75b46b', 'GrandQC — doku & artefakt segmentasyonu'), python:'3.10',
@@ -100,7 +100,7 @@ def CATALOG = [
      packages:['torch>=2.1','torchvision>=0.16','timm>=1.0.16','huggingface_hub>=0.23','Pillow>=10.0','numpy>=1.24'],
      torchBackend:'auto', reuseOfficial:null,
      note:workshopText('script.71a4bb03610a', 'Yalnızca Python ortamı. Ağırlıklar (didsr/HistoArt, AÇIK) sihirbazın ③ "Modeli indir" düğmesiyle ayrıca çekilir. DLA varyantı açık/CC0 (~94 MB); FMA varyantı ince ayarlı UNI\'dir ve omurgası (MahmoodLab/uni) KAPILIDIR (CC-BY-NC-ND 4.0 + HF erişim onayı) — timm yalnız FMA için gerekir. Upstream requirements.txt\'teki nvidia-*/triton tekerlekleri BİLEREK alınmaz (Linux kilit dosyası; CUDA torchBackend ile çözülür).')],
-    [id:'nuclick', label:workshopText('script.f45346430f41', 'NuClick — tıkla → çekirdek sınırı'), python:'3.11',
+    [id:'nuclick', label:workshopText('script.f45346430f41', 'NuClick — tıkla → çekirdek sınırı'), python:'3.12',
      packages:['tiatoolbox>=2.1.2','torch>=2.5','torchvision','scikit-image>=0.26','numpy','Pillow'],
      torchBackend:'auto', reuseOfficial:null,
      note:workshopText('script.bd9a4f9844ab', 'Yalnızca Python ortamı. Ağırlık (nuclick_original-pannuke, ~255 MB) sihirbazın ③ düğmesiyle ayrıca çekilir; PanNuke ile eğitildiği için CC BY-NC-SA 4.0\'dır (ticari kullanım yok). Ağ, TIA Toolbox\'ın BSD-3-Clause yeniden uygulamasıdır — upstream nuclick_torch (CC BY-NC-SA) paketlenmez. scikit-image>=0.26: NuClick.postproc `remove_small_objects(..., max_size=)` çağırır; bu kwarg 0.26 ile geldi (tiatoolbox 2.1.3 zaten sabitler, taban açıkça yazılır).')],
