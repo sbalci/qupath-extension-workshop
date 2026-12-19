@@ -1,9 +1,8 @@
 /*
  * QuPath Atölye Betikleri Uzantısı
  *
- * Registers a top-level "Atölye" menu under QuPath's Extensions menu,
- * with one item per workshop module. Each item runs the bundled Groovy
- * script (loaded from classpath resources) in QuPath's Groovy runtime.
+ * Registers the "Atölye" menu and topic shortcuts under QuPath's Extensions menu.
+ * Workshop commands run the bundled Groovy scripts in QuPath's Groovy runtime.
  *
  * Modeled after https://github.com/qupath/qupath-extension-template
  */
@@ -71,6 +70,17 @@ public class WorkshopExtension implements QuPathExtension, GitHubProject {
     /** Build timestamp injected by Gradle's processResources at JAR assembly time. */
     private static final String BUILD_TIMESTAMP = loadBuildProperty("build.timestamp", "bilinmiyor");
 
+    // Share command definitions across menus. JavaFX requires a separate MenuItem for each parent.
+    private static final ScriptEntry NUCLEAR = new ScriptEntry("Nükleer boya (Ki-67)", "nukleer-boya.groovy");
+    private static final ScriptEntry ER_PR = new ScriptEntry("ER / PR H-score", "er-pr-hscore.groovy");
+    private static final ScriptEntry MEMBRANE = new ScriptEntry("Membran boya (HER2)", "membran-boya.groovy");
+    private static final ScriptEntry INTRATUMORAL = new ScriptEntry("Tümör içi Ki-67", "tumor-ici-ki67.groovy");
+    private static final ScriptEntry TUMOR_STROMA = new ScriptEntry("Tümör/Stroma sihirbazı", "sihirbaz.groovy");
+    private static final ScriptEntry KI67_GRID = new ScriptEntry("Ki-67 heterojenlik ızgarası", "yardimci-ki67-heterojenlik.groovy");
+    private static final ScriptEntry WSINFER_SUMMARY = new ScriptEntry("WSInfer karo özeti (sınıf alanı / %)", "yardimci-wsinfer-ozet.groovy");
+    private static final ScriptEntry WSINFER_AUDIT = new ScriptEntry("WSInfer çıkarım denetimi (kurulum · kalibrasyon · sınıf adları)", "yardimci-wsinfer-denetim.groovy");
+    private static final ScriptEntry SPIDER = new ScriptEntry("SPIDER doku sınıflandırıcı sihirbazı", "yardimci-spider-sihirbaz.groovy");
+
     /**
      * The workshop scripts in display order. Each entry maps a human-readable
      * menu label (Turkish default, dynamically localized via {@link WorkshopI18n})
@@ -79,11 +89,11 @@ public class WorkshopExtension implements QuPathExtension, GitHubProject {
     private static final List<ScriptEntry> SCRIPTS = List.of(
         new ScriptEntry("Arayüz turu",                    "arayuz-turu.groovy", false, false),
         new ScriptEntry("Hücre tespiti",                  "hucre-tespiti.groovy"),
-        new ScriptEntry("Nükleer boya (Ki-67)",           "nukleer-boya.groovy"),
-        new ScriptEntry("ER / PR H-score",                "er-pr-hscore.groovy"),
-        new ScriptEntry("Membran boya (HER2)",            "membran-boya.groovy"),
+        NUCLEAR,
+        ER_PR,
+        MEMBRANE,
         new ScriptEntry("Sitoplazmik boya (CD68)",        "sitoplazmik-boya.groovy"),
-        new ScriptEntry("Tümör içi Ki-67",                "tumor-ici-ki67.groovy"),
+        INTRATUMORAL,
         new ScriptEntry("QuANTUM cTCF",                   "quantum-ctcf.groovy"),
         new ScriptEntry("Veri dışa aktarma",              "veri-aktarma.groovy")
     );
@@ -93,7 +103,7 @@ public class WorkshopExtension implements QuPathExtension, GitHubProject {
      * script checks its own prerequisites and says what is missing.
      */
     private static final ScriptGroup TUMOR_STROMA_MODULE = new ScriptGroup("Tümör/Stroma", "group.tumorStroma", List.of(
-        new ScriptEntry("Tümör/Stroma sihirbazı",          "sihirbaz.groovy"),
+        TUMOR_STROMA,
         new ScriptEntry("Adım 1 — Model eğit",             "model-egit.groovy"),
         new ScriptEntry("Adım 2 — Alan ölçümü",            "tumor-stroma.groovy")
     ));
@@ -158,14 +168,14 @@ public class WorkshopExtension implements QuPathExtension, GitHubProject {
             new ScriptEntry("Göz kararı kalibrasyon alıştırması",                        "yardimci-goz-karari-kalibrasyon.groovy"),
             new ScriptEntry("Eşik ile alan ölçümü",                                      "yardimci-esik-alan.groovy"),
             new ScriptEntry("Sınıf bazlı hücre sayımı (% dağılım)",                      "yardimci-sinif-sayim.groovy"),
-            new ScriptEntry("Ki-67 heterojenlik ızgarası",                               "yardimci-ki67-heterojenlik.groovy"),
+            KI67_GRID,
             new ScriptEntry("Stromal TİL yoğunluğu",                                     "yardimci-stromal-til.groovy"),
             new ScriptEntry("Alan temelli pozitiflik (% pozitiflik)",                    "yardimci-alan-pozitiflik.groovy"),
             new ScriptEntry("İmmün hücre yoğunluğu (DAB)",                               "yardimci-immun-yogunluk.groovy"),
             new ScriptEntry("PHH3 mitoz kantifikasyonu",                                 "yardimci-mitoz-phh3.groovy"),
             new ScriptEntry("Tümör tomurcuklanma kantifikasyonu (CK / ITBCC)",           "yardimci-tumor-tomurcuklanma.groovy"),
-            new ScriptEntry("WSInfer karo özeti (sınıf alanı / %)",                      "yardimci-wsinfer-ozet.groovy"),
-            new ScriptEntry("WSInfer çıkarım denetimi (kurulum · kalibrasyon · sınıf adları)", "yardimci-wsinfer-denetim.groovy"),
+            WSINFER_SUMMARY,
+            WSINFER_AUDIT,
             new ScriptEntry("Sıralı yoğun odak seçici (top-N)",                          "yardimci-hotspot-sirali.groovy"),
             new ScriptEntry("Entegre DAB OD (alan × OD)",                                "yardimci-entegre-od.groovy"),
             new ScriptEntry("TMA analiz sihirbazı (ızgara · harita · DAB alanı)",        "yardimci-tma-sihirbaz.groovy"),
@@ -204,7 +214,7 @@ public class WorkshopExtension implements QuPathExtension, GitHubProject {
             new ScriptEntry("TIA Toolbox boyama normalizasyonu / doku maskesi sihirbazı", "yardimci-tiatoolbox-sihirbaz.groovy", "script.util.tiatoolbox", false, true),
             new ScriptEntry("TIA Toolbox bölgede çekirdek/mitoz tespiti",           "yardimci-tiatoolbox-bolge-sihirbaz.groovy"),
             new ScriptEntry("Kaiko Midnight sınıflandırıcı sihirbazı",              "yardimci-kaiko-sihirbaz.groovy"),
-            new ScriptEntry("SPIDER doku sınıflandırıcı sihirbazı",                 "yardimci-spider-sihirbaz.groovy"),
+            SPIDER,
             new ScriptEntry("HistoART artefakt tespiti sihirbazı",                  "yardimci-histoart-sihirbaz.groovy"),
             new ScriptEntry("Temel model hazırlık ve sağlamlık sihirbazı",          "yardimci-foundation-model-sihirbaz.groovy"),
             new ScriptEntry("Python ve yapay zekâ ajanı köprü denetimi",            "yardimci-ajan-kopru-denetimi.groovy", false, false)
@@ -249,7 +259,8 @@ public class WorkshopExtension implements QuPathExtension, GitHubProject {
     }
 
     private static StringBinding bindI18n(String key) {
-        return Bindings.createStringBinding(() -> WorkshopI18n.t(key), FX_LANGUAGE);
+        // Reading the property revalidates it for subsequent language changes (TR → EN → TR).
+        return Bindings.createStringBinding(() -> WorkshopI18n.t(key, "en".equals(FX_LANGUAGE.get())), FX_LANGUAGE);
     }
 
     /** Package-private introspection for unit tests verifying classpath resources and i18n keys. */
@@ -311,9 +322,8 @@ public class WorkshopExtension implements QuPathExtension, GitHubProject {
 
             var header = new MenuItem();
             header.textProperty().bind(Bindings.createStringBinding(
-                    () -> qupath.getImageData() == null
-                            ? WorkshopI18n.t("menu.header.noImage")
-                            : WorkshopI18n.t("menu.header.ready"),
+                    () -> WorkshopI18n.t(qupath.getImageData() == null ? "menu.header.noImage" : "menu.header.ready",
+                            "en".equals(FX_LANGUAGE.get())),
                     qupath.imageDataProperty(), FX_LANGUAGE));
             header.setDisable(true);
             menu.getItems().add(header);
@@ -390,8 +400,9 @@ public class WorkshopExtension implements QuPathExtension, GitHubProject {
             about.setOnAction(e -> showAboutDialog());
             menu.getItems().add(about);
 
+            var extMenu = qupath.getMenu("Extensions", true);
+            extMenu.getItems().add(buildBreastMenu(qupath));
             try {
-                var extMenu = qupath.getMenu("Extensions", true);
                 MenuItem syncGrid = buildMenuItem(qupath, SYNC_GRID_ENTRY);
                 extMenu.getItems().add(syncGrid);
             } catch (Exception exGrid) {
@@ -406,7 +417,7 @@ public class WorkshopExtension implements QuPathExtension, GitHubProject {
                     + MITOSIS_MODULE.entries().size()
                     + ALIGNMENT_MODULE.entries().size();
             int totalUtilityScripts = UTILITY_GROUPS.stream().mapToInt(g -> g.entries().size()).sum();
-            logger.info("Workshop extension installed with {} module + {} utility (in {} groups) + 1 top-level (Senkron Izgara) + {} upcoming (disabled) scripts.",
+            logger.info("Workshop extension installed with {} module + {} utility (in {} groups) + 1 top-level (Senkron Izgara) + {} upcoming (disabled) scripts and Breast Pathology shortcuts.",
                     totalModuleScripts, totalUtilityScripts, UTILITY_GROUPS.size(), UPCOMING_SCRIPTS.size());
         } catch (Exception ex) {
             logger.error("Failed to install Workshop extension menu", ex);
@@ -423,14 +434,59 @@ public class WorkshopExtension implements QuPathExtension, GitHubProject {
     }
 
     private MenuItem buildMenuItem(QuPathGUI qupath, ScriptEntry entry) {
+        return buildMenuItem(qupath, entry, entry.i18nKey);
+    }
+
+    private MenuItem buildMenuItem(QuPathGUI qupath, ScriptEntry entry, String labelKey) {
         MenuItem item = new MenuItem();
-        item.textProperty().bind(bindI18n(entry.i18nKey));
+        item.textProperty().bind(bindI18n(labelKey));
         if (entry.disabled) {
             item.setDisable(true);
         } else {
             item.setOnAction(e -> runScriptSafely(qupath, entry));
             item.disableProperty().bind(disableBinding(qupath, entry));
         }
+        return item;
+    }
+
+    private Menu buildBreastMenu(QuPathGUI qupath) {
+        Menu menu = new Menu();
+        menu.textProperty().bind(bindI18n("menu.breast"));
+        menu.getItems().addAll(
+                wsInferShortcut(qupath, "menu.breast.tumor", "breast-tumor-resnet34.tcga-brca"),
+                wsInferShortcut(qupath, "menu.breast.node", "lymphnodes-tiatoolbox-resnet50.patchcamelyon"),
+                buildMenuItem(qupath, SPIDER, "menu.breast.spider"),
+                buildMenuItem(qupath, TUMOR_STROMA),
+                new SeparatorMenuItem(),
+                buildMenuItem(qupath, ER_PR),
+                buildMenuItem(qupath, NUCLEAR, "menu.breast.ki67"),
+                buildMenuItem(qupath, INTRATUMORAL),
+                buildMenuItem(qupath, KI67_GRID),
+                buildMenuItem(qupath, MEMBRANE, "menu.breast.her2"),
+                new SeparatorMenuItem(),
+                buildMenuItem(qupath, WSINFER_AUDIT, "menu.breast.audit"),
+                buildMenuItem(qupath, WSINFER_SUMMARY, "menu.breast.summary"));
+        return menu;
+    }
+
+    // WSInfer is optional and can load after the workshop. Its command opens a model chooser.
+    private MenuItem wsInferShortcut(QuPathGUI qupath, String labelKey, String model) {
+        MenuItem item = new MenuItem();
+        item.textProperty().bind(bindI18n(labelKey));
+        item.disableProperty().bind(enableExtensionProperty.not().or(qupath.imageDataProperty().isNull()));
+        item.setOnAction(e -> {
+            MenuItem command = qupath.lookupMenuItem("Extensions>WSInfer Extension>WSInfer");
+            if (command == null || command instanceof Menu) {
+                Dialogs.showWarningNotification("WSInfer", WorkshopI18n.t("breast.wsinfer.missing"));
+                return;
+            }
+            if (command.isDisable() || (command.getParentMenu() != null && command.getParentMenu().isDisable())) {
+                Dialogs.showWarningNotification("WSInfer", WorkshopI18n.t("breast.wsinfer.disabled"));
+                return;
+            }
+            Dialogs.showInfoNotification("WSInfer", WorkshopI18n.tf("breast.wsinfer.select", model));
+            command.fire();
+        });
         return item;
     }
 
@@ -731,7 +787,8 @@ public class WorkshopExtension implements QuPathExtension, GitHubProject {
                 "  • Mitosis detection (KongNet, MIDOG25 FCOS, DA-RetinaNet, EffNetV2, comparison)\n" +
                 "  • Image Registration (VALIS, Warpy, Affine)\n" +
                 "  • Data export (TSV / CSV / GeoJSON)\n\n" +
-                "Top-level shortcut:\n" +
+                "Top-level shortcuts:\n" +
+                "  • Extensions → Breast Pathology (H&E and immunohistochemistry)\n" +
                 "  • Extensions → Synchronized Grid (opens serial slides in linked multi-view)\n\n" +
                 "Utilities — 9 topic-grouped submenus (Utilities → <topic> → tool):\n" +
                 "  • Basic tools · Stain & color · Cell & nucleus detection\n" +
@@ -763,7 +820,8 @@ public class WorkshopExtension implements QuPathExtension, GitHubProject {
                 "  • Mitoz tespiti (KongNet, MIDOG25 FCOS, DA-RetinaNet, EffNetV2, karşılaştırma)\n" +
                 "  • Görüntü Hizalama (VALIS, Warpy, Afin)\n" +
                 "  • Veri dışa aktarma (TSV / CSV / GeoJSON)\n\n" +
-                "Üst düzey kısayol:\n" +
+                "Üst düzey kısayollar:\n" +
+                "  • Extensions → Meme Patolojisi (H&E ve immünohistokimya)\n" +
                 "  • Extensions → Senkron Izgara (seri kesitleri eş zamanlı çoklu görünümde açar)\n\n" +
                 "Yardımcılar — konuya göre gruplu alt menüler (Yardımcılar → <konu> → betik):\n" +
                 "  • Temel araçlar · Boya ve renk · Hücre ve çekirdek tespiti\n" +
