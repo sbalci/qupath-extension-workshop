@@ -34,14 +34,14 @@ Bu sıra ve düğme adları atölye sitesindeki kurulum sayfasıyla aynıdır. /
 2. [GitHub Releases](https://github.com/sbalci/qupath-extension-workshop/releases) sayfasından listenin **en üstündeki** `qupath-extension-workshop-<sürüm>.jar` dosyasını indirin. `-rcN` ile biten ön sürümler listenin en üstünde yer alır; sayfadaki "Latest" etiketi daha eski bir sürümü gösterebilir.
 3. İndirdiğiniz `.jar` dosyasını fareyle tutup açık **QuPath ana penceresinin ortasına sürükleyip bırakın**.
 4. QuPath ilk kez eklenti kuruyorsanız eklenti klasörünü sorar; önerilen klasörü onaylayın.
-5. QuPath'i **tamamen kapatıp yeniden açın**. Üst menüde **Extensions → Atölye** ve **Extensions → Senkron Izgara** görünür.
+5. QuPath'i **tamamen kapatıp yeniden açın**. **Extensions** menüsünde **Atölye** ve **Senkron Izgara** görünür. **Meme Patolojisi** menüsü için aşağıdaki [menü yapısına](#menü-yapısı--menu-tree) bakın.
 
 **English:**
 1. Open **QuPath 0.6.0+** (no separate Java installation or **terminal**, the window where you enter commands, is required).
 2. From [GitHub Releases](https://github.com/sbalci/qupath-extension-workshop/releases) download the `qupath-extension-workshop-<version>.jar` at the **top** of the list. Pre-releases ending in `-rcN` are listed first; the page's "Latest" badge may point to an older version.
 3. Drag the `.jar` onto the centre of QuPath's main window.
 4. If QuPath asks for an extension folder, accept the suggested one.
-5. **Quit QuPath completely and reopen it.** Look for **Extensions → Atölye** (the menu keeps this name in English too) and **Extensions → Senkron Izgara**. Switch the menu language at any time with **Extensions → Atölye → 🌐 Dil: Türkçe (English'e geç)**; no restart is needed.
+5. **Quit QuPath completely and reopen it.** Look for **Atölye** and **Senkron Izgara** under **Extensions**. Switch to English with **Extensions → Atölye → 🌐 Dil: Türkçe (English'e geç)**. **Atölye** keeps its name in English. See the [menu tree](#menü-yapısı--menu-tree) for **Breast Pathology**.
 
 For an offline room, copy the JAR and the [synthetic example](assets/examples/synthetic-nuclei.png) to the workshop folder beforehand.
 
@@ -84,7 +84,9 @@ Düğme adları QuPath 0.6.0'ın kendi arayüz metinlerinden alınmıştır. / B
 
 ## Menü Yapısı / Menu Tree
 
-Kurulumdan sonra **Extensions → Atölye** ve üst düzey **Extensions → Senkron Izgara** kısayolu eklenir (depoda ve JAR içinde bayt-özdeş 103 Groovy betiği + 15 gömülü Python köprüsü):
+Bu kaynak koddan derlenen JAR'daki **Meme Patolojisi** menüsü, Atölye araçlarına ve isteğe bağlı WSInfer eklentisine kısayollar sunar. İlk iki kısayol aynı WSInfer penceresini açar. Menüde adı geçen modeli seçin. SPIDER sihirbazında doku türü olarak `breast` seçin.
+
+In builds from this source, **Breast Pathology** provides shortcuts to existing workshop tools and the optional WSInfer extension. The first two shortcuts open the same WSInfer dialog. Select the model named in the menu. For SPIDER, select `breast` in the wizard.
 
 ```text
 Extensions
@@ -120,6 +122,18 @@ Extensions
 │   ├── 🌐 Dil: Türkçe (English'e geç) / Language: English (Türkçe'ye geç)
 │   ├── Ortam kontrolü… / Environment check…
 │   └── Atölye hakkında… / About Workshop…
+├── Meme Patolojisi / Breast Pathology
+│   ├── Meme tümörü tespiti — WSInfer (TCGA-BRCA)…
+│   ├── Lenf nodu metastazı tespiti — WSInfer (PatchCamelyon)…
+│   ├── Meme dokusu sınıflandırma — SPIDER (breast)
+│   ├── Tümör/Stroma sihirbazı
+│   ├── ER / PR H-score
+│   ├── Ki-67
+│   ├── Tümör içi Ki-67
+│   ├── Ki-67 heterojenlik ızgarası
+│   ├── HER2 — Membran boyanması
+│   ├── WSInfer çıkarım denetimi
+│   └── WSInfer karo özeti
 └── Senkron Izgara / Synchronized Grid
 ```
 
