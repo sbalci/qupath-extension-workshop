@@ -92,7 +92,7 @@ public final class WorkshopResources {
 
     /**
      * Returns the extension build version from {@code /build-info.properties},
-     * falling back to {@code "0.2.2-rc13"} when running from unpacked test classes.
+     * falling back to {@code "0.2.2-rc14"} when running from unpacked test classes.
      */
     public static String getExtensionVersion() {
         try (InputStream in = WorkshopResources.class.getResourceAsStream(BUILD_INFO_RESOURCE)) {
@@ -107,7 +107,7 @@ public final class WorkshopResources {
         } catch (IOException ex) {
             logger.debug("Could not read build-info.properties", ex);
         }
-        return "0.2.2-rc13";
+        return "0.2.2-rc14";
     }
 
     /**
