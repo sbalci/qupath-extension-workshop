@@ -1,0 +1,35 @@
+{
+  "repository": "sbalci/qupath-extension-workshop",
+  "repository_id": 1240697127,
+  "version": "0.2.2-rc14",
+  "candidate": "rc14",
+  "source_ref": "95f6b01e97bec85ac4786041abc331e8e26c6a55",
+  "checkout_ref": "417bc656ec3b51703ef7ae9061e7035733a1c664",
+  "jar_name": "qupath-extension-workshop-0.2.2-rc14.jar",
+  "jar_bytes": 4926898,
+  "jar_sha256": "f60e0a68e759c76434ba95e4324611820b8b12cdf4f2c8cc9b9b5a84a25f2be4",
+  "build": {
+    "run_id": 50489881383,
+    "attempt": 1,
+    "head_sha": "95f6b01e97bec85ac4786041abc331e8e26c6a55",
+    "workflow_id": 277865758,
+    "path": ".github/workflows/build.yml",
+    "event": "pull_request",
+    "artifact_id": 17310357838,
+    "artifact_name": "qupath-extension-workshop-jar",
+    "archive_bytes": 4911932,
+    "archive_sha256": "48669cf216133a2e59d189dfe06dc9501b312d6a0956ef6ff126afb3c7e996fa"
+  },
+  "acceptance": {
+    "run_id": 50490278527,
+    "attempt": 1,
+    "head_sha": "63c22a7e5635ca41ffc78dc6c21a3d548f97cc2a",
+    "workflow_id": 403244129,
+    "path": ".github/workflows/candidate-acceptance.yml",
+    "event": "pull_request",
+    "artifact_id": 17311180091,
+    "artifact_name": "candidate-rc14-acceptance-reports",
+    "archive_bytes": 37643,
+    "archive_sha256": "4d7e940e81aec09d78cd6b7f50c7873911bdea296e4ad1da53e192b76cbb6d5e"
+  }
+}
