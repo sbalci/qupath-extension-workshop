@@ -318,7 +318,9 @@ def exportTiles = { imageData, File workDir, cfg, Closure appendLine ->
             totalTiles += n
             appendLine(workshopText('script.5462ffb21d1a', '  karolar: anotasyon ') + i + '/' + anns.size() + ' (' + n + ')')
         } else {
-            int n = gridTiles(server, ann.getROI(), downsample, tileSize, 0, { x, y, phys, img ->
+            int remainingCap = (maxTiles > 0) ? Math.max(0, maxTiles - totalTiles) : 0
+            int effMax = (maxTiles > 0) ? remainingCap : 0
+            int n = (maxTiles > 0 && effMax == 0) ? 0 : gridTiles(server, ann.getROI(), downsample, tileSize, effMax, { x, y, phys, img ->
                 def outDir = new File(tilesRoot, annId + '/x' + x + '_y' + y); outDir.mkdirs()
                 writePng(img, new File(outDir, 'tile.png'))
                 predictList << [id: annId + '::x' + x + '_y' + y, image_name: imageName,
@@ -328,6 +330,9 @@ def exportTiles = { imageData, File workDir, cfg, Closure appendLine ->
             })
             totalTiles += n
             appendLine(workshopText('script.5bbdc37cd313', '  ızgara karoları: anotasyon ') + i + '/' + anns.size() + ' (' + n + ')')
+            if (maxTiles > 0 && totalTiles >= maxTiles) {
+                appendLine(String.format(java.util.Locale.US, '  ⚠ Maks. karo sınırına (%,d) ulaşıldı; kalan karolar kesildi (CPU güvenliği).', maxTiles))
+            }
         }
     }
     writeJson(predictList, new File(workDir, 'predict_annotations.json'))
@@ -733,8 +738,8 @@ render = { ->
         center.getChildren().add(grid)
         if (!cfg.modelDir?.trim())
             addWarnLabel(workshopText('script.0e6ff2e20ded', '⚠ SPIDER modelleri KAPILIDIR (CC BY-NC 4.0). Model dizini boşsa indirme için HuggingFace token gerekir (huggingface-cli login). Çevrimdışı için indirilmiş klasörü "Model dizini"ne yazın — bkz. Kaynaklar § G.'))
-        addGuidance(workshopText('script.056d16d7c6b0', 'Karo boyutu SPIDER için 1120 (sabit bağlam penceresi). Downsample: boş bırakın, lamın µm/px değerinden 0.5 µm/px (20x) hedefine otomatik hesaplanır (0,25 µm/px tarayıcıda 2.0). ' +
-            'Granülarite: "Anotasyon düzeyi" her anotasyona tek sınıf; "Karo ızgarası" her 1120 karo için renkli alt-tespit (ısı haritası).'))
+        addGuidance(workshopText('script.056d16d7c6b0', 'Karo boyutu SPIDER için 1120 (sabit bağlam penceresi: 20× ölçekte ortadaki 224×224 hedef karo + çevreleyen 24 bağlam karosu). Downsample: boş bırakın, lamın µm/px değerinden 0.5 µm/px (20x) hedefine otomatik hesaplanır (0,25 µm/px tarayıcıda 2.0). ' +
+            'Granülarite: "Anotasyon düzeyi" her anotasyona tek sınıf; "Karo ızgarası" örtüşmeyen 1120 px bağlam pencereleriyle kaba ısı haritası (maks. karo sınırı uygulanır; ölçüm anahtarları: SPIDER: Güven, SPIDER: <sınıf> olasılığı).'))
         actions.add(navButton(workshopText('script.72278748133a', 'İptal'), { step.set(configComplete(cfg) ? 'READY' : 'CONFIG_INCOMPLETE'); render() }))
         actions.add(navButton(workshopText('script.8369fe631575', 'Bağımlılık kontrolü'), { startSelftest() }, workshopText('script.cc4c82c9ba2f', 'spider_bridge.py selftest — bağımlılık + HF erişimi doğrular')))
         actions.add(navButton(workshopText('script.96f6bd4b06cc', 'Kaydet ▶'), { persistFields(); step.set(configComplete(loadConfig()) ? 'READY' : 'CONFIG_INCOMPLETE'); render() }))

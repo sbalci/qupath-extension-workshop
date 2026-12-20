@@ -77,6 +77,8 @@ public class WorkshopExtension implements QuPathExtension, GitHubProject {
     private static final ScriptEntry INTRATUMORAL = new ScriptEntry("Tümör içi Ki-67", "tumor-ici-ki67.groovy");
     private static final ScriptEntry TUMOR_STROMA = new ScriptEntry("Tümör/Stroma sihirbazı", "sihirbaz.groovy");
     private static final ScriptEntry KI67_GRID = new ScriptEntry("Ki-67 heterojenlik ızgarası", "yardimci-ki67-heterojenlik.groovy");
+    private static final ScriptEntry STROMAL_TIL = new ScriptEntry("Stromal TİL yoğunluğu", "yardimci-stromal-til.groovy");
+    private static final ScriptEntry MITOSIS_KONGNET = new ScriptEntry("KongNet MIDOG (TIA Toolbox)", "yardimci-mitoz-tiatoolbox.groovy");
     private static final ScriptEntry WSINFER_SUMMARY = new ScriptEntry("WSInfer karo özeti (sınıf alanı / %)", "yardimci-wsinfer-ozet.groovy");
     private static final ScriptEntry WSINFER_AUDIT = new ScriptEntry("WSInfer çıkarım denetimi (kurulum · kalibrasyon · sınıf adları)", "yardimci-wsinfer-denetim.groovy");
     private static final ScriptEntry SPIDER = new ScriptEntry("SPIDER doku sınıflandırıcı sihirbazı", "yardimci-spider-sihirbaz.groovy");
@@ -117,7 +119,7 @@ public class WorkshopExtension implements QuPathExtension, GitHubProject {
 
     private static final ScriptGroup MITOSIS_MODULE = new ScriptGroup("Mitoz tespiti", "group.mitosis", List.of(
         new ScriptEntry("Mitoz modelleri listesi",                        "yardimci-mitoz-merkez.groovy", false, false),
-        new ScriptEntry("KongNet MIDOG (TIA Toolbox)",                    "yardimci-mitoz-tiatoolbox.groovy"),
+        MITOSIS_KONGNET,
         new ScriptEntry("MIDOG25 FCOS (torchvision)",                     "yardimci-mitoz-fcos.groovy"),
         new ScriptEntry("MIDOG DA-RetinaNet (2021, eski)",                "yardimci-mitoz-retinanet.groovy"),
         new ScriptEntry("Atipik sınıflandırma — MIDOG25 EffNetV2",        "yardimci-mitoz-atipik-effnet.groovy"),
@@ -169,7 +171,7 @@ public class WorkshopExtension implements QuPathExtension, GitHubProject {
             new ScriptEntry("Eşik ile alan ölçümü",                                      "yardimci-esik-alan.groovy"),
             new ScriptEntry("Sınıf bazlı hücre sayımı (% dağılım)",                      "yardimci-sinif-sayim.groovy"),
             KI67_GRID,
-            new ScriptEntry("Stromal TİL yoğunluğu",                                     "yardimci-stromal-til.groovy"),
+            STROMAL_TIL,
             new ScriptEntry("Alan temelli pozitiflik (% pozitiflik)",                    "yardimci-alan-pozitiflik.groovy"),
             new ScriptEntry("İmmün hücre yoğunluğu (DAB)",                               "yardimci-immun-yogunluk.groovy"),
             new ScriptEntry("PHH3 mitoz kantifikasyonu",                                 "yardimci-mitoz-phh3.groovy"),
@@ -457,6 +459,8 @@ public class WorkshopExtension implements QuPathExtension, GitHubProject {
                 wsInferShortcut(qupath, "menu.breast.node", "lymphnodes-tiatoolbox-resnet50.patchcamelyon"),
                 buildMenuItem(qupath, SPIDER, "menu.breast.spider"),
                 buildMenuItem(qupath, TUMOR_STROMA),
+                buildMenuItem(qupath, STROMAL_TIL, "menu.breast.til"),
+                buildMenuItem(qupath, MITOSIS_KONGNET, "menu.breast.mitosis"),
                 new SeparatorMenuItem(),
                 buildMenuItem(qupath, ER_PR),
                 buildMenuItem(qupath, NUCLEAR, "menu.breast.ki67"),

@@ -33,6 +33,7 @@
  */
 
 import qupath.fx.dialogs.Dialogs
+import qupath.lib.roi.RoiTools
 import qupath.lib.scripting.QP
 
 def isHeadless = qupath.lib.gui.QuPathGUI.getInstance() == null
@@ -196,7 +197,7 @@ if (imageData == null) {
     return
 }
 
-def stromaAnnotations = QP.getAnnotationObjects().findAll { it.getPathClass()?.getName() == "Stroma" }
+def stromaAnnotations = QP.getAnnotationObjects().findAll { it.isAnnotation() && it.getROI()?.isArea() && it.getPathClass()?.getName() == "Stroma" }
 if (stromaAnnotations.isEmpty()) {
     def msg = workshopText('script.e0cd7745392a', 'Bu lamda \'Stroma\' anotasyonu yok.\n\nÖnce Tümör/Stroma modülünü (Tümör vs stroma sınıflandırıcı) çalıştırın; o betik\ntümör/stroma alanlarını ayırır. Sonra bu betiği tekrar çalıştırın.')
     if (isHeadless) println msg else Dialogs.showWarningNotification(workshopText('script.8094a507868c', "Stroma bulunamadı"), msg)
@@ -303,34 +304,56 @@ def areaMm2 = { ann ->
     roi != null ? (roi.getArea() * pw * ph) / 1_000_000.0 : 0.0
 }
 
+double totalStromaMm2 = 0.0
+double rawStromaSumMm2 = 0.0
+stromaAnnotations.each { ann -> rawStromaSumMm2 += areaMm2(ann) }
+def unionRoi = null
+try { unionRoi = RoiTools.union(stromaAnnotations.collect { it.getROI() }) } catch (Throwable ignore) {}
+if (unionRoi != null && !unionRoi.isEmpty() && unionRoi.isArea()) {
+    totalStromaMm2 = (unionRoi.getArea() * pw * ph) / 1_000_000.0
+} else {
+    totalStromaMm2 = rawStromaSumMm2
+}
+boolean hasOverlap = rawStromaSumMm2 > 0 && totalStromaMm2 > 0 && ((rawStromaSumMm2 - totalStromaMm2) / totalStromaMm2) > 0.01
+
+// Deduplicate detections across overlapping Stroma polygons using object identity.
+def uniqueCells = new java.util.LinkedHashSet()
+int areaKnown = 0
 int totalCells = 0
 int totalLympho = 0
-int areaKnown = 0
-double totalStromaMm2 = 0.0
+boolean anyAreaMeasured = false
 
 stromaAnnotations.each { ann ->
     def cells = ann.getChildObjects().findAll { it.isDetection() }
+    uniqueCells.addAll(cells)
     double aMm2 = areaMm2(ann)
-    totalStromaMm2 += aMm2
 
     int n = cells.size()
     boolean hasAreaMeas = cells.any { !Double.isNaN(nucArea(it)) }
-    if (hasAreaMeas) areaKnown++
-    int nLympho = hasAreaMeas
-        ? (cells.count { def a = nucArea(it); !Double.isNaN(a) && a > 0 && a <= lymphocyteMaxAreaUm2 } as int)
-        : n
-
-    totalCells += n
-    totalLympho += nLympho
+    if (hasAreaMeas) {
+        areaKnown++
+        anyAreaMeasured = true
+    }
+    double annLympho = hasAreaMeas
+        ? (cells.count { def a = nucArea(it); !Double.isNaN(a) && a > 0 && a <= lymphocyteMaxAreaUm2 } as double)
+        : Double.NaN
 
     double dCell = aMm2 > 0 ? n / aMm2 : 0.0
-    double dLympho = aMm2 > 0 ? nLympho / aMm2 : 0.0
+    double dLympho = (aMm2 > 0 && Double.isFinite(annLympho)) ? (annLympho / aMm2) : Double.NaN
     ann.measurements['Stromal hücre yoğunluğu (hücre/mm2)']    = dCell
     ann.measurements['Lenfosit adayı yoğunluğu (hücre/mm2)']   = dLympho
 }
 
+totalCells = uniqueCells.size()
+double totalLymphoVal = anyAreaMeasured
+    ? (uniqueCells.count { def a = nucArea(it); !Double.isNaN(a) && a > 0 && a <= lymphocyteMaxAreaUm2 } as double)
+    : Double.NaN
+totalLympho = Double.isFinite(totalLymphoVal) ? (totalLymphoVal as int) : 0
+
 double overallCellDensity = totalStromaMm2 > 0 ? totalCells / totalStromaMm2 : 0.0
-double overallLymphoDensity = totalStromaMm2 > 0 ? totalLympho / totalStromaMm2 : 0.0
+double overallLymphoDensity = (totalStromaMm2 > 0 && Double.isFinite(totalLymphoVal))
+    ? (totalLymphoVal / totalStromaMm2)
+    : Double.NaN
 
 // Hiç hücre çıkmadıysa sessiz "0" sonucu yanıltıcıdır — nedenini söyle.
 if (totalCells == 0) {
@@ -348,7 +371,7 @@ def summary = qupath.lib.objects.PathObjects.createAnnotationObject(
 summary.setName(appliedMode.setName)
 summary.measurements['Stroma alanı (mm2)']                    = totalStromaMm2
 summary.measurements['Stromal hücre sayısı']                  = totalCells as double
-summary.measurements['Lenfosit adayı sayısı']                 = totalLympho as double
+summary.measurements['Lenfosit adayı sayısı']                 = totalLymphoVal
 summary.measurements['Stromal hücre yoğunluğu (hücre/mm2)']   = overallCellDensity
 summary.measurements['Lenfosit adayı yoğunluğu (hücre/mm2)']  = overallLymphoDensity
 summary.setLocked(true)
@@ -356,7 +379,10 @@ QP.addObjects([summary])
 QP.fireHierarchyUpdate()
 
 def areaNote = areaKnown == 0
-    ? workshopText('script.e42ab9a2ec28', '\n⚠️ Çekirdek alan ölçümü bulunamadı → lenfosit adayı boyut filtresi uygulanamadı;\n   tüm stromal çekirdekler sayıldı. (Tespit ayarlarını kontrol edin.)')
+    ? workshopText('script.e42ab9a2ec28', '\n⚠️ Çekirdek alan ölçümü bulunamadı → lenfosit adayı sayısı/yoğunluğu NaN bırakıldı\n   (uydurma 0 veya %100 yazılmadı). Tespit ayarlarını kontrol edin.')
+    : ""
+def overlapNote = hasOverlap
+    ? String.format(java.util.Locale.US, '\n⚠️ Örtüşen Stroma anotasyonları saptandı (ham toplam %.3f mm² → birleşim %.3f mm²); yoğunluk tekil hücreler üzerinden hesaplandı.', rawStromaSumMm2, totalStromaMm2)
     : ""
 
 // ── 5) Sonucu sun ───────────────────────────────────────────────────
@@ -375,9 +401,15 @@ body << workshopText('script.5c8c2c8f4331', 'STROMAL TIL YOĞUNLUĞU (morfolojik
 body << "════════════════════════════════════════\n\n"
 body << String.format(java.util.Locale.US, workshopText('script.b5d7b6b61870', 'Stroma alanı            : %.3f mm²%n'), totalStromaMm2)
 body << String.format(java.util.Locale.US, workshopText('script.10197b9b48bf', 'Stromal hücre (toplam)  : %,d  →  %.0f hücre/mm²%n'), totalCells, overallCellDensity)
-body << String.format(java.util.Locale.US, workshopText('script.324d73a35367', 'Lenfosit adayı (≤%.0f µm²): %,d  →  %.0f hücre/mm²%n'),
-        lymphocyteMaxAreaUm2, totalLympho, overallLymphoDensity)
-body << areaNote << "\n"
+if (Double.isFinite(totalLymphoVal)) {
+    body << String.format(java.util.Locale.US, workshopText('script.324d73a35367', 'Lenfosit adayı (≤%.0f µm²): %,d  →  %.0f hücre/mm²%n'),
+            lymphocyteMaxAreaUm2, totalLympho, overallLymphoDensity)
+} else {
+    body << String.format(java.util.Locale.US, 'Lenfosit adayı (≤%.0f µm²): NaN  →  NaN (Nucleus: Area ölçümü yok)%n', lymphocyteMaxAreaUm2)
+}
+body << String.format(java.util.Locale.US, 'Tespit penceresi        : %.0f–%.0f µm² (aday ≤%.0f µm²)%n',
+        minNucleusAreaUm2, maxNucleusAreaUm2, lymphocyteMaxAreaUm2)
+body << areaNote << overlapNote << "\n"
 body << modeNotes.toString() << "\n"
 body << workshopText('script.753ccd219817', 'Yöntem: stromada çekirdek tespiti; küçük yuvarlak çekirdek = lenfosit vekili.\n')
 body << workshopText('script.749ec2e20515', 'Bu bir SAYIM/YOĞUNLUKtur — IIOBWG görsel TIL%\'i, klinik eşik veya yorum DEĞİL.\n')

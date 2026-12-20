@@ -183,11 +183,19 @@ def showResultWindow = { String windowTitle, String windowBody ->
     }
 }
 
+// --- Atölye ayarları: eklenti yüklüyse oku, yoksa atölye varsayılanı kullanılır ---
+def __wpClass = { -> try { Class.forName('io.github.sbalci.qupath.workshop.WorkshopPrefs') } catch (Throwable t) { null } }
+def __wpCall  = { String m, Class[] sig, Object[] args, Object dflt ->
+    def c = __wpClass(); if (c == null) return dflt
+    try { c.getMethod(m, sig).invoke(null, args) } catch (Throwable t) { dflt }
+}
+def atolyeD = { String k, double d -> (double) __wpCall('dbl', [String.class, double.class] as Class[], [k, d] as Object[], d) }
+
 // ── Parametreler ────────────────────────────────────────────────────
 double tileSizeMicrons = 500.0
 int minCellsPerTile = 20
 int maxTiles = 400
-double dabThreshold = 0.20
+double dabThreshold = atolyeD('atolye.nuclear1', 0.20)
 String dabKey = 'Nucleus: DAB OD mean'
 
 // ── 1) Görüntü, kalibrasyon ve gözden geçirilmiş Tumor sınırı ──────
@@ -219,12 +227,23 @@ if (analysisROI == null || analysisROI.isEmpty() || !analysisROI.isArea()) {
     return
 }
 
-def cells = QP.getDetectionObjects().findAll { detection ->
+def allCells = QP.getDetectionObjects().findAll { detection ->
     def roi = detection.getROI()
     def dabValue = detection.measurements[dabKey]
     detection.isCell() && roi != null && dabValue != null &&
         Double.isFinite((dabValue as Number).doubleValue()) &&
         analysisROI.contains(roi.getCentroidX(), roi.getCentroidY())
+}
+def isTumorLineage = { detection ->
+    String cname = detection.getPathClass()?.getName() ?: ''
+    return cname.equalsIgnoreCase('Tumor') || cname.toLowerCase(java.util.Locale.ROOT).startsWith('tumor:')
+}
+boolean hasTumorLineageClasses = allCells.any { isTumorLineage(it) }
+int excludedNonTumor = 0
+def cells = allCells
+if (hasTumorLineageClasses) {
+    cells = allCells.findAll { isTumorLineage(it) }
+    excludedNonTumor = allCells.size() - cells.size()
 }
 if (cells.isEmpty()) {
     Dialogs.showErrorMessage(workshopText('script.4277b763a640', 'Tespit yok'), workshopText('script.cff0bde20d20', 'Tumor ROI içinde mevcut Ki-67 tespiti bulunamadı.'))
@@ -253,10 +272,10 @@ def keptSetNames = (writeMode == MODE_REPLACE) ? [] : gridSetIndexes(hierarchy, 
 
 def isPositive = { detection ->
     String className = detection.getPathClass()?.getName() ?: ''
-    if (className.equalsIgnoreCase('Positive') || className.endsWith('+')) return true
-    // Sınıfı açıkça 'Negative' olan hücre eşikle yeniden pozitif sayılmaz: sınıf ve eşik aynı
-    // tabloda karışırsa pozitif oranı hiçbir tek ölçüte karşılık gelmez. Eşik yalnız sınıfsız hücreler içindir.
-    if (className.equalsIgnoreCase('Negative')) return false
+    String lowerName = className.toLowerCase(java.util.Locale.ROOT)
+    // "Tumor: Negative" veya "Negative" açıkça negatif sayılır; eşik yalnız sınıfsız / "Tumor" temel sınıfı içindir.
+    if (lowerName == 'negative' || lowerName.endsWith(': negative')) return false
+    if (lowerName == 'positive' || lowerName.endsWith(': positive') || className.endsWith('+')) return true
     def value = detection.measurements[dabKey]
     return value != null && (value as double) >= dabThreshold
 }
@@ -391,6 +410,11 @@ if (!keptSetNames.isEmpty()) {
     body << String.format(java.util.Locale.US, workshopText('script.d0cc14f27b20', 'Önceki sonuç değiştirildi: %,d anotasyon silindi (içlerindeki nesneler korundu).'), removedCount) << '\n\n'
 }
 body << String.format(java.util.Locale.US, workshopText('script.f21d46de7a2b', 'Tumor ROI sayısı       : %,d%n'), tumorObjects.size())
+body << String.format(java.util.Locale.US, 'Karo boyutu (µm)       : %.1f µm%n', tilePxX * pw)
+body << String.format(java.util.Locale.US, 'DAB OD eşiği (fallback): %.2f (atolye.nuclear1)%n', dabThreshold)
+if (hasTumorLineageClasses) {
+    body << String.format(java.util.Locale.US, 'Yol B Tumor filtresi   : aktif (%,d Tumor dışı hücre dışlandı)%n', excludedNonTumor)
+}
 body << String.format(java.util.Locale.US, workshopText('script.60b742a569db', 'Toplam hücre           : %,d%n'), totalCells)
 body << String.format(java.util.Locale.US, workshopText('script.ad6ce95a35ef', 'Pozitif hücre          : %,d%n'), totalPositive)
 body << String.format(java.util.Locale.US, workshopText('script.80e10f09ed14', 'Ağırlıklı genel LI    : %s\n'), fmt(overallLI, '%.2f%%'))
@@ -406,7 +430,7 @@ body << String.format(java.util.Locale.US, workshopText('script.f505608a72f5', '
 body << String.format(java.util.Locale.US, workshopText('script.2d920d7623e6', 'Dışlanan kenar karosu  : %,d kısmi karo%n'), partialTiles)
 body << workshopText('script.95d8c15d2ce7', '\nAğırlıklı genel LI, tüm hücrelerin birleşik oranıdır.\n')
 body << workshopText('script.c4480a3ef49a', 'Karo ortalaması her geçerli karoya eşit ağırlık verir ve ayrı raporlanır.\n')
-body << workshopText('script.5564564d35a9', 'Morisita hesabı eşit alan varsayımı için yalnız tam karoları kullanır; sıfır quadratlar dahildir.\n\n')
+body << workshopText('script.5564564d35a9', 'Morisita hesabı eşit alan varsayımı için yalnız tam karoları kullanır; sıfır quadratlar dahildir. Not: Iδ pozitif hücre SAYILARI üzerinde hesaplandığından sabit Ki-67 LI (%) altında değişen hücre yoğunluğu da Iδ > 1 üretebilir.\n\n')
 body << workshopText('script.89893f30f3c3', 'Bu çıktı betimsel bir ölçümdür; klinik yorum veya kategori üretmez.\n')
 body << workshopText('script.cf6099f0a005', '⚠️ Yalnızca araştırma/eğitim amaçlı ölçüm üretir.')
 

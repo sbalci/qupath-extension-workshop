@@ -29,18 +29,20 @@
  *     ya da QuPath'in varsayılan H-DAB vektörlerini kullanır
  *
  * YÖNTEM REFERANSLARI:
- *   • Nielsen TO et al. (2021), J Natl Cancer Inst — Ki-67 Working Group sayma standardı
- *     (≥500-1.000 tümör hücresi). doi:10.1093/jnci/djaa201
+ *   • Dowsett M et al. (2011), J Natl Cancer Inst 103(22):1656–1664 — IKWG sayma
+ *     standardı (≥500–1.000 invaziv tümör hücresi). doi:10.1093/jnci/djr393
+ *   • Nielsen TO et al. (2021), J Natl Cancer Inst 113(7):808–819 — güncellenmiş
+ *     IKWG önerileri (analitik geçerlilik, global skorlama). doi:10.1093/jnci/djaa201
  *   • Skjervold AH et al. (2022), Diagn Pathol — manuel vs dijital uyum
  *     doi:10.1186/s13000-022-01225-4
- *   • Acs B et al. (2018), Lab Invest 99(1):107–117 — platform/gözlemci arası
- *     Ki-67 yeniden-üretilebilirliği. doi:10.1038/s41374-018-0123-7
+ *   • Acs B et al. (2019), Lab Invest 99(1):107–117 (çevrim içi Ekim 2018) — platform/
+ *     gözlemci arası Ki-67 yeniden-üretilebilirliği. doi:10.1038/s41374-018-0123-7
  *   • Catteau X et al. (2023), Technol Cancer Res Treat — dijital Ki-67 yalnızca
  *     patolog-işaretli bölgede manuel skorla uyumlu. doi:10.1177/15330338231169603
  *   • Spyretos C et al. (2026), J Neuropathol Exp Neurol 85(5):475–486 — StarDist
  *     ile tam otomatik, proje-ölçeğinde Ki-67 LI. doi:10.1093/jnen/nlaf163
  *   • Arayüz tarafı eğitimi (cancer-informatics.org, J. Cieślik et al., CC-BY-SA):
- *     cancer-informatics.org/de/docs/ai/qupath_04_ki67_index
+ *     cancer-informatics.org/docs/ai/qupath_04_ki67_index/
  *
  * EŞİK HASSASİYETİ:
  *   • Pozitif %, aynı lamda yalnızca tespit + DAB eşiği değiştiğinde ~%3.7 →
@@ -318,8 +320,8 @@ def buildResultText = { m, double thr1, double thr2, double thr3, double elapsed
     def uyari = ""
     if (m.total < warnNuclearCount) {
         uyari = String.format(java.util.Locale.US,
-            workshopText('script.72a8978cb4c8', '\n📝 Not: %,d hücre, ayarlı uyarı eşiğinin (%,d) altında. Ki-67 Working Group (Nielsen 2021)\n') +
-            workshopText('script.35ce85f80bfe', '  en az 500 hücre sayılmasını önerir; daha büyük bir ROI ile tekrar deneyin.'),
+            workshopText('script.72a8978cb4c8', '\n📝 Not: %,d hücre, ayarlı uyarı eşiğinin (%,d) altında. Ki-67 Working Group (Dowsett 2011)\n') +
+            workshopText('script.35ce85f80bfe', '  en az 500 invaziv tümör hücresi sayılmasını önerir; daha büyük bir ROI ile tekrar deneyin.'),
             m.total, (warnNuclearCount as long))
     } else if (m.total > 50000) {
         uyari = String.format(java.util.Locale.US,
@@ -537,7 +539,7 @@ javafx.application.Platform.runLater {
         // Feature 2 — parametre açıklayıcısı: DAB optik yoğunluğu (OD) nedir, ne yapar.
         def thrTip = new javafx.scene.control.Tooltip(
             workshopText('script.0fa1675afe6d', 'DAB optik yoğunluğu (OD) eşiği: bir çekirdeğin "Nucleus: DAB OD mean" değeri\n' +
-            'bu eşiğin üzerindeyse o sınıfa (1+/2+/3+) atanır. Eşiği YÜKSELTMEK pozitif\n' +
+            'bu eşikte veya üzerindeyse (≥) o sınıfa (1+/2+/3+) atanır. Eşiği YÜKSELTMEK pozitif\n' +
             'sayısını AZALTIR; düşürmek artırır. Sıra: 1+ < 2+ < 3+ olmalı.'))
         [spThr1, spThr2, spThr3].each { it.setTooltip(thrTip) }
         def grid = new javafx.scene.layout.GridPane()
@@ -546,7 +548,7 @@ javafx.application.Platform.runLater {
         grid.addRow(1, new javafx.scene.control.Label(workshopText('script.27657aeeb615', '2+ eşiği (orta, DAB OD)')),  spThr2)
         grid.addRow(2, new javafx.scene.control.Label(workshopText('script.f442dcf8feff', '3+ eşiği (güçlü, DAB OD)')), spThr3)
         def advHint = new javafx.scene.control.Label(
-            workshopText('script.94ad5d1ee123', 'DAB OD eşiği: çekirdeğin DAB sinyali bu değerin üzerindeyse pozitif sayılır. ' +
+            workshopText('script.94ad5d1ee123', 'DAB OD eşiği: çekirdeğin DAB sinyali bu eşikte veya üzerindeyse (≥) pozitif sayılır. ' +
             'Yükseltmek pozitif sayısını azaltır.'))
         advHint.setWrapText(true)
         advHint.setStyle('-fx-font-style: italic; -fx-opacity: 0.7; -fx-font-size: 11px;')

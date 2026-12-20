@@ -506,15 +506,30 @@ def runDetection = { double m1, double m2, double m3, double pd1, double pd2, do
         // Cell-by-cell intensity classification by membrane DAB OD (yalnız hedef anotasyondaki hücreler)
         // Creates classes: "Negative", "1+", "2+", "3+"
         def cells = targetAnnotation.getChildObjects().findAll { it.isDetection() }
-        QP.setIntensityClassifications(cells, "Membrane: DAB OD mean", m1, m2, m3)
+        def measuredCells = cells.findAll { c ->
+            def v = c.measurements["Membrane: DAB OD mean"]
+            v != null && Double.isFinite((v as Number).doubleValue())
+        }
+        if (cells.isEmpty() || measuredCells.isEmpty()) {
+            throw new IllegalStateException(
+                "Hücre nesnelerinde geçerli 'Membrane: DAB OD mean' ölçümü bulunamadı " +
+                "(toplam tespit=${cells.size()}, ölçülü=${measuredCells.size()}). " +
+                "Hücre genişletme (cell expansion) ve yoğunluk ölçümlerini kontrol edin."
+            )
+        }
+        int missingMembraneCount = cells.size() - measuredCells.size()
+        if (missingMembraneCount > 0) {
+            println "⚠ ${missingMembraneCount} hücrede sonlu 'Membrane: DAB OD mean' yok; hücre bazlı H-score yalnız ${measuredCells.size()} ölçülü hücre üzerinden hesaplandı."
+        }
+        QP.setIntensityClassifications(measuredCells, "Membrane: DAB OD mean", m1, m2, m3)
         QP.fireHierarchyUpdate()
 
         cellElapsed = (System.currentTimeMillis() - t0) / 1000.0
 
-        // Hücre sayımı
-        totalCells = cells.size()
+        // Hücre sayımı (yalnız ölçülü hücreler üzerinden — eksik ölçüm sahte 0/300 üretmez)
+        totalCells = measuredCells.size()
 
-        cells.each { c ->
+        measuredCells.each { c ->
             def cls = c.getPathClass()?.getName() ?: ""
             if (cls.contains("3+"))      n3++
             else if (cls.contains("2+")) n2++
@@ -526,6 +541,9 @@ def runDetection = { double m1, double m2, double m3, double pd1, double pd2, do
         hScore = pct(n1) + 2.0 * pct(n2) + 3.0 * pct(n3)
 
         println "  Hücre bazlı H-score: ${String.format(java.util.Locale.US, '%.0f', hScore)} / 300  (${totalCells} hücre, ${String.format(java.util.Locale.US, '%.1f', cellElapsed)} sn)"
+        if (cellposeAvailable && cellExpansion > 0) {
+            println "  ⓘ Not: BIOP Cellpose2D içinde .cellExpansion(${String.format(java.util.Locale.US, '%.1f', cellExpansion)}) µm uygulandı; tam hücre maskesi üzerinde ek genişletme komşu sitoplazma/membran taşmasına yol açabilir."
+        }
 
     } catch (Throwable cellErr) {
         cellBasedOk = false

@@ -85,6 +85,14 @@ class WorkshopI18nAndCatalogTest extends GroovyTestCase {
         // OB-7 glossary check: ranked hotspot selector uses 'yoğun odak' in TR and 'hotspot' in EN
         assertTrue(WorkshopI18n.t('script.yardimci-hotspot-sirali.groovy', false).contains('yoğun odak'))
         assertTrue(WorkshopI18n.t('script.yardimci-hotspot-sirali.groovy', true).toLowerCase().contains('hotspot'))
+
+        // Breast Pathology shortcuts for Stromal TIL and Mitosis (KongNet MIDOG)
+        assertTrue(src.contains('buildMenuItem(qupath, STROMAL_TIL, "menu.breast.til")'))
+        assertTrue(src.contains('buildMenuItem(qupath, MITOSIS_KONGNET, "menu.breast.mitosis")'))
+        ['menu.breast.til', 'menu.breast.mitosis'].each { String key ->
+            assertFalse("Unmapped TR breast key: ${key}", WorkshopI18n.t(key, false) == key)
+            assertFalse("Unmapped EN breast key: ${key}", WorkshopI18n.t(key, true) == key)
+        }
     }
 
     void testEnglishDualAudienceMicrocopyAndValidation() {

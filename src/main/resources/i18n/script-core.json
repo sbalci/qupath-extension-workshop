@@ -5100,13 +5100,13 @@
     },
     {
       "key": "script.f12fe9de9b64",
-      "tr": "DAB optik yoğunluğu (OD) eşiği: bir çekirdeğin \"Nucleus: DAB OD mean\" değeri\nbu eşiğin üzerindeyse o sınıfa (1+/2+/3+) atanır. H-score = 1×%1+ + 2×%2+ + 3×%3+.\nEşiği YÜKSELTMEK H-score'u düşürür. Sıra: 1+ < 2+ < 3+ olmalı.",
-      "en": "DAB optical density (OD) thresholds: a nucleus is assigned to a category (1+/2+/3+)\nwhen its \"Nucleus: DAB OD mean\" exceeds that threshold. H-score = 1×%1+ + 2×%2+ + 3×%3+.\nRAISING a threshold lowers the H-score. Required order: 1+ < 2+ < 3+."
+      "tr": "DAB optik yoğunluğu (OD) eşiği: bir çekirdeğin \"Nucleus: DAB OD mean\" değeri\nbu eşikte veya üzerindeyse (≥) o sınıfa (1+/2+/3+) atanır. H-score = 1×%1+ + 2×%2+ + 3×%3+.\nEşiği YÜKSELTMEK H-score'u düşürür. Sıra: 1+ < 2+ < 3+ olmalı.",
+      "en": "DAB optical density (OD) thresholds: a nucleus is assigned to a category (1+/2+/3+)\nwhen its \"Nucleus: DAB OD mean\" is at or above (≥) that threshold. H-score = 1×%1+ + 2×%2+ + 3×%3+.\nRAISING a threshold lowers the H-score. Required order: 1+ < 2+ < 3+."
     },
     {
       "key": "script.c182160af513",
-      "tr": "DAB OD eşiği: çekirdeğin DAB sinyali bu değerin üzerindeyse pozitif sayılır. Yükseltmek H-score'u düşürür.",
-      "en": "DAB OD threshold: a nucleus is positive when its DAB signal exceeds this value. Raising it lowers the H-score."
+      "tr": "DAB OD eşiği: çekirdeğin DAB sinyali bu eşikte veya üzerindeyse (≥) pozitif sayılır. Yükseltmek H-score'u düşürür.",
+      "en": "DAB OD threshold: a nucleus is positive when its DAB signal is at or above (≥) this value. Raising it lowers the H-score."
     },
     {
       "key": "script.e8258a4a26d9",
@@ -5295,13 +5295,13 @@
     },
     {
       "key": "script.0fa1675afe6d",
-      "tr": "DAB optik yoğunluğu (OD) eşiği: bir çekirdeğin \"Nucleus: DAB OD mean\" değeri\nbu eşiğin üzerindeyse o sınıfa (1+/2+/3+) atanır. Eşiği YÜKSELTMEK pozitif\nsayısını AZALTIR; düşürmek artırır. Sıra: 1+ < 2+ < 3+ olmalı.",
-      "en": "DAB optical density (OD) thresholds: a nucleus is assigned to a category (1+/2+/3+)\nwhen its \"Nucleus: DAB OD mean\" exceeds that threshold. RAISING a threshold REDUCES\nthe positive count; lowering it increases the count. Required order: 1+ < 2+ < 3+."
+      "tr": "DAB optik yoğunluğu (OD) eşiği: bir çekirdeğin \"Nucleus: DAB OD mean\" değeri\nbu eşikte veya üzerindeyse (≥) o sınıfa (1+/2+/3+) atanır. Eşiği YÜKSELTMEK pozitif\nsayısını AZALTIR; düşürmek artırır. Sıra: 1+ < 2+ < 3+ olmalı.",
+      "en": "DAB optical density (OD) thresholds: a nucleus is assigned to a category (1+/2+/3+)\nwhen its \"Nucleus: DAB OD mean\" is at or above (≥) that threshold. RAISING a threshold REDUCES\nthe positive count; lowering it increases the count. Required order: 1+ < 2+ < 3+."
     },
     {
       "key": "script.94ad5d1ee123",
-      "tr": "DAB OD eşiği: çekirdeğin DAB sinyali bu değerin üzerindeyse pozitif sayılır. Yükseltmek pozitif sayısını azaltır.",
-      "en": "DAB OD threshold: a nucleus is positive when its DAB signal exceeds this value. Raising it reduces the positive count."
+      "tr": "DAB OD eşiği: çekirdeğin DAB sinyali bu eşikte veya üzerindeyse (≥) pozitif sayılır. Yükseltmek pozitif sayısını azaltır.",
+      "en": "DAB OD threshold: a nucleus is positive when its DAB signal is at or above (≥) this value. Raising it reduces the positive count."
     },
     {
       "key": "script.0a31f15d0375",
@@ -8950,8 +8950,8 @@
     },
     {
       "key": "script.056d16d7c6b0",
-      "tr": "Karo boyutu SPIDER için 1120 (sabit bağlam penceresi). Downsample: boş bırakın, lamın µm/px değerinden 0.5 µm/px (20x) hedefine otomatik hesaplanır (0,25 µm/px tarayıcıda 2.0). Granülarite: \"Anotasyon düzeyi\" her anotasyona tek sınıf; \"Karo ızgarası\" her 1120 karo için renkli alt-tespit (ısı haritası).",
-      "en": "SPIDER tile size is 1120 (fixed context window). Downsample: leave blank to calculate automatically from the slide's µm/px for a 0.5 µm/px (20×) target (2.0 on a 0.25 µm/px scanner). Granularity: \"Anotasyon düzeyi\" assigns one class per annotation; \"Karo ızgarası\" creates a coloured child detection per 1120 tile (heatmap)."
+      "tr": "Karo boyutu SPIDER için 1120 (sabit bağlam penceresi: 20× ölçekte ortadaki 224×224 hedef karo + çevreleyen 24 bağlam karosu). Downsample: boş bırakın, lamın µm/px değerinden 0.5 µm/px (20x) hedefine otomatik hesaplanır (0,25 µm/px tarayıcıda 2.0). Granülarite: \"Anotasyon düzeyi\" her anotasyona tek sınıf; \"Karo ızgarası\" örtüşmeyen 1120 px bağlam pencereleriyle kaba ısı haritası (maks. karo sınırı uygulanır; ölçüm anahtarları: SPIDER: Güven, SPIDER: <sınıf> olasılığı).",
+      "en": "SPIDER tile size is 1120 (fixed context window: central 224×224 target patch plus 24 surrounding context patches at 20×). Downsample: leave blank to calculate automatically from the slide's µm/px for a 0.5 µm/px (20×) target (2.0 on a 0.25 µm/px scanner). Granularity: \"Anotasyon düzeyi\" assigns one class per annotation; \"Karo ızgarası\" creates a coarse non-overlapping 1120 px heatmap (maxTiles cap enforced; measurement keys: SPIDER: Güven, SPIDER: <class> olasılığı)."
     },
     {
       "key": "script.cc4c82c9ba2f",
@@ -13015,13 +13015,13 @@
     },
     {
       "key": "script.72a8978cb4c8",
-      "tr": "\n📝 Not: %,d hücre, ayarlı uyarı eşiğinin (%,d) altında. Ki-67 Working Group (Nielsen 2021)\n",
-      "en": "\n📝 Note: %,d cells, below the configured warning threshold (%,d). The Ki-67 Working Group (Nielsen 2021)\n"
+      "tr": "\n📝 Not: %,d hücre, ayarlı uyarı eşiğinin (%,d) altında. Ki-67 Working Group (Dowsett 2011)\n",
+      "en": "\n📝 Note: %,d cells, below the configured warning threshold (%,d). The Ki-67 Working Group (Dowsett 2011)\n"
     },
     {
       "key": "script.35ce85f80bfe",
-      "tr": "  en az 500 hücre sayılmasını önerir; daha büyük bir ROI ile tekrar deneyin.",
-      "en": "  recommends counting at least 500 cells; try again with a larger ROI."
+      "tr": "  en az 500 invaziv tümör hücresi sayılmasını önerir; daha büyük bir ROI ile tekrar deneyin.",
+      "en": "  recommends counting at least 500 invasive tumor cells; try again with a larger ROI."
     },
     {
       "key": "script.7d2c0a42f8d2",
@@ -22070,8 +22070,8 @@
     },
     {
       "key": "script.5564564d35a9",
-      "tr": "Morisita hesabı eşit alan varsayımı için yalnız tam karoları kullanır; sıfır quadratlar dahildir.\n\n",
-      "en": "The Morisita calculation uses only full tiles (equal-area assumption); zero quadrats are included.\n\n"
+      "tr": "Morisita hesabı eşit alan varsayımı için yalnız tam karoları kullanır; sıfır quadratlar dahildir. Not: Iδ pozitif hücre SAYILARI üzerinde hesaplandığından sabit Ki-67 LI (%) altında değişen hücre yoğunluğu da Iδ > 1 üretebilir.\n\n",
+      "en": "The Morisita calculation uses only full tiles (equal-area assumption); zero quadrats are included. Note: because Iδ uses positive cell COUNTS, variable cellularity can yield Iδ > 1 even at a uniform Ki-67 LI (%).\n\n"
     },
     {
       "key": "script.56821367a541",
@@ -25520,8 +25520,8 @@
     },
     {
       "key": "script.e42ab9a2ec28",
-      "tr": "\n⚠️ Çekirdek alan ölçümü bulunamadı → lenfosit adayı boyut filtresi uygulanamadı;\n   tüm stromal çekirdekler sayıldı. (Tespit ayarlarını kontrol edin.)",
-      "en": "\n⚠️ No nucleus area measurement was found → the lymphocyte-candidate size filter could not be applied;\n   all stromal nuclei were counted. (Check the detection settings.)"
+      "tr": "\n⚠️ Çekirdek alan ölçümü bulunamadı → lenfosit adayı sayısı/yoğunluğu NaN bırakıldı\n   (uydurma 0 veya %100 yazılmadı). Tespit ayarlarını kontrol edin.",
+      "en": "\n⚠️ No nucleus area measurement was found → lymphocyte-candidate count/density left as NaN\n   (no fabricated 0 or 100%). Check the detection settings."
     },
     {
       "key": "script.5c8c2c8f4331",

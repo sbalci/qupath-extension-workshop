@@ -482,7 +482,7 @@ javafx.application.Platform.runLater {
         }
         def thrTip = new javafx.scene.control.Tooltip(
             workshopText('script.f12fe9de9b64', 'DAB optik yoğunluğu (OD) eşiği: bir çekirdeğin "Nucleus: DAB OD mean" değeri\n' +
-            'bu eşiğin üzerindeyse o sınıfa (1+/2+/3+) atanır. H-score = 1×%1+ + 2×%2+ + 3×%3+.\n' +
+            'bu eşikte veya üzerindeyse (≥) o sınıfa (1+/2+/3+) atanır. H-score = 1×%1+ + 2×%2+ + 3×%3+.\n' +
             'Eşiği YÜKSELTMEK H-score\'u düşürür. Sıra: 1+ < 2+ < 3+ olmalı.'))
         [spT1, spT2, spT3].each { it.setTooltip(thrTip) }
         def grid = new javafx.scene.layout.GridPane()
@@ -491,7 +491,7 @@ javafx.application.Platform.runLater {
         grid.addRow(1, new javafx.scene.control.Label(workshopText('script.27657aeeb615', '2+ eşiği (orta, DAB OD)')),  spT2)
         grid.addRow(2, new javafx.scene.control.Label(workshopText('script.f442dcf8feff', '3+ eşiği (güçlü, DAB OD)')), spT3)
         def advHint = new javafx.scene.control.Label(
-            workshopText('script.c182160af513', 'DAB OD eşiği: çekirdeğin DAB sinyali bu değerin üzerindeyse pozitif sayılır. ' +
+            workshopText('script.c182160af513', 'DAB OD eşiği: çekirdeğin DAB sinyali bu eşikte veya üzerindeyse (≥) pozitif sayılır. ' +
             'Yükseltmek H-score\'u düşürür.'))
         advHint.setWrapText(true)
         advHint.setStyle('-fx-font-style: italic; -fx-opacity: 0.7; -fx-font-size: 11px;')

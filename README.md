@@ -127,6 +127,8 @@ Extensions
 │   ├── Lenf nodu metastazı tespiti — WSInfer (PatchCamelyon)…
 │   ├── Meme dokusu sınıflandırma — SPIDER (breast)
 │   ├── Tümör/Stroma sihirbazı
+│   ├── Stromal TİL yoğunluğu / Stromal TIL density
+│   ├── Mitoz tespiti · KongNet MIDOG / Mitosis detection · KongNet MIDOG
 │   ├── ER / PR H-score
 │   ├── Ki-67
 │   ├── Tümör içi Ki-67
