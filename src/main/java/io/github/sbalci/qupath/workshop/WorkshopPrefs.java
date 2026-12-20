@@ -67,6 +67,7 @@ public final class WorkshopPrefs {
     public static final DoubleProperty membrane1 = regD(SEC_THRESHOLDS, "atolye.membrane1", 0.15);
     public static final DoubleProperty membrane2 = regD(SEC_THRESHOLDS, "atolye.membrane2", 0.40);
     public static final DoubleProperty membrane3 = regD(SEC_THRESHOLDS, "atolye.membrane3", 0.70);
+    public static final DoubleProperty membraneCompletenessPct = regD(SEC_THRESHOLDS, "atolye.membraneCompletenessPct", 75.0);
     public static final DoubleProperty cyto1 = regD(SEC_THRESHOLDS, "atolye.cyto1", 0.10);
     public static final DoubleProperty cyto2 = regD(SEC_THRESHOLDS, "atolye.cyto2", 0.20);
     public static final DoubleProperty cyto3 = regD(SEC_THRESHOLDS, "atolye.cyto3", 0.35);

@@ -30357,6 +30357,176 @@
       "key": "script.7b432a4633e9",
       "tr": "✓ Çoklu gözlemci uzlaşısı tamamlandı: %d sınıf, ort. Dice=%.3f, ort. IoU=%.3f.",
       "en": "✓ Observer agreement complete. %d classes, mean Dice=%.3f, mean IoU=%.3f."
+    },
+    {
+      "key": "script.96626893993c",
+      "tr": "Dedektör",
+      "en": "Detector"
+    },
+    {
+      "key": "script.b4bec6fadbb1",
+      "tr": "Tamlık eşiği (%)",
+      "en": "Completeness cutoff (%)"
+    },
+    {
+      "key": "script.14d05336d8e5",
+      "tr": "Otomatik (InstanSeg → Cellpose → Watershed)",
+      "en": "Auto (InstanSeg → Cellpose → Watershed)"
+    },
+    {
+      "key": "script.7cdd7a850d9a",
+      "tr": "InstanSeg (brightfield_nuclei)",
+      "en": "InstanSeg (brightfield_nuclei)"
+    },
+    {
+      "key": "script.e27159de84f9",
+      "tr": "Cellpose (cpsam / cyto3)",
+      "en": "Cellpose (cpsam / cyto3)"
+    },
+    {
+      "key": "script.7c39318ea364",
+      "tr": "Watershed (yerleşik)",
+      "en": "Watershed (built-in)"
+    },
+    {
+      "key": "script.623ea337e448",
+      "tr": "  Bağlantılılık  : %s (0–1 · iskelet AUC)\n",
+      "en": "  Connectivity     : %s (0–1 · skeleton AUC)\n"
+    },
+    {
+      "key": "script.06e071ff50e4",
+      "tr": "  İskelet yoğ.     : %s mm/mm²\n",
+      "en": "  Skeleton density : %s mm/mm²\n"
+    },
+    {
+      "key": "script.7488ba2cd47d",
+      "tr": "  İskelet yoğ.     : kalibre değil\n",
+      "en": "  Skeleton density : uncalibrated\n"
+    },
+    {
+      "key": "script.3cacb3d3c3bd",
+      "tr": "  HÜCRE BAZLI AÇISAL PROFİL (24 sektör · betimsel) — %s\n",
+      "en": "  CELL-BASED ANGULAR PROFILE (24 sectors · descriptive) — %s\n"
+    },
+    {
+      "key": "script.e6f084fc8ea4",
+      "tr": "  Tamlık eşiği     : %%%s · boyanan sektör eşiği: %s OD\n",
+      "en": "  Completeness cut : %s%% · sector threshold: %s OD\n"
+    },
+    {
+      "key": "script.b6105c72a632",
+      "tr": "  Boyanmamış       : %s  (%%%s)\n",
+      "en": "  Unstained        : %s  (%s%%)\n"
+    },
+    {
+      "key": "script.91c9a8ac9ccc",
+      "tr": "  Kısmi / Soluk    : %s  (%%%s)\n",
+      "en": "  Incomplete/Faint : %s  (%s%%)\n"
+    },
+    {
+      "key": "script.dff9c235fbb9",
+      "tr": "  Tam - Orta       : %s  (%%%s)\n",
+      "en": "  Complete-Mod     : %s  (%s%%)\n"
+    },
+    {
+      "key": "script.9bace1aa53a6",
+      "tr": "  Tam - Güçlü      : %s  (%%%s)\n",
+      "en": "  Complete-Strong  : %s  (%s%%)\n"
+    },
+    {
+      "key": "script.b2afa8a94290",
+      "tr": "  Ortanca tamlık   : %%%s  (en uzun ark: %s°)\n",
+      "en": "  Median compl.    : %s%%  (max arc: %s°)\n"
+    },
+    {
+      "key": "script.9f7989b4210e",
+      "tr": "  Boyanan ark OD   : %s  (sıfır seyreltmesiz ortanca)\n",
+      "en": "  Stained-arc OD   : %s  (median, no zero-dilution)\n"
+    },
+    {
+      "key": "script.d6ba7426734f",
+      "tr": "  Ortanca NMR      : %s  (Mem / [Mem + Sito], boyalı hücreler)\n",
+      "en": "  Median NMR       : %s  (Mem / [Mem + Cyto], stained cells)\n"
+    },
+    {
+      "key": "script.120be2fea118",
+      "tr": "  Bileşik indeks   : %s / 20  (tamlık + şiddet ortancası)\n",
+      "en": "  Composite index  : %s / 20  (completeness + intensity median)\n"
+    },
+    {
+      "key": "script.378fee38155f",
+      "tr": "  ⚠ Boyalı hücrelerin %%%s kadarında NMR < 0.55 (sitoplazmik/Golgi boyanma şüphesi).\n",
+      "en": "  ⚠ %s%% of stained cells show NMR < 0.55 (possible cytoplasmic/Golgi blush).\n"
+    },
+    {
+      "key": "script.c6aac7048237",
+      "tr": "  ⓘ Bağlantılılık ve açısal profil mevcut hücreler üzerinde yeniden hesaplandı.\n\n",
+      "en": "  ⓘ Connectivity and angular profile were recomputed on existing cells.\n\n"
+    },
+    {
+      "key": "script.b0c4e229984f",
+      "tr": "Not: Tamlık (%), en uzun ark (°), NMR ve bağlantılılık (0–1) yalnızca\n",
+      "en": "Note: Completeness (%), max arc (°), NMR, and connectivity (0–1) are\n"
+    },
+    {
+      "key": "script.44c93abe50d1",
+      "tr": "betimsel geometrik ölçümlerdir; klinik HER2 0/1+/2+/3+ kategorisi veya\n",
+      "en": "descriptive geometric metrics only; they do not produce clinical HER2\n"
+    },
+    {
+      "key": "script.85c6a9623874",
+      "tr": "tedavi uygunluğu ÜRETMEZ. DCIS ayrımı ve 40× görsel kontrol gerekir.\n\n",
+      "en": "0/1+/2+/3+ categories or eligibility. Exclude DCIS and verify at 40×.\n\n"
+    },
+    {
+      "key": "script.91ac886bf295",
+      "tr": "⚠ InstanSeg çalıştırılamadı; yedek dedektöre düşülüyor.",
+      "en": "⚠ InstanSeg failed; falling back to next detector."
+    },
+    {
+      "key": "script.f6ff749514c6",
+      "tr": "WatershedCellMembraneDetection (limitExpansionByNucleusSize=true)",
+      "en": "WatershedCellMembraneDetection (limitExpansionByNucleusSize=true)"
+    },
+    {
+      "key": "script.3bd4f8236802",
+      "tr": "InstanSeg (brightfield_nuclei + Voronoi)",
+      "en": "InstanSeg (brightfield_nuclei + Voronoi)"
+    },
+    {
+      "key": "script.31ea0833a815",
+      "tr": "Cellpose-SAM (cpsam, doğal RGB)",
+      "en": "Cellpose-SAM (cpsam, native RGB)"
+    },
+    {
+      "key": "script.33e7b3cf966d",
+      "tr": "Cellpose (sabit OD ölçeği)",
+      "en": "Cellpose (fixed OD scaling)"
+    },
+    {
+      "key": "script.1e6995e8f3a0",
+      "tr": "Cellpose (nuclei + sınırlı genişletme)",
+      "en": "Cellpose (nuclei + bounded expansion)"
+    },
+    {
+      "key": "script.ab78ef80b42c",
+      "tr": "Bir TÜMÖR (epitel) anotasyonu çizip SEÇİN (kenarı sarı), sonra \"Çalıştır\".\nBirincil metrik: piksel bazlı H-score + iskelet bağlantılılık indeksi (0–1).\nİkincil metrik: InstanSeg → Cellpose → Watershed sırasıyla 24 sektörlü açısal\nmembran profili, NMR ve betimsel sınıflar (Unstained / Incomplete / Complete).\nEşikleri değiştirince \"Eşikleri yeniden uygula (hızlı)\" hücre tespitini tekrarlamaz.",
+      "en": "Draw and SELECT a TUMOR (epithelial) annotation (yellow border), then click \"Run\".\nPrimary readout: pixelwise H-score + skeleton connectivity index (0–1).\nSecondary readout: 24-sector angular membrane profile, NMR, and descriptive\nclasses (Unstained / Incomplete / Complete) via InstanSeg → Cellpose → Watershed.\nUse \"Re-apply thresholds (fast)\" to refresh metrics without re-running detection."
+    },
+    {
+      "key": "script.5513c5a84c60",
+      "tr": "⚙ Gelişmiş ayarlar — eşikler ve dedektör",
+      "en": "⚙ Advanced settings — thresholds & detector"
+    },
+    {
+      "key": "script.46f13e57364c",
+      "tr": "Hücre bazlı açısal profil atlandı (dedektör bulunamadı veya hata oluştu).\n\n",
+      "en": "Cell-based angular profile skipped (no detector available or error).\n\n"
+    },
+    {
+      "key": "script.d9c2d53fdcb1",
+      "tr": "  ⚠ Açısal profil için DAB bölgesi okunamadı; bağlantılılık hesaplanamadı.\n",
+      "en": "  ⚠ Could not read DAB region for angular profile; connectivity skipped.\n"
     }
   ],
   "source_contracts": {
@@ -30741,58 +30911,7 @@
       ]
     },
     "membran-boya.groovy": {
-      "revision": "cdb47e2c49bffdd7f1c060edd8261aad673f9076",
-      "sha256": "da50706ca55d06882a438edfc6ae3b2feac76cf484aa6ed32d938aa5586b68ff",
-      "baseline_reviews": [
-        {
-          "revision": "9d5bc70c2277c9ef91a23360f994d9578bb96d50",
-          "previous_sha256": "fa23765c702a7e2f73058b698978f733b6056f9a7abef90c28d463354ea0f116",
-          "sha256": "933aa4fe0a08b47f1bfd02522b1d05a095281cbe6c29cba89701cfebbec99006",
-          "record": "docs/ask-first-review-2026-11-15.md"
-        },
-        {
-          "revision": "66268e21d1e44d7d7c80b7ea14536f49db6eccc2",
-          "previous_sha256": "933aa4fe0a08b47f1bfd02522b1d05a095281cbe6c29cba89701cfebbec99006",
-          "sha256": "2dda0eb7fbc90d70f257b654e779b355437f4fb040df45d1e8424f84c41e0098",
-          "record": "docs/ask-first-review-2026-11-15.md"
-        },
-        {
-          "revision": "3f379977508d3636ab34ad91d3c0c36fc035df8d",
-          "previous_sha256": "2dda0eb7fbc90d70f257b654e779b355437f4fb040df45d1e8424f84c41e0098",
-          "sha256": "60ea1cb5bbe40b3e2fa15eef40bdf236bc8f98d327f000bccf95e3783fc8d23a",
-          "record": "docs/message-next-steps-2026-11-15.md"
-        },
-        {
-          "revision": "9627a53e98774c099decfdc1f6c13e9dd29b5b63",
-          "previous_sha256": "60ea1cb5bbe40b3e2fa15eef40bdf236bc8f98d327f000bccf95e3783fc8d23a",
-          "sha256": "6b4b4baa55f8268c2dcf12eb2132594c40d4fa7c3fba1b2bb2045962aa023703",
-          "record": "docs/english-coverage-2026-11-15.md"
-        },
-        {
-          "revision": "a43b788b45d1d853472c79cd1a33704ba27fe8c2",
-          "previous_sha256": "6b4b4baa55f8268c2dcf12eb2132594c40d4fa7c3fba1b2bb2045962aa023703",
-          "sha256": "eac1f830ce6898b43ecd6c71e4774fdd0e91230b124d95ae04fe51b8752f24a0",
-          "record": "docs/accuracy-contract-review-2026-11-16.md"
-        },
-        {
-          "revision": "a3c5fe68ac83c2a8974d952ba615569fc0bc5c17",
-          "previous_sha256": "eac1f830ce6898b43ecd6c71e4774fdd0e91230b124d95ae04fe51b8752f24a0",
-          "sha256": "98edc7b65b65f5049b1d69635fe87f0862176e2df024324fc9798f136e4aebb1",
-          "record": "docs/reference-comment-review-2026-12-12.md"
-        },
-        {
-          "revision": "34355cec9f63ebc73cb8ba9a968892658172542e",
-          "previous_sha256": "98edc7b65b65f5049b1d69635fe87f0862176e2df024324fc9798f136e4aebb1",
-          "sha256": "158946b7de77ce76ebbef782ed93fd9ef61ef742868e053bf6c1af57254d1b47",
-          "record": "docs/qupath-api-compatibility-2026-12-boundary.md"
-        },
-        {
-          "revision": "9264cc3cf8ad2453a9f85385323214596b22f18b",
-          "previous_sha256": "158946b7de77ce76ebbef782ed93fd9ef61ef742868e053bf6c1af57254d1b47",
-          "sha256": "86b23cfe5986e381cfe724df79490c2880d529598989f394e13d9dd0dff86887",
-          "record": "docs/script-review-2026-12-19.md"
-        }
-      ]
+      "sha256": "f605cd0859bb9e5c40e59d1b1ecbf97f9a0012f4c05ca1a1f5c0576341ee2433"
     },
     "sitoplazmik-boya.groovy": {
       "revision": "cdb47e2c49bffdd7f1c060edd8261aad673f9076",

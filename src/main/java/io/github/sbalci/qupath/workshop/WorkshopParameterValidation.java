@@ -25,6 +25,8 @@ public final class WorkshopParameterValidation {
         if (key.equals("atolye.cellposeCellprob")) return null; // Model puanı negatif de olabilir.
         if (key.equals("atolye.stardistThreshold") && (value < 0 || value > 1))
             return WorkshopI18n.t("val.probBounds", english);
+        if (key.equals("atolye.membraneCompletenessPct") && (value < 10 || value > 100))
+            return WorkshopI18n.t("val.completenessBounds", english);
         if (key.equals("atolye.pixelSize") || key.equals("atolye.stardistPixelSize")) {
             if (value <= 0) return WorkshopI18n.t("val.pixelSizePos", english);
         } else if (key.equals("atolye.pixScale")) {

@@ -13,7 +13,7 @@ public final class WorkshopMicrocopy {
 
     public static final List<String> KNOWN_KEYS = List.of(
         "atolye.nuclear1", "atolye.nuclear2", "atolye.nuclear3",
-        "atolye.membrane1", "atolye.membrane2", "atolye.membrane3",
+        "atolye.membrane1", "atolye.membrane2", "atolye.membrane3", "atolye.membraneCompletenessPct",
         "atolye.cyto1", "atolye.cyto2", "atolye.cyto3",
         "atolye.pixDab1", "atolye.pixDab2", "atolye.pixDab3", "atolye.pixHmask",
         "atolye.cellposeModel", "atolye.cellposeDiameter", "atolye.pixelSize",

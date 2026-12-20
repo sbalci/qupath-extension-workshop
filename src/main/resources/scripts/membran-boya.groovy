@@ -3,21 +3,27 @@
  * ---------------------------------------------------
  * Hedef QuPath sürümü: 0.6.0+ (atölye eklentisi ile paketlenir).
  * Atölye için "hızlı deneme" betiği. Seçilen anotasyon içinde HER2 (veya
- * E-kadherin, β-katenin gibi başka bir membran İHK boyamasını) skorlar.
+ * E-kadherin, β-katenin gibi başka bir membran İHK boyamasını) betimsel
+ * olarak ölçer; klinik tanısal kategori üretmez.
  *
- * BİRİNCİL METRİK — PİKSEL BAZLI H-SCORE (Cellpose gerektirmez):
- *   Seçili (tümör) anotasyon içindeki her piksel DAB OD üzerinden
- *   Negative / 1+ / 2+ / 3+ olarak sınıflanır → alan ağırlıklı H-score.
- *   Hücre tespitinden bağımsız, her zaman çalışır.
- *   Eşikler: 0.10 / 0.30 / 0.60 OD (atölye varsayılanı), 0.05 H OD maskesi.
- *   → Lam-spesifik kalibrasyon için referans noktaları kullanın.
+ * BİRİNCİL METRİK — PİKSEL BAZLI H-SCORE + MEMBRAN BAĞLANTILILIĞI (Python gerekmez):
+ *   • Piksel bazlı H-score (0–300): DAB OD üzerinden alan ağırlıklı özet.
+ *     Eşikler: 0.10 / 0.30 / 0.60 OD (atölye varsayılanı), 0.05 H OD maskesi.
+ *   • Membran bağlantılılık indeksi (0–1, Brügmann 2012 esinli): DAB > m1
+ *     maskesinin Zhang-Suen iskeleti ve bağlı segment uzunluğu AUC değeri.
  *
- * İKİNCİL METRİK — HÜCRE BAZLI (karşılaştırma, isteğe bağlı):
- *   Cellpose ya da WatershedCellMembraneDetection ile hücreler tespit edilir,
- *   "Membrane: DAB OD mean" ölçümüyle 0/1+/2+/3+ olarak sınıflanır.
- *   Cellpose / Python yoksa veya hata oluşursa bu adım atlanır — birincil
- *   piksel H-score zaten hesaplanmış olacaktır.
- *   Eşikler: 0.15 / 0.40 / 0.70 OD (Membrane: DAB OD mean).
+ * İKİNCİL METRİK — HÜCRE BAZLI 24 SEKTÖRLÜ AÇISAL MEMBRAN PROFİLİ:
+ *   Dedektör sırası (Otomatik):
+ *     1. InstanSeg (brightfield_nuclei) → Voronoi sınırlı hücre genişletme
+ *     2. Cellpose (cpsam: doğal RGB; cyto3/cyto2: sabit OD ölçekli, çift genişletme yok)
+ *     3. WatershedCellMembraneDetection (limitExpansionByNucleusSize=true)
+ *   Her hücrede 24 açısal sektör (15°) üzerinden:
+ *     • Membrane: Completeness (%)
+ *     • Membrane: Max Contiguous Arc (deg)
+ *     • Membrane: Stained-Arc DAB OD (boyanan arkta; sıfır seyreltmesiz)
+ *     • Membrane: Normalized Membrane Ratio (NMR = Mem / (Mem + Cyto))
+ *     • Membrane: Composite Index (0-20, Tuominen 2012 esinli)
+ *   Betimsel sınıflar: Unstained / Incomplete / Faint / Complete-Mod / Complete-Strong.
  *
  * KULLANIM:
  *   1. HER2 İHK lamını açın
@@ -25,20 +31,18 @@
  *   3. [R] tuşu → TÜMÖR (epitel) içeren ~1×1 mm dikdörtgen anotasyon çizin
  *      ve SEÇİN (kenarı sarı görünür)
  *   4. Bu betiği çalıştırın → açılan TEK pencerede "Çalıştır"
- *   5. Pencere açık kalır: eşikleri değiştirip (Gelişmiş ayarlar) tekrar
- *      çalıştırabilirsiniz; sonuçlar aynı pencerede güncellenir
- *
- * CELLPOSE KURULUMU (isteğe bağlı — ikincil hücre bazlı metrik için):
- *   • qupath-extension-cellpose JAR + Python + `cellpose` paketi
- *   • Detaylar: https://atolye.patoloji.dev/kaynaklar.html#ileri-kurulumlar
+ *   5. Pencere açık kalır: eşikleri veya tamlık eşiğini (%) değiştirip
+ *      "Eşikleri yeniden uygula (hızlı)" ile hücre tespitini tekrarlamadan güncelleyebilirsiniz
  *
  * KAYNAKLAR:
  *   • Piksel H-score betiği (Sara McArdle): github.com/saramcardle/Image-Analysis-Scripts
  *   • Yöntem makalesi: Ram et al., PLoS One 2021 — doi.org/10.1371/journal.pone.0245638
- *   • Membran bütünlüğü sınırı: Sode et al., Histopathology 2023 — doi.org/10.1111/his.14877
+ *   • Membran bağlantılılığı: Brügmann et al., Breast Cancer Res Treat 2012 — doi.org/10.1007/s10549-011-1514-2
+ *   • Tamlık + yoğunluk ayrımı: Tuominen et al., Histopathology 2012 — doi.org/10.1111/j.1365-2559.2011.04142.x
+ *   • Sürekli kantifikasyon (QCS): Kapil et al., Sci Rep 2024 — doi.org/10.1038/s41598-024-61957-9
+ *   • Normalize Membran Oranı (NMR): Nature Medicine 2026 — doi.org/10.1038/s41591-026-04716-9
+ *   • Membran bütünlüğü uyumu: Sode et al., Histopathology 2023 — doi.org/10.1111/his.14877
  *   • Hücre oranı eşikli membranöz örnek (FRα, over HGSC): Grillini et al., Histopathology 2026 — doi.org/10.1111/his.70326
- *   • Cellpose builder JavaDoc: biop.github.io/qupath-extension-cellpose
- *   • Watershed plugin: javadoc/docs/qupath/imagej/detect/cells/WatershedCellMembraneDetection
  */
 
 import qupath.fx.dialogs.Dialogs
@@ -256,7 +260,7 @@ if (QP.getSelectedObject() instanceof PathAnnotationObject && QP.getSelectedObje
 }
 
 // ──────────────────────────────────────────────────────────────
-// Cellpose algıla
+// Dedektör algılama (InstanSeg + BIOP Cellpose)
 // ──────────────────────────────────────────────────────────────
 def cellposeHere = false
 try {
@@ -264,11 +268,34 @@ try {
     cellposeHere = true
 } catch (Throwable ignored) { /* not installed */ }
 
+def instansegHere = false
+try {
+    Class.forName('qupath.ext.instanseg.core.InstanSeg', false, this.class.classLoader)
+    instansegHere = true
+} catch (Throwable ignored) { /* not installed */ }
+
+def instansegPrefs = java.util.prefs.Preferences.userRoot().node('/qupath/atolye/instanseg')
+def isValidInstanSegDir = { String dir ->
+    if (dir == null || dir.trim().isEmpty()) return false
+    try {
+        return qupath.ext.instanseg.core.InstanSegModel.isValidModel(java.nio.file.Paths.get(dir.trim()))
+    } catch (Throwable ignored) {
+        def d = new java.io.File(dir.trim())
+        return d.isDirectory() && new java.io.File(d, 'instanseg.pt').exists() && new java.io.File(d, 'rdf.yaml').exists()
+    }
+}
+
+// GUI kontrollerinden runDetection içine güvenli aktarım (imza geriye dönük korunur).
+def completenessCutoffRef = new java.util.concurrent.atomic.AtomicReference<Double>(
+    Double.valueOf(atolyeD('atolye.membraneCompletenessPct', 75.0))
+)
+def detectorModeRef = new java.util.concurrent.atomic.AtomicReference<String>('auto')
+
 // ──────────────────────────────────────────────────────────────
 // 2) Tespit + sonuç toplama tek yerde — pencere kapanmadan tekrar
 //    (eşikleri değiştirip) çağrılabilir.
 //    Parametreler:
-//      m1/m2/m3   — hücre membran DAB OD eşikleri (1+/2+/3+)
+//      m1/m2/m3   — membran sektör/hücre DAB OD eşikleri (1+/2+/3+)
 //      pd1/pd2/pd3 — piksel DAB OD eşikleri (1+/2+/3+)
 //      ph          — piksel Hematoxylin maskesi OD eşiği
 //    Dönüş: [ok:true, text:<sonuç dizisi>] | [ok:false, error:<mesaj>]
@@ -388,20 +415,115 @@ def runDetection = { double m1, double m2, double m3, double pd1, double pd2, do
 
     println "  Piksel H-score: ${String.format(java.util.Locale.US, '%.0f', pixelHScore)} / 300  (süre: ${String.format(java.util.Locale.US, '%.1f', pixElapsed)} sn)"
 
-    // ── 4b) Hücre bazlı H-score — İKİNCİL, non-blocking ──
-    //        Membran-aware hücre tespiti: Cellpose öncelikli, Watershed yedek.
-    //        Herhangi bir hata → cellBasedOk = false, atlanır. Birincil piksel
-    //        sonucu etkilenmez.
+    // ── 4a-ek) Tek-okumalık dekonvole DAB OD tamponu + iskelet bağlantılılığı ──
+    float[] dabBuf = null
+    boolean[] roiMask = null
+    int bufW = 0, bufH = 0
+    double bufOriginX = 0.0d, bufOriginY = 0.0d, bufDs = 1.0d
+    double bufUmPerPx = pixCalibrated ? cal.getAveragedPixelSizeMicrons() : 0.5d
+    double connIndex = Double.NaN
+    double skelDensityMmPerMm2 = Double.NaN
+    boolean dabTileOk = false
+    double completenessCutoff = completenessCutoffRef.get() != null
+        ? completenessCutoffRef.get().doubleValue()
+        : atolyeD('atolye.membraneCompletenessPct', 75.0)
+    String requestedDetector = detectorModeRef.get() ?: 'auto'
 
-    // Tüm hücre bazlı değişkenleri try bloğunun DIŞINDA tanımla
-    // (result window her iki durumda da bunlara erişir)
+    def dabServer = null
+    try {
+        dabServer = new qupath.lib.images.servers.TransformedServerBuilder(imgData.getServer())
+            .deconvolveStains(pixStains, 2)
+            .build()
+        def safeRegion = checkedImageRegion(dabServer, roi)
+        if (safeRegion != null) {
+            double targetDs = pixCalibrated ? Math.max(1.0d, 0.5d / cal.getAveragedPixelSizeMicrons()) : 1.0d
+            double maxDs = Math.max(1.0d, Math.sqrt(((double) safeRegion.getWidth() * (double) safeRegion.getHeight()) / 16_000_000.0d))
+            bufDs = Math.max(targetDs, maxDs)
+            bufUmPerPx = (pixCalibrated ? cal.getAveragedPixelSizeMicrons() : 0.5d) * bufDs
+            bufOriginX = safeRegion.getX() as double
+            bufOriginY = safeRegion.getY() as double
+            def dabReq = qupath.lib.regions.RegionRequest.createInstance(dabServer.getPath(), bufDs, safeRegion)
+            def dabImg = dabServer.readRegion(dabReq)
+            if (dabImg != null) {
+                bufW = dabImg.getWidth()
+                bufH = dabImg.getHeight()
+                dabBuf = new float[bufW * bufH]
+                def raster = dabImg.getRaster()
+                for (int yy = 0; yy < bufH; yy++) {
+                    int rowOff = yy * bufW
+                    for (int xx = 0; xx < bufW; xx++) {
+                        float v = raster.getSampleFloat(xx, yy, 0)
+                        dabBuf[rowOff + xx] = Float.isFinite(v) ? v : 0.0f
+                    }
+                }
+                // ROI poligon maskesi (yalnız seçili anotasyon içindeki pikseller iskelete girer)
+                roiMask = new boolean[bufW * bufH]
+                def geom = roi.getGeometry()
+                if (geom != null && !geom.isEmpty()) {
+                    def prepGeom = org.locationtech.jts.geom.prep.PreparedGeometryFactory.prepare(geom)
+                    def gf = new org.locationtech.jts.geom.GeometryFactory()
+                    // Rasterize polygon onto boolean mask using Java2D Shape when possible (much faster than per-px JTS)
+                    try {
+                        def maskImg = new java.awt.image.BufferedImage(bufW, bufH, java.awt.image.BufferedImage.TYPE_BYTE_BINARY)
+                        def g2 = maskImg.createGraphics()
+                        g2.setColor(java.awt.Color.WHITE)
+                        g2.translate(-bufOriginX / bufDs, -bufOriginY / bufDs)
+                        g2.scale(1.0d / bufDs, 1.0d / bufDs)
+                        g2.fill(roi.getShape())
+                        g2.dispose()
+                        def mr = maskImg.getRaster()
+                        for (int yy = 0; yy < bufH; yy++) {
+                            int rowOff = yy * bufW
+                            for (int xx = 0; xx < bufW; xx++) {
+                                roiMask[rowOff + xx] = (mr.getSample(xx, yy, 0) != 0)
+                            }
+                        }
+                    } catch (Throwable maskFallback) {
+                        for (int yy = 0; yy < bufH; yy++) {
+                            double wy = bufOriginY + (yy + 0.5d) * bufDs
+                            int rowOff = yy * bufW
+                            for (int xx = 0; xx < bufW; xx++) {
+                                double wx = bufOriginX + (xx + 0.5d) * bufDs
+                                roiMask[rowOff + xx] = prepGeom.contains(gf.createPoint(new org.locationtech.jts.geom.Coordinate(wx, wy)))
+                            }
+                        }
+                    }
+                } else {
+                    java.util.Arrays.fill(roiMask, true)
+                }
+                dabTileOk = true
+                def connRes = MembraneConnectivityAnalyzer.compute(dabBuf, roiMask, bufW, bufH, bufUmPerPx, m1, pixCalibrated ? areaMm2 : Double.NaN)
+                connIndex = (connRes.connectivity as Number).doubleValue()
+                skelDensityMmPerMm2 = (connRes.skeletonDensityMmPerMm2 as Number).doubleValue()
+                targetAnnotation.measurements['Membrane: Connectivity Index'] = connIndex
+                if (Double.isFinite(skelDensityMmPerMm2)) {
+                    targetAnnotation.measurements['Membrane: Skeleton Density (mm/mm^2)'] = skelDensityMmPerMm2
+                }
+            }
+        }
+    } catch (Throwable dabErr) {
+        println "⚠ DAB bölgesi / bağlantılılık hesaplanamadı: ${dabErr.getMessage() ?: dabErr.getClass().getSimpleName()}"
+    } finally {
+        if (dabServer != null) {
+            try { dabServer.close() } catch (Throwable ignored) {}
+        }
+    }
+
+    // ── 4b) Hücre bazlı 24 sektörlü açısal membran profili — İKİNCİL, non-blocking ──
     boolean cellBasedOk = true
     String detector = "—"
-    int totalCells = 0, n0 = 0, n1 = 0, n2 = 0, n3 = 0
-    double hScore = 0.0
+    int totalCells = 0, nUnstained = 0, nIncomplete = 0, nCompleteMod = 0, nCompleteStrong = 0
+    int nCytoEnriched = 0, nStainedWithNmr = 0
+    double medianCompleteness = Double.NaN
+    double medianMaxArc = Double.NaN
+    double medianStainedArcOD = Double.NaN
+    double medianNMR = Double.NaN
+    double medianComposite = Double.NaN
     double cellElapsed = 0.0
+    boolean usedCellposeWholeCell = false
 
     // Atölye parametreleri (hücre bazlı)
+    def cellposeFamily     = atolyeS('atolye.cellposeFamily',       'cyto3')
     def cellposeModel      = atolyeS('atolye.cellposeModel',        'cyto3')
     def cellposeDiameter   = atolyeI('atolye.cellposeDiameter',     25)
     def pixelSize          = atolyeD('atolye.pixelSize',            0.5)
@@ -417,20 +539,8 @@ def runDetection = { double m1, double m2, double m3, double pd1, double pd2, do
         if (reuseCells) {
             detector = workshopText('script.1b1b94bb4406', 'Mevcut hücreler (yeniden sınıflandırıldı)')
         } else {
-            def cellposeAvailable = cellposeHere
-            if (!cellposeAvailable) {
-                println "Cellpose eklentisi bulunamadı → WatershedCellMembraneDetection'a düşülüyor."
-            }
-
-            detector = cellposeAvailable ? "Cellpose (cyto3, DAB + H OD)" : workshopText('script.b6d2559996ac', 'WatershedCellMembraneDetection (DAB-temelli)')
-            println "Hücre bazlı tespit başlatılıyor (ikincil)..."
-            println "  • Dedektör: ${detector}"
-            println "  • Grup eşikleri (Membrane: DAB OD mean): ${m1} / ${m2} / ${m3}"
-            println "  • Hücre genişletme (cell expansion): ${cellExpansion} µm"
-
             QP.selectObjects(targetAnnotation)
 
-            // Yardımcı kapatma: Watershed-tabanlı yedek dedektör.
             def runWatershedFallback = {
                 QP.runPlugin(
                     'qupath.imagej.detect.cells.WatershedCellMembraneDetection',
@@ -447,7 +557,7 @@ def runDetection = { double m1, double m2, double m3, double pd1, double pd2, do
                         '"watershedPostProcess":true,' +
                         '"excludeDAB":true,' +
                         "\"cellExpansionMicrons\":${cellExpansion}," +
-                        '"limitExpansionByNucleusSize":false,' +
+                        '"limitExpansionByNucleusSize":true,' +
                         '"includeNuclei":true,' +
                         '"smoothBoundaries":false,' +
                         '"makeMeasurements":true' +
@@ -455,7 +565,88 @@ def runDetection = { double m1, double m2, double m3, double pd1, double pd2, do
                 )
             }
 
-            if (cellposeAvailable) {
+            def clearPartialDetections = {
+                def partial = targetAnnotation.getChildObjects().findAll { it.isDetection() }
+                if (!partial.isEmpty()) {
+                    QP.removeObjects(partial, true)
+                }
+            }
+
+            boolean detected = false
+            String instModelDir = (instansegPrefs.get('modelDir', '') ?: '').trim()
+            String instDevice = (instansegPrefs.get('device', 'cpu') ?: 'cpu').trim()
+            boolean tryInstanSeg = (requestedDetector == 'auto' || requestedDetector == 'instanseg') &&
+                instansegHere && isValidInstanSegDir(instModelDir)
+            boolean tryCellpose = (requestedDetector == 'auto' || requestedDetector == 'cellpose') && cellposeHere
+
+            // 1) InstanSeg (brightfield_nuclei) → Voronoi-constrained cell expansion (Python gerekmez)
+            if (!detected && tryInstanSeg) {
+                try {
+                    detector = workshopText('script.3bd4f8236802', 'InstanSeg (brightfield_nuclei + Voronoi)')
+                    println "Hücre bazlı tespit başlatılıyor: ${detector}"
+                    int nThreads = Math.max(1, Runtime.getRuntime().availableProcessors() - 1)
+                    def instBuilder = qupath.ext.instanseg.core.InstanSeg.builder()
+                        .modelPath(instModelDir)
+                        .device(instDevice)
+                        .nThreads(nThreads)
+                        .outputDetections()
+                        .makeMeasurements(false)
+                    try { instBuilder = instBuilder.allInputChannels() } catch (Throwable ignored) {}
+                    instBuilder.build().detectObjects(imgData, [targetAnnotation])
+                    def nucs = targetAnnotation.getChildObjects().findAll { it.isDetection() }
+                    if (!nucs.isEmpty()) {
+                        double umPx = pixCalibrated ? cal.getAveragedPixelSizeMicrons() : 0.5d
+                        double expPx = cellExpansion / Math.max(umPx, 1e-6d)
+                        def expandedCells = qupath.lib.objects.CellTools.detectionsToCells(nucs, expPx, 1.5d)
+                        targetAnnotation.removePathObjects(nucs)
+                        targetAnnotation.addChildObjects(expandedCells)
+                        try {
+                            qupath.lib.analysis.features.ObjectMeasurements.addShapeMeasurements(
+                                expandedCells, cal,
+                                qupath.lib.analysis.features.ObjectMeasurements.ShapeFeatures.values()
+                            )
+                        } catch (Throwable shapeIgnored) {}
+                        detected = true
+                    } else {
+                        println workshopText('script.91ac886bf295', '⚠ InstanSeg çalıştırılamadı; yedek dedektöre düşülüyor.')
+                    }
+                } catch (Throwable instErr) {
+                    def reason = instErr.getMessage() ?: instErr.getClass().getSimpleName()
+                    println workshopText('script.91ac886bf295', '⚠ InstanSeg çalıştırılamadı; yedek dedektöre düşülüyor.') + " (${reason})"
+                    clearPartialDetections()
+                }
+            }
+
+            // 2) Cellpose (düzeltilmiş: cpsam doğal RGB; cyto3/cyto2 sabit OD ölçeği; tam hücrede çift genişletme yok)
+            if (!detected && tryCellpose) {
+                boolean isCpsam = (cellposeFamily == 'cpsam')
+                boolean isNuclearModel = (!isCpsam && cellposeModel == 'nuclei')
+                String modelToUse = isCpsam ? 'cpsam' : cellposeModel
+                String expansionLine = isNuclearModel ? ".cellExpansion(${cellExpansion})" : "// whole-cell mask: no double cellExpansion"
+                String envLine = isCpsam ? ".useCellposeSAM()" : ""
+                String preprocBlock
+                if (isCpsam) {
+                    // Cellpose-SAM: doğal RGB giriş, global percentile stretching yok (HER2-0 gürültüsü şişirilmez).
+                    preprocBlock = ""
+                } else {
+                    // cyto3/cyto2: deconvolve + DAB(1), H(0) + sabit fiziksel OD ölçeği [0, 1.5] → [0, 1].
+                    preprocBlock = """
+                        .preprocess(
+                            ImageOps.Channels.deconvolve(stainVectors),
+                            ImageOps.Channels.extract(1, 0),
+                            ImageOps.Core.clip(0.0, 1.5),
+                            ImageOps.Core.divide(1.5)
+                        )
+                        .cellposeChannels(1, 2)"""
+                }
+                detector = isCpsam
+                    ? workshopText('script.31ea0833a815', 'Cellpose-SAM (cpsam, doğal RGB)')
+                    : (isNuclearModel
+                        ? workshopText('script.1e6995e8f3a0', 'Cellpose (nuclei + sınırlı genişletme)')
+                        : workshopText('script.33e7b3cf966d', 'Cellpose (sabit OD ölçeği)'))
+                usedCellposeWholeCell = !isNuclearModel
+                println "Hücre bazlı tespit başlatılıyor: ${detector}"
+
                 def innerScript = """
                     import qupath.ext.biop.cellpose.Cellpose2D
                     import qupath.lib.scripting.QP
@@ -463,16 +654,12 @@ def runDetection = { double m1, double m2, double m3, double pd1, double pd2, do
 
                     def stainVectors = QP.getCurrentImageData().getColorDeconvolutionStains()
 
-                    def cellpose = Cellpose2D.builder("${cellposeModel}")
+                    def cellpose = Cellpose2D.builder("${modelToUse}")
+                        ${envLine}
                         .pixelSize(${pixelSize})
-                        .preprocess(
-                            ImageOps.Channels.deconvolve(stainVectors),
-                            ImageOps.Channels.extract(1, 0)   // 1=DAB (cyto), 0=Hematoxylin (nuclei)
-                        )
-                        .cellposeChannels(1, 2)               // Cellpose CLI: --chan 1 (DAB) --chan2 2 (H)
-                        .normalizePercentilesGlobal(0.1, 99.8, 10)
+                        ${preprocBlock}
                         .diameter(${cellposeDiameter})
-                        .cellExpansion(${cellExpansion})
+                        ${expansionLine}
                         .measureShape()
                         .measureIntensity()
                         .build()
@@ -481,6 +668,7 @@ def runDetection = { double m1, double m2, double m3, double pd1, double pd2, do
                 """
                 try {
                     new groovy.lang.GroovyShell(this.class.classLoader).evaluate(innerScript)
+                    detected = true
                 } catch (Throwable cellposeError) {
                     def reason = cellposeError.getMessage() ?: cellposeError.getClass().getSimpleName()
                     println "⚠ Cellpose çalıştırılamadı: ${reason}"
@@ -489,66 +677,122 @@ def runDetection = { double m1, double m2, double m3, double pd1, double pd2, do
                         def cpMsg = String.format(java.util.Locale.US, workshopText('script.14ae5da27c97', 'Cellpose çalıştırılamadı; hücre bazlı tespit Watershed yöntemiyle sürdürüldü (sonuç metninde dedektör adı yazar), piksel tabanlı H-score etkilenmedi. Cellpose\'u kullanmak için ortamı denetleyin: Extensions → Atölye → Yardımcılar → Hücre ve çekirdek tespiti → Cellpose hücre/çekirdek tespiti sihirbazı.\nTeknik ayrıntı: %s'), String.valueOf(reason))
                         javafx.application.Platform.runLater { qupath.fx.dialogs.Dialogs.showWarningNotification(workshopText('script.a8c1a833bf41', 'Cellpose çalıştırılamadı'), cpMsg) }
                     }
-                    cellposeAvailable = false
-                    detector = workshopText('script.d4ac7dfb91fc', 'WatershedCellMembraneDetection (Cellpose başarısız oldu)')
-                    def partial = targetAnnotation.getChildObjects().findAll { it.isDetection() }
-                    if (!partial.isEmpty()) {
-                        QP.removeObjects(partial, true)
-                    }
+                    usedCellposeWholeCell = false
+                    clearPartialDetections()
                     QP.selectObjects(targetAnnotation)
-                    runWatershedFallback()
                 }
-            } else {
+            }
+
+            // 3) İyileştirilmiş WatershedCellMembraneDetection (limitExpansionByNucleusSize=true)
+            if (!detected) {
+                detector = workshopText('script.f6ff749514c6', 'WatershedCellMembraneDetection (limitExpansionByNucleusSize=true)')
+                println "Hücre bazlı tespit başlatılıyor: ${detector}"
                 runWatershedFallback()
+                detected = true
             }
         }
 
-        // Cell-by-cell intensity classification by membrane DAB OD (yalnız hedef anotasyondaki hücreler)
-        // Creates classes: "Negative", "1+", "2+", "3+"
+        // Hücre nesnelerinde 24 sektörlü açısal profil + NMR + betimsel sınıflandırma
         def cells = targetAnnotation.getChildObjects().findAll { it.isDetection() }
-        def measuredCells = cells.findAll { c ->
-            def v = c.measurements["Membrane: DAB OD mean"]
-            v != null && Double.isFinite((v as Number).doubleValue())
+        if (cells.isEmpty()) {
+            throw new IllegalStateException("Seçili anotasyonda hücre tespiti bulunamadı.")
         }
-        if (cells.isEmpty() || measuredCells.isEmpty()) {
-            throw new IllegalStateException(
-                "Hücre nesnelerinde geçerli 'Membrane: DAB OD mean' ölçümü bulunamadı " +
-                "(toplam tespit=${cells.size()}, ölçülü=${measuredCells.size()}). " +
-                "Hücre genişletme (cell expansion) ve yoğunluk ölçümlerini kontrol edin."
+        if (!dabTileOk || dabBuf == null) {
+            throw new IllegalStateException("Açısal membran profili için dekonvole DAB bölgesi okunamadı.")
+        }
+
+        def clsUnstained      = PathClass.getInstance('Unstained',          qupath.lib.common.ColorTools.makeRGB(100, 116, 139))
+        def clsIncomplete     = PathClass.getInstance('Incomplete / Faint', qupath.lib.common.ColorTools.makeRGB(230, 159, 0))
+        def clsCompleteMod    = PathClass.getInstance('Complete-Mod',       qupath.lib.common.ColorTools.makeRGB(213, 94, 0))
+        def clsCompleteStrong = PathClass.getInstance('Complete-Strong',    qupath.lib.common.ColorTools.makeRGB(185, 28, 28))
+        def classMap = [
+            'Unstained'          : clsUnstained,
+            'Incomplete / Faint' : clsIncomplete,
+            'Complete-Mod'       : clsCompleteMod,
+            'Complete-Strong'    : clsCompleteStrong
+        ]
+
+        def complList = new java.util.ArrayList<Double>(cells.size())
+        def arcList   = new java.util.ArrayList<Double>(cells.size())
+        def odList    = new java.util.ArrayList<Double>(cells.size())
+        def nmrList   = new java.util.ArrayList<Double>(cells.size())
+        def compList  = new java.util.ArrayList<Double>(cells.size())
+
+        cells.each { c ->
+            def prof = MembraneRadialAnalyzer.analyzeCell(
+                c, dabBuf, bufW, bufH, bufOriginX, bufOriginY, bufDs, bufUmPerPx,
+                m1, m2, m3, completenessCutoff
             )
+            double cPct    = (prof.completenessPct as Number).doubleValue()
+            double mArc    = (prof.maxArcDeg as Number).doubleValue()
+            double sOd     = (prof.stainedArcOD as Number).doubleValue()
+            double meanMem = (prof.meanMemOD as Number).doubleValue()
+            double nmr     = (prof.nmr as Number).doubleValue()
+            double compIdx = (prof.compositeIndex as Number).doubleValue()
+            String label   = prof.label as String
+
+            c.measurements['Membrane: Completeness (%)'] = cPct
+            c.measurements['Membrane: Max Contiguous Arc (deg)'] = mArc
+            c.measurements['Membrane: Stained-Arc DAB OD'] = sOd
+            c.measurements['Membrane: Composite Index (0-20)'] = compIdx
+            if (Double.isFinite(nmr)) {
+                c.measurements['Membrane: Normalized Membrane Ratio (NMR)'] = nmr
+            }
+            if (c.measurements['Membrane: DAB OD mean'] == null || !Double.isFinite((c.measurements['Membrane: DAB OD mean'] as Number).doubleValue())) {
+                c.measurements['Membrane: DAB OD mean'] = meanMem
+            }
+            c.setPathClass(classMap[label] ?: clsUnstained)
+
+            complList.add(cPct)
+            arcList.add(mArc)
+            compList.add(compIdx)
+            if (label == 'Unstained') nUnstained++
+            else if (label == 'Incomplete / Faint') nIncomplete++
+            else if (label == 'Complete-Mod') nCompleteMod++
+            else if (label == 'Complete-Strong') nCompleteStrong++
+
+            if (label != 'Unstained') {
+                odList.add(sOd)
+                if (Double.isFinite(nmr)) {
+                    nmrList.add(nmr)
+                    nStainedWithNmr++
+                    if (nmr < 0.55d) nCytoEnriched++
+                }
+            }
         }
-        int missingMembraneCount = cells.size() - measuredCells.size()
-        if (missingMembraneCount > 0) {
-            println "⚠ ${missingMembraneCount} hücrede sonlu 'Membrane: DAB OD mean' yok; hücre bazlı H-score yalnız ${measuredCells.size()} ölçülü hücre üzerinden hesaplandı."
-        }
-        QP.setIntensityClassifications(measuredCells, "Membrane: DAB OD mean", m1, m2, m3)
         QP.fireHierarchyUpdate()
+
+        totalCells = cells.size()
+        medianCompleteness = MembraneRadialAnalyzer.median(complList)
+        medianMaxArc       = MembraneRadialAnalyzer.median(arcList)
+        medianStainedArcOD = MembraneRadialAnalyzer.median(odList)
+        medianNMR          = MembraneRadialAnalyzer.median(nmrList)
+        medianComposite    = MembraneRadialAnalyzer.median(compList)
+
+        targetAnnotation.measurements['Membrane: Median Completeness (%)'] = medianCompleteness
+        targetAnnotation.measurements['Membrane: Median Max Arc (deg)'] = medianMaxArc
+        targetAnnotation.measurements['Membrane: Median Stained-Arc OD'] = medianStainedArcOD
+        targetAnnotation.measurements['Membrane: Median Composite Index (0-20)'] = medianComposite
+        if (Double.isFinite(medianNMR)) {
+            targetAnnotation.measurements['Membrane: Median NMR'] = medianNMR
+        }
+        targetAnnotation.measurements['Membrane: Unstained (%)'] = totalCells > 0 ? 100.0d * nUnstained / totalCells : 0.0d
+        targetAnnotation.measurements['Membrane: Incomplete/Faint (%)'] = totalCells > 0 ? 100.0d * nIncomplete / totalCells : 0.0d
+        targetAnnotation.measurements['Membrane: Complete-Mod (%)'] = totalCells > 0 ? 100.0d * nCompleteMod / totalCells : 0.0d
+        targetAnnotation.measurements['Membrane: Complete-Strong (%)'] = totalCells > 0 ? 100.0d * nCompleteStrong / totalCells : 0.0d
+        if (nStainedWithNmr > 0) {
+            targetAnnotation.measurements['Membrane: Cytoplasmic-Enriched (%)'] = 100.0d * nCytoEnriched / nStainedWithNmr
+        }
 
         cellElapsed = (System.currentTimeMillis() - t0) / 1000.0
 
-        // Hücre sayımı (yalnız ölçülü hücreler üzerinden — eksik ölçüm sahte 0/300 üretmez)
-        totalCells = measuredCells.size()
-
-        measuredCells.each { c ->
-            def cls = c.getPathClass()?.getName() ?: ""
-            if (cls.contains("3+"))      n3++
-            else if (cls.contains("2+")) n2++
-            else if (cls.contains("1+")) n1++
-            else                          n0++
-        }
-
-        def pct = { count -> totalCells > 0 ? 100.0 * count / totalCells : 0.0 }
-        hScore = pct(n1) + 2.0 * pct(n2) + 3.0 * pct(n3)
-
-        println "  Hücre bazlı H-score: ${String.format(java.util.Locale.US, '%.0f', hScore)} / 300  (${totalCells} hücre, ${String.format(java.util.Locale.US, '%.1f', cellElapsed)} sn)"
-        if (cellposeAvailable && cellExpansion > 0) {
-            println "  ⓘ Not: BIOP Cellpose2D içinde .cellExpansion(${String.format(java.util.Locale.US, '%.1f', cellExpansion)}) µm uygulandı; tam hücre maskesi üzerinde ek genişletme komşu sitoplazma/membran taşmasına yol açabilir."
-        }
+        println "  24 sektörlü açısal profil tamamlandı (${totalCells} hücre, ${String.format(java.util.Locale.US, '%.1f', cellElapsed)} sn)"
+        println "    Ortanca tamlık: ${String.format(java.util.Locale.US, '%.1f', medianCompleteness)}% | en uzun ark: ${String.format(java.util.Locale.US, '%.0f', medianMaxArc)}° | boyanan ark OD: ${String.format(java.util.Locale.US, '%.2f', Double.isFinite(medianStainedArcOD) ? medianStainedArcOD : 0.0d)}"
 
     } catch (Throwable cellErr) {
         cellBasedOk = false
         def reason = cellErr.getMessage() ?: cellErr.getClass().getSimpleName()
-        println "⚠ Hücre bazlı tespit atlandı: ${reason}"
+        println "⚠ Hücre bazlı açısal profil atlandı: ${reason}"
         println "  Birincil piksel H-score sonucu etkilenmedi."
         if (!isHeadless) {
             def cbMsg = String.format(java.util.Locale.US, workshopText('script.540c7a7a0d5c', 'Hücre bazlı tespit atlandı; piksel tabanlı H-score yine de hesaplandı ve geçerlidir. Hücre bazlı karşılaştırma gerekiyorsa ortamı denetleyin (Extensions → Atölye → Ortam kontrolü…) ve aracı yeniden çalıştırın.\nTeknik ayrıntı: %s'), String.valueOf(reason))
@@ -557,13 +801,17 @@ def runDetection = { double m1, double m2, double m3, double pd1, double pd2, do
     }
 
     // ── 5) Sonuç dizesi ──
-    // Per-cell percentages (safe: totalCells=0 when cellBasedOk=false → all 0.0)
-    def pct0Cell = totalCells > 0 ? 100.0 * n0 / totalCells : 0.0
-    def pct1Cell = totalCells > 0 ? 100.0 * n1 / totalCells : 0.0
-    def pct2Cell = totalCells > 0 ? 100.0 * n2 / totalCells : 0.0
-    def pct3Cell = totalCells > 0 ? 100.0 * n3 / totalCells : 0.0
+    def pctOf = { int cnt -> totalCells > 0 ? 100.0d * cnt / totalCells : 0.0d }
+    def fmtNum = { double v, String fmt -> Double.isFinite(v) ? String.format(java.util.Locale.US, fmt, v) : '—' }
 
-    // Piksel bazlı blok (her zaman)
+    def connLine = Double.isFinite(connIndex)
+        ? String.format(java.util.Locale.US, workshopText('script.623ea337e448', '  Bağlantılılık  : %s (0–1 · iskelet AUC)\n'), fmtNum(connIndex, '%.2f')) +
+          (Double.isFinite(skelDensityMmPerMm2)
+              ? String.format(java.util.Locale.US, workshopText('script.06e071ff50e4', '  İskelet yoğ.     : %s mm/mm²\n'), fmtNum(skelDensityMmPerMm2, '%.1f'))
+              : workshopText('script.7488ba2cd47d', '  İskelet yoğ.     : kalibre değil\n'))
+        : workshopText('script.d9c2d53fdcb1', '  ⚠ Açısal profil için DAB bölgesi okunamadı; bağlantılılık hesaplanamadı.\n')
+
+    // Piksel bazlı + bağlantılılık bloğu (her zaman)
     def pixBlock =
         workshopText('script.ee874f14704c', 'HER2 / Membran İHK skorlaması bitti.\n\n') +
         "═══════════════════════════════════════════════════════════\n" +
@@ -575,6 +823,7 @@ def runDetection = { double m1, double m2, double m3, double pd1, double pd2, do
         "  2+ (orta)        : %${String.format(java.util.Locale.US, '%.1f', pxPct2)}\n" +
         String.format(java.util.Locale.US, workshopText('script.22f669af1cf0', '  3+ (güçlü)       : %%%s\n'), String.format(java.util.Locale.US, '%.1f', pxPct3)) +
         String.format(java.util.Locale.US, workshopText('script.43677599f30b', '  Toplam pozitif   : %%%s\n\n'), String.format(java.util.Locale.US, '%.1f', (pxPct1 + pxPct2 + pxPct3))) +
+        connLine +
         String.format(java.util.Locale.US, workshopText('script.aa5a4cb20e8a', '  Eşikler: DAB [%s / '), String.format(java.util.Locale.US, '%.2f', pixDABthresholds[0])) +
                         "${String.format(java.util.Locale.US, '%.2f', pixDABthresholds[1])} / " +
                         "${String.format(java.util.Locale.US, '%.2f', pixDABthresholds[2])}] OD," +
@@ -585,34 +834,45 @@ def runDetection = { double m1, double m2, double m3, double pd1, double pd2, do
         workshopText('script.0ab1c9e7a7c9', '  Bölge            : seçili ROI · ') + (pixCalibrated ? "${String.format(java.util.Locale.US, '%.2f', areaMm2)} mm²" : workshopText('script.cbb528582308', 'kalibre değil')) +
                             String.format(java.util.Locale.US, workshopText('script.74b8a02c36f7', '  (süre: %s sn)\n\n'), String.format(java.util.Locale.US, '%.1f', pixElapsed))
 
-    // Hücre bazlı blok (koşullu)
+    // Hücre bazlı açısal profil bloğu (koşullu)
     def cellBlock
     if (cellBasedOk) {
         def uyari = totalCells < warnCount
             ? String.format(java.util.Locale.US, workshopText('script.5f6e404b4f57', '\n  Not: %s hücre < %s'), String.format(java.util.Locale.US, '%,d', totalCells), String.format(java.util.Locale.US, '%,d', warnCount)) +
               workshopText('script.11becc090344', ' — küçük örneklem; istatistiksel güvenilirlik sınırlı.')
             : ""
+        def nmrWarn = (nStainedWithNmr > 0 && (100.0d * nCytoEnriched / nStainedWithNmr) > 25.0d)
+            ? String.format(java.util.Locale.US, workshopText('script.378fee38155f', '  ⚠ Boyalı hücrelerin %%%s kadarında NMR < 0.55 (sitoplazmik/Golgi boyanma şüphesi).\n'), String.format(java.util.Locale.US, '%.1f', 100.0d * nCytoEnriched / nStainedWithNmr))
+            : ""
+        def reuseLine = reuseCells
+            ? workshopText('script.c6aac7048237', '  ⓘ Bağlantılılık ve açısal profil mevcut hücreler üzerinde yeniden hesaplandı.\n\n')
+            : "\n"
         cellBlock =
             "═══════════════════════════════════════════════════════════\n" +
-            String.format(java.util.Locale.US, workshopText('script.70544f9f3e4d', '  Hücre bazlı  (karşılaştırma · ring) — %s\n'), detector) +
+            String.format(java.util.Locale.US, workshopText('script.3cacb3d3c3bd', '  HÜCRE BAZLI AÇISAL PROFİL (24 sektör · betimsel) — %s\n'), detector) +
             "═══════════════════════════════════════════════════════════\n" +
-            "  H-score          : ${String.format(java.util.Locale.US, '%.0f', hScore)} / 300\n" +
             String.format(java.util.Locale.US, workshopText('script.6adfbf38aec8', '  Toplam hücre     : %s\n'), String.format(java.util.Locale.US, '%,d', totalCells)) +
-            "  0  (negatif)     : ${String.format(java.util.Locale.US, '%,d', n0)}  (%${String.format(java.util.Locale.US, '%.1f', pct0Cell)})\n" +
-            String.format(java.util.Locale.US, workshopText('script.73726edf6fd2', '  1+ (zayıf)       : %s  (%%%s)\n'), String.format(java.util.Locale.US, '%,d', n1), String.format(java.util.Locale.US, '%.1f', pct1Cell)) +
-            "  2+ (orta)        : ${String.format(java.util.Locale.US, '%,d', n2)}  (%${String.format(java.util.Locale.US, '%.1f', pct2Cell)})\n" +
-            String.format(java.util.Locale.US, workshopText('script.009f9b9bee52', '  3+ (güçlü)       : %s  (%%%s)\n'), String.format(java.util.Locale.US, '%,d', n3), String.format(java.util.Locale.US, '%.1f', pct3Cell)) +
+            String.format(java.util.Locale.US, workshopText('script.e6f084fc8ea4', '  Tamlık eşiği     : %%%s · boyanan sektör eşiği: %s OD\n'), String.format(java.util.Locale.US, '%.0f', completenessCutoff), String.format(java.util.Locale.US, '%.2f', m1)) +
+            String.format(java.util.Locale.US, workshopText('script.b6105c72a632', '  Boyanmamış       : %s  (%%%s)\n'), String.format(java.util.Locale.US, '%,d', nUnstained), String.format(java.util.Locale.US, '%.1f', pctOf(nUnstained))) +
+            String.format(java.util.Locale.US, workshopText('script.91c9a8ac9ccc', '  Kısmi / Soluk    : %s  (%%%s)\n'), String.format(java.util.Locale.US, '%,d', nIncomplete), String.format(java.util.Locale.US, '%.1f', pctOf(nIncomplete))) +
+            String.format(java.util.Locale.US, workshopText('script.dff9c235fbb9', '  Tam - Orta       : %s  (%%%s)\n'), String.format(java.util.Locale.US, '%,d', nCompleteMod), String.format(java.util.Locale.US, '%.1f', pctOf(nCompleteMod))) +
+            String.format(java.util.Locale.US, workshopText('script.9bace1aa53a6', '  Tam - Güçlü      : %s  (%%%s)\n'), String.format(java.util.Locale.US, '%,d', nCompleteStrong), String.format(java.util.Locale.US, '%.1f', pctOf(nCompleteStrong))) +
+            String.format(java.util.Locale.US, workshopText('script.b2afa8a94290', '  Ortanca tamlık   : %%%s  (en uzun ark: %s°)\n'), fmtNum(medianCompleteness, '%.1f'), fmtNum(medianMaxArc, '%.0f')) +
+            String.format(java.util.Locale.US, workshopText('script.9f7989b4210e', '  Boyanan ark OD   : %s  (sıfır seyreltmesiz ortanca)\n'), fmtNum(medianStainedArcOD, '%.2f')) +
+            String.format(java.util.Locale.US, workshopText('script.d6ba7426734f', '  Ortanca NMR      : %s  (Mem / [Mem + Sito], boyalı hücreler)\n'), fmtNum(medianNMR, '%.2f')) +
+            String.format(java.util.Locale.US, workshopText('script.120be2fea118', '  Bileşik indeks   : %s / 20  (tamlık + şiddet ortancası)\n'), fmtNum(medianComposite, '%.1f')) +
             String.format(java.util.Locale.US, workshopText('script.f8a1024f6cd7', '  Süre             : %s sn%s\n'), String.format(java.util.Locale.US, '%.1f', cellElapsed), uyari) +
-            workshopText('script.37547b709511', '  ⓘ İki yöntem farklıysa: ring sitoplazma/eksik membranı yanlış örnekleyebilir.\n\n')
+            nmrWarn + reuseLine
     } else {
-        cellBlock = workshopText('script.c48f93f399d1', 'Hücre bazlı karşılaştırma atlandı (Cellpose/Watershed yok ya da hata).\n\n')
+        cellBlock = workshopText('script.46f13e57364c', 'Hücre bazlı açısal profil atlandı (dedektör bulunamadı veya hata oluştu).\n\n')
     }
 
-    // Bütünlük notu (her zaman)
+    // Bütünlük / tanısal olmayan sınır notu (her zaman)
     def completenessNote =
         "───────────────────────────────────────────────────────────\n" +
-        workshopText('script.9b038f83e1b5', 'Not: Bu betik membran boyamasının GÜCÜNÜ ölçer; membranın\n') +
-        workshopText('script.bbaa63537a0d', 'kaç hücrede TAM çevrelendiğini (bütünlük) ÖLÇMEZ. (Sode 2023)\n\n')
+        workshopText('script.b0c4e229984f', 'Not: Tamlık (%), en uzun ark (°), NMR ve bağlantılılık (0–1) yalnızca\n') +
+        workshopText('script.44c93abe50d1', 'betimsel geometrik ölçümlerdir; klinik HER2 0/1+/2+/3+ kategorisi veya\n') +
+        workshopText('script.85c6a9623874', 'tedavi uygunluğu ÜRETMEZ. DCIS ayrımı ve 40× görsel kontrol gerekir.\n\n')
 
     // Büyük ROI uyarısı (koşullu — boş string ise eklenmez)
     def roiWarn = roiWarnStr.isEmpty() ? "" : roiWarnStr + "\n"
@@ -624,11 +884,11 @@ def runDetection = { double m1, double m2, double m3, double pd1, double pd2, do
 
     println "─────────────────────────────────────"
     println "Tamamlandı:"
-    println "  Piksel H-score: ${String.format(java.util.Locale.US, '%.0f', pixelHScore)} / 300"
+    println "  Piksel H-score: ${String.format(java.util.Locale.US, '%.0f', pixelHScore)} / 300 | Bağlantılılık: ${fmtNum(connIndex, '%.2f')}"
     println "    Neg:${String.format(java.util.Locale.US, '%.1f', pxPctNeg)}% | 1+:${String.format(java.util.Locale.US, '%.1f', pxPct1)}% | 2+:${String.format(java.util.Locale.US, '%.1f', pxPct2)}% | 3+:${String.format(java.util.Locale.US, '%.1f', pxPct3)}%"
     if (cellBasedOk) {
-        println "  Hücre (n=${totalCells}) | H-score: ${String.format(java.util.Locale.US, '%.0f', hScore)}"
-        println "  0:${n0} (${String.format(java.util.Locale.US, '%.1f', pct0Cell)}%) | 1+:${n1} (${String.format(java.util.Locale.US, '%.1f', pct1Cell)}%) | 2+:${n2} (${String.format(java.util.Locale.US, '%.1f', pct2Cell)}%) | 3+:${n3} (${String.format(java.util.Locale.US, '%.1f', pct3Cell)}%)"
+        println "  Hücre (n=${totalCells}) | Ortanca tamlık: ${fmtNum(medianCompleteness, '%.1f')}% | NMR: ${fmtNum(medianNMR, '%.2f')} | Bileşik: ${fmtNum(medianComposite, '%.1f')}/20"
+        println "  Unstained:${nUnstained} (${String.format(java.util.Locale.US, '%.1f', pctOf(nUnstained))}%) | Incomplete/Faint:${nIncomplete} (${String.format(java.util.Locale.US, '%.1f', pctOf(nIncomplete))}%) | Complete-Mod:${nCompleteMod} (${String.format(java.util.Locale.US, '%.1f', pctOf(nCompleteMod))}%) | Complete-Strong:${nCompleteStrong} (${String.format(java.util.Locale.US, '%.1f', pctOf(nCompleteStrong))}%)"
     } else {
         println "  Hücre bazlı: atlandı"
     }
@@ -683,10 +943,7 @@ javafx.application.Platform.runLater {
         def title = new javafx.scene.control.Label(workshopText('script.864559a60196', 'HER2 / Membran İHK skorlaması'))
         title.setStyle('-fx-font-size: 14px; -fx-font-weight: bold;')
         def info = new javafx.scene.control.Label(
-            workshopText('script.cc9c09df8737', 'Bir TÜMÖR (epitel) anotasyonu çizip SEÇİN (kenarı sarı), sonra "Çalıştır".\n' +
-            'Birincil metrik piksel bazlı H-score (her zaman çalışır); hücre bazlı ring\n' +
-            'H-score isteğe bağlıdır (Cellpose varsa kullanılır, yoksa Watershed ile çalışır).\n' +
-            'Eşikleri değiştirince "Eşikleri yeniden uygula (hızlı)" ile hücre tespitini tekrarlamadan güncelleyebilirsiniz.'))
+            workshopText('script.ab78ef80b42c', 'Bir TÜMÖR (epitel) anotasyonu çizip SEÇİN (kenarı sarı), sonra "Çalıştır".\nBirincil metrik: piksel bazlı H-score + iskelet bağlantılılık indeksi (0–1).\nİkincil metrik: InstanSeg → Cellpose → Watershed sırasıyla 24 sektörlü açısal\nmembran profili, NMR ve betimsel sınıflar (Unstained / Incomplete / Complete).\nEşikleri değiştirince "Eşikleri yeniden uygula (hızlı)" hücre tespitini tekrarlamaz.'))
         info.setWrapText(true)
 
         def commitSpinner = { javafx.scene.control.Spinner sp ->
@@ -702,29 +959,42 @@ javafx.application.Platform.runLater {
                     sp.getEditor().setText(String.valueOf(sp.getValueFactory().getValue()))
             }
         }
-        // 7 spinner: Membran 1+/2+/3+, Piksel DAB 1+/2+/3+, Piksel H maskesi
-        def spM1  = new javafx.scene.control.Spinner(0.0, 2.0, atolyeD('atolye.membrane1', 0.15), 0.01)
-        def spM2  = new javafx.scene.control.Spinner(0.0, 2.0, atolyeD('atolye.membrane2', 0.40), 0.01)
-        def spM3  = new javafx.scene.control.Spinner(0.0, 2.0, atolyeD('atolye.membrane3', 0.70), 0.01)
-        def spPD1 = new javafx.scene.control.Spinner(0.0, 2.0, atolyeD('atolye.pixDab1',   0.10), 0.01)
-        def spPD2 = new javafx.scene.control.Spinner(0.0, 2.0, atolyeD('atolye.pixDab2',   0.30), 0.01)
-        def spPD3 = new javafx.scene.control.Spinner(0.0, 2.0, atolyeD('atolye.pixDab3',   0.60), 0.01)
-        def spPH  = new javafx.scene.control.Spinner(0.0, 2.0, atolyeD('atolye.pixHmask',  0.05), 0.01)
-        [spM1, spM2, spM3, spPD1, spPD2, spPD3, spPH].each { sp ->
+        // 8 spinner + dedektör seçici
+        def spM1   = new javafx.scene.control.Spinner(0.0, 2.0, atolyeD('atolye.membrane1', 0.15), 0.01)
+        def spM2   = new javafx.scene.control.Spinner(0.0, 2.0, atolyeD('atolye.membrane2', 0.40), 0.01)
+        def spM3   = new javafx.scene.control.Spinner(0.0, 2.0, atolyeD('atolye.membrane3', 0.70), 0.01)
+        def spComp = new javafx.scene.control.Spinner(10.0, 100.0, atolyeD('atolye.membraneCompletenessPct', 75.0), 5.0)
+        def spPD1  = new javafx.scene.control.Spinner(0.0, 2.0, atolyeD('atolye.pixDab1',   0.10), 0.01)
+        def spPD2  = new javafx.scene.control.Spinner(0.0, 2.0, atolyeD('atolye.pixDab2',   0.30), 0.01)
+        def spPD3  = new javafx.scene.control.Spinner(0.0, 2.0, atolyeD('atolye.pixDab3',   0.60), 0.01)
+        def spPH   = new javafx.scene.control.Spinner(0.0, 2.0, atolyeD('atolye.pixHmask',  0.05), 0.01)
+        [spM1, spM2, spM3, spComp, spPD1, spPD2, spPD3, spPH].each { sp ->
             sp.setEditable(true); sp.setPrefWidth(110)
             sp.focusedProperty().addListener({ obs, was, now -> if (!now) commitSpinner(sp) } as javafx.beans.value.ChangeListener)
         }
+        def detLabels = [
+            workshopText('script.14d05336d8e5', 'Otomatik (InstanSeg → Cellpose → Watershed)'),
+            workshopText('script.7cdd7a850d9a', 'InstanSeg (brightfield_nuclei)'),
+            workshopText('script.e27159de84f9', 'Cellpose (cpsam / cyto3)'),
+            workshopText('script.7c39318ea364', 'Watershed (yerleşik)')
+        ]
+        def detKeys = ['auto', 'instanseg', 'cellpose', 'watershed']
+        def cbDetector = new javafx.scene.control.ComboBox(javafx.collections.FXCollections.observableArrayList(detLabels))
+        cbDetector.getSelectionModel().select(0)
+        cbDetector.setPrefWidth(260)
 
         def grid = new javafx.scene.layout.GridPane()
         grid.setHgap(8); grid.setVgap(6); grid.setPadding(new javafx.geometry.Insets(6))
         grid.addRow(0, new javafx.scene.control.Label('Membran 1+ (DAB OD mean)'), spM1)
         grid.addRow(1, new javafx.scene.control.Label('Membran 2+ (DAB OD mean)'), spM2)
         grid.addRow(2, new javafx.scene.control.Label('Membran 3+ (DAB OD mean)'), spM3)
-        grid.addRow(3, new javafx.scene.control.Label(workshopText('script.64320414ea09', 'Piksel 1+ (DAB OD)')),        spPD1)
-        grid.addRow(4, new javafx.scene.control.Label(workshopText('script.db7110521ee3', 'Piksel 2+ (DAB OD)')),        spPD2)
-        grid.addRow(5, new javafx.scene.control.Label(workshopText('script.0e2a812ea5da', 'Piksel 3+ (DAB OD)')),        spPD3)
-        grid.addRow(6, new javafx.scene.control.Label(workshopText('script.0ef97383e4bf', 'Piksel H maskesi (OD)')),     spPH)
-        def adv = new javafx.scene.control.TitledPane(workshopText('script.782a54764f62', '⚙ Gelişmiş ayarlar — eşikler'), grid)
+        grid.addRow(3, new javafx.scene.control.Label(workshopText('script.b4bec6fadbb1', 'Tamlık eşiği (%)')), spComp)
+        grid.addRow(4, new javafx.scene.control.Label(workshopText('script.96626893993c', 'Dedektör')), cbDetector)
+        grid.addRow(5, new javafx.scene.control.Label(workshopText('script.64320414ea09', 'Piksel 1+ (DAB OD)')),        spPD1)
+        grid.addRow(6, new javafx.scene.control.Label(workshopText('script.db7110521ee3', 'Piksel 2+ (DAB OD)')),        spPD2)
+        grid.addRow(7, new javafx.scene.control.Label(workshopText('script.0e2a812ea5da', 'Piksel 3+ (DAB OD)')),        spPD3)
+        grid.addRow(8, new javafx.scene.control.Label(workshopText('script.0ef97383e4bf', 'Piksel H maskesi (OD)')),     spPH)
+        def adv = new javafx.scene.control.TitledPane(workshopText('script.5513c5a84c60', '⚙ Gelişmiş ayarlar — eşikler ve dedektör'), grid)
         adv.setExpanded(false); adv.setAnimated(false)
 
         def status = new javafx.scene.control.Label(workshopText('script.86bb45e59294', 'Hazır.'))
@@ -774,7 +1044,7 @@ javafx.application.Platform.runLater {
         }
 
         runBtn.setOnAction({
-            [spM1, spM2, spM3, spPD1, spPD2, spPD3, spPH].each { commitSpinner(it) }
+            [spM1, spM2, spM3, spComp, spPD1, spPD2, spPD3, spPH].each { commitSpinner(it) }
             def selNow = QP.getSelectedObject()
             if (selNow instanceof PathAnnotationObject) {
                 int nPrev = selNow.getChildObjects().findAll { it.isDetection() }.size()
@@ -796,6 +1066,10 @@ javafx.application.Platform.runLater {
             double m1  = spM1.getValue()  as double
             double m2  = spM2.getValue()  as double
             double m3  = spM3.getValue()  as double
+            double cCut = spComp.getValue() as double
+            int detIdx = Math.max(0, Math.min(detKeys.size() - 1, cbDetector.getSelectionModel().getSelectedIndex()))
+            completenessCutoffRef.set(Double.valueOf(cCut))
+            detectorModeRef.set(detKeys[detIdx])
             double pd1 = spPD1.getValue() as double
             double pd2 = spPD2.getValue() as double
             double pd3 = spPD3.getValue() as double
@@ -813,13 +1087,14 @@ javafx.application.Platform.runLater {
         })
 
         recountBtn.setOnAction({
-            [spM1, spM2, spM3, spPD1, spPD2, spPD3, spPH].each { commitSpinner(it) }
+            [spM1, spM2, spM3, spComp, spPD1, spPD2, spPD3, spPH].each { commitSpinner(it) }
             runBtn.setDisable(true); recountBtn.setDisable(true)
             status.setStyle(''); status.setText(workshopText('script.c6392ec5569a', 'Eşikler yeniden uygulanıyor… (hücre tespiti tekrarlanmaz)'))
             progress.setVisible(true); progress.setManaged(true); progress.setProgress(-1.0)
             double m1  = spM1.getValue()  as double
             double m2  = spM2.getValue()  as double
             double m3  = spM3.getValue()  as double
+            completenessCutoffRef.set(Double.valueOf(spComp.getValue() as double))
             double pd1 = spPD1.getValue() as double
             double pd2 = spPD2.getValue() as double
             double pd3 = spPD3.getValue() as double
@@ -926,6 +1201,415 @@ class HScoreThresholdOp implements ImageOp {
         if (value < t2) return 1
         if (value < t3) return 2
         return 3
+    }
+}
+
+// ──────────────────────────────────────────────────────────────
+// 24 sektörlü açısal membran profili, NMR ve betimsel sınıflama
+// (Tuominen 2012 tamlık+yoğunluk; Kapil 2024 QCS; NMR 2026 esinli)
+// ──────────────────────────────────────────────────────────────
+@CompileStatic
+class MembraneRadialAnalyzer {
+    static final int SECTORS = 24
+    static final double SECTOR_DEG = 360.0d / SECTORS
+    static final double BAND_IN_UM = 1.0d
+    static final double BAND_OUT_UM = 0.5d
+    static final double CYTO_INNER_PAD_UM = 0.25d
+
+    static double sampleBilinear(float[] buf, int w, int h, double x, double y) {
+        if (x < 0.0d || y < 0.0d || x > w - 1.0d || y > h - 1.0d) return 0.0d
+        int x0 = (int) Math.floor(x)
+        int y0 = (int) Math.floor(y)
+        int x1 = Math.min(w - 1, x0 + 1)
+        int y1 = Math.min(h - 1, y0 + 1)
+        double fx = x - x0
+        double fy = y - y0
+        double v00 = buf[y0 * w + x0]
+        double v10 = buf[y0 * w + x1]
+        double v01 = buf[y1 * w + x0]
+        double v11 = buf[y1 * w + x1]
+        double top = v00 + (v10 - v00) * fx
+        double bot = v01 + (v11 - v01) * fx
+        return top + (bot - top) * fy
+    }
+
+    static double rayPolyRadius(double[] xs, double[] ys, int n, double cx, double cy, double dx, double dy) {
+        if (n < 3) return 0.0d
+        double bestT = Double.POSITIVE_INFINITY
+        double sumDist = 0.0d
+        for (int i = 0; i < n; i++) {
+            double x1 = xs[i]
+            double y1 = ys[i]
+            sumDist += Math.hypot(x1 - cx, y1 - cy)
+            int j = (i + 1) % n
+            double sx = xs[j] - x1
+            double sy = ys[j] - y1
+            double denom = dx * sy - dy * sx
+            if (Math.abs(denom) < 1e-12d) continue
+            double qpx = x1 - cx
+            double qpy = y1 - cy
+            double t = (qpx * sy - qpy * sx) / denom
+            double u = (qpx * dy - qpy * dx) / denom
+            if (t > 0.0d && u >= -1e-9d && u <= 1.0d + 1e-9d && t < bestT) {
+                bestT = t
+            }
+        }
+        return Double.isFinite(bestT) ? bestT : (sumDist / n)
+    }
+
+    static String classifyCell(double completenessPct, double stainedArcOD, double m1, double m2, double m3, double completenessCutoff) {
+        if (completenessPct < 10.0d || stainedArcOD < m1) return 'Unstained'
+        if (stainedArcOD >= m3 && completenessPct >= completenessCutoff) return 'Complete-Strong'
+        if (stainedArcOD >= m2 && completenessPct >= completenessCutoff) return 'Complete-Mod'
+        return 'Incomplete / Faint'
+    }
+
+    static double median(java.util.List<Double> values) {
+        if (values == null || values.isEmpty()) return Double.NaN
+        double[] arr = new double[values.size()]
+        for (int i = 0; i < values.size(); i++) arr[i] = values.get(i).doubleValue()
+        java.util.Arrays.sort(arr)
+        int mid = arr.length >> 1
+        return (arr.length & 1) == 1 ? arr[mid] : 0.5d * (arr[mid - 1] + arr[mid])
+    }
+
+    static Map<String, Object> analyzeCell(
+            qupath.lib.objects.PathObject cell,
+            float[] buf, int w, int h,
+            double originX, double originY, double ds, double umPerPx,
+            double m1, double m2, double m3, double completenessCutoff) {
+        def cellRoi = cell.getROI()
+        def nucRoi = (cell instanceof qupath.lib.objects.PathCellObject) ? ((qupath.lib.objects.PathCellObject) cell).getNucleusROI() : null
+        double cx = (nucRoi != null) ? nucRoi.getCentroidX() : cellRoi.getCentroidX()
+        double cy = (nucRoi != null) ? nucRoi.getCentroidY() : cellRoi.getCentroidY()
+
+        def cellPts = ringCoords(cellRoi)
+        def nucPts = (nucRoi != null) ? ringCoords(nucRoi) : null
+        double[] cxs = cellPts[0]
+        double[] cys = cellPts[1]
+        int cn = cxs.length
+        double[] nxs = (nucPts != null) ? nucPts[0] : null
+        double[] nys = (nucPts != null) ? nucPts[1] : null
+        int nn = (nxs != null) ? nxs.length : 0
+
+        double stepPx = Math.max(0.25d, 0.5d)
+        double bInPx = (BAND_IN_UM / Math.max(umPerPx, 1e-6d)) * ds
+        double bOutPx = (BAND_OUT_UM / Math.max(umPerPx, 1e-6d)) * ds
+        double cytoPadPx = (CYTO_INNER_PAD_UM / Math.max(umPerPx, 1e-6d)) * ds
+        double stepWorld = stepPx * ds
+
+        double[] memMax = new double[SECTORS]
+        double cytoSum = 0.0d
+        int cytoCnt = 0
+        int posSectors = 0
+        double stainedSum = 0.0d
+        double memSum = 0.0d
+
+        for (int k = 0; k < SECTORS; k++) {
+            double theta = (2.0d * Math.PI * k) / SECTORS
+            double dx = Math.cos(theta)
+            double dy = Math.sin(theta)
+            double rCell = rayPolyRadius(cxs, cys, cn, cx, cy, dx, dy)
+            double rNuc = (nn >= 3) ? rayPolyRadius(nxs, nys, nn, cx, cy, dx, dy) : (0.45d * rCell)
+            if (rNuc > 0.85d * rCell) rNuc = 0.85d * rCell
+
+            double mStart = Math.max(rNuc, rCell - bInPx)
+            double mEnd = rCell + bOutPx
+            double peak = 0.0d
+            int mSamples = 0
+            for (double r = mStart; r <= mEnd + 1e-6d; r += stepWorld) {
+                double bx = ((cx + r * dx) - originX) / ds
+                double by = ((cy + r * dy) - originY) / ds
+                double v = sampleBilinear(buf, w, h, bx, by)
+                if (v > peak) peak = v
+                mSamples++
+            }
+            if (mSamples == 0) {
+                double bx = ((cx + rCell * dx) - originX) / ds
+                double by = ((cy + rCell * dy) - originY) / ds
+                peak = sampleBilinear(buf, w, h, bx, by)
+            }
+            memMax[k] = peak
+            memSum += peak
+            if (peak >= m1) {
+                posSectors++
+                stainedSum += peak
+            }
+
+            double cStart = rNuc + cytoPadPx
+            double cEnd = rCell - bInPx
+            if (cEnd >= cStart) {
+                for (double r = cStart; r <= cEnd + 1e-6d; r += stepWorld) {
+                    double bx = ((cx + r * dx) - originX) / ds
+                    double by = ((cy + r * dy) - originY) / ds
+                    cytoSum += sampleBilinear(buf, w, h, bx, by)
+                    cytoCnt++
+                }
+            } else if (rCell > rNuc + cytoPadPx) {
+                double rMid = 0.5d * (rNuc + Math.max(rNuc, rCell - 0.5d * bInPx))
+                double bx = ((cx + rMid * dx) - originX) / ds
+                double by = ((cy + rMid * dy) - originY) / ds
+                cytoSum += sampleBilinear(buf, w, h, bx, by)
+                cytoCnt++
+            }
+        }
+
+        double completenessPct = (100.0d * posSectors) / SECTORS
+        int maxRun = 0
+        int curRun = 0
+        for (int i = 0; i < 2 * SECTORS; i++) {
+            if (memMax[i % SECTORS] >= m1) {
+                curRun++
+                if (curRun > maxRun) maxRun = curRun
+            } else {
+                curRun = 0
+            }
+        }
+        if (maxRun > SECTORS) maxRun = SECTORS
+        double maxArcDeg = maxRun * SECTOR_DEG
+        double stainedArcOD = (posSectors > 0) ? (stainedSum / posSectors) : 0.0d
+        double meanMemOD = memSum / SECTORS
+        double meanCytoOD = (cytoCnt > 0) ? (cytoSum / cytoCnt) : 0.0d
+        double nmr = (meanMemOD < 0.02d && meanCytoOD < 0.02d) ? Double.NaN : (meanMemOD / (meanMemOD + meanCytoOD + 1e-6d))
+        double compositeIndex = 10.0d * (completenessPct / 100.0d) + 10.0d * Math.min(1.0d, stainedArcOD / Math.max(m3, 1e-6d))
+        String label = classifyCell(completenessPct, stainedArcOD, m1, m2, m3, completenessCutoff)
+
+        return [
+            completenessPct: Double.valueOf(completenessPct),
+            maxArcDeg      : Double.valueOf(maxArcDeg),
+            stainedArcOD   : Double.valueOf(stainedArcOD),
+            meanMemOD      : Double.valueOf(meanMemOD),
+            meanCytoOD     : Double.valueOf(meanCytoOD),
+            nmr            : Double.valueOf(nmr),
+            compositeIndex : Double.valueOf(compositeIndex),
+            label          : label
+        ] as Map<String, Object>
+    }
+
+    private static double[][] ringCoords(qupath.lib.roi.interfaces.ROI roi) {
+        def geom = roi.getGeometry()
+        org.locationtech.jts.geom.Polygon poly = null
+        if (geom instanceof org.locationtech.jts.geom.Polygon) {
+            poly = (org.locationtech.jts.geom.Polygon) geom
+        } else if (geom instanceof org.locationtech.jts.geom.MultiPolygon && geom.getNumGeometries() > 0) {
+            double bestArea = -1.0d
+            for (int i = 0; i < geom.getNumGeometries(); i++) {
+                def g = geom.getGeometryN(i)
+                if (g instanceof org.locationtech.jts.geom.Polygon && g.getArea() > bestArea) {
+                    bestArea = g.getArea()
+                    poly = (org.locationtech.jts.geom.Polygon) g
+                }
+            }
+        }
+        if (poly != null) {
+            def coords = poly.getExteriorRing().getCoordinates()
+            int n = coords.length > 1 ? coords.length - 1 : coords.length
+            double[] xs = new double[n]
+            double[] ys = new double[n]
+            for (int i = 0; i < n; i++) {
+                xs[i] = coords[i].x
+                ys[i] = coords[i].y
+            }
+            return [xs, ys] as double[][]
+        }
+        def pts = roi.getAllPoints()
+        int n = pts.size()
+        double[] xs = new double[n]
+        double[] ys = new double[n]
+        for (int i = 0; i < n; i++) {
+            xs[i] = pts.get(i).getX()
+            ys[i] = pts.get(i).getY()
+        }
+        return [xs, ys] as double[][]
+    }
+}
+
+// ──────────────────────────────────────────────────────────────
+// Segmentasyonsuz iskelet membran bağlantılılık indeksi (0–1)
+// (Brügmann et al., Breast Cancer Res Treat 2012 esinli)
+// ──────────────────────────────────────────────────────────────
+@CompileStatic
+class MembraneConnectivityAnalyzer {
+    static final double MIN_COMPONENT_UM = 2.0d
+    static final double REF_LENGTH_UM = 100.0d
+    static final int MAX_THIN_ITERS = 64
+
+    static Map<String, Object> compute(
+            float[] dabBuf, boolean[] roiMask, int w, int h,
+            double umPerPx, double threshold, double roiAreaMm2) {
+        if (dabBuf == null || w < 3 || h < 3 || dabBuf.length < w * h) {
+            return [connectivity: Double.valueOf(0.0d), skeletonDensityMmPerMm2: Double.valueOf(Double.NaN), totalSkeletonUm: Double.valueOf(0.0d)] as Map<String, Object>
+        }
+        int total = w * h
+        byte[] bin = new byte[total]
+        for (int i = 0; i < total; i++) {
+            boolean inRoi = (roiMask == null) || roiMask[i]
+            bin[i] = (inRoi && dabBuf[i] >= (float) threshold) ? (byte) 1 : (byte) 0
+        }
+
+        // 3×3 morfolojik kapama (1-px mikro boşlukları köprüler)
+        byte[] dil = new byte[total]
+        for (int y = 0; y < h; y++) {
+            int y0 = Math.max(0, y - 1)
+            int y1 = Math.min(h - 1, y + 1)
+            for (int x = 0; x < w; x++) {
+                if (roiMask != null && !roiMask[y * w + x]) continue
+                int x0 = Math.max(0, x - 1)
+                int x1 = Math.min(w - 1, x + 1)
+                byte found = 0
+                outerD:
+                for (int ny = y0; ny <= y1; ny++) {
+                    int ro = ny * w
+                    for (int nx = x0; nx <= x1; nx++) {
+                        if (bin[ro + nx] != 0) { found = 1; break outerD }
+                    }
+                }
+                dil[y * w + x] = found
+            }
+        }
+        byte[] img = new byte[total]
+        for (int y = 0; y < h; y++) {
+            int y0 = Math.max(0, y - 1)
+            int y1 = Math.min(h - 1, y + 1)
+            for (int x = 0; x < w; x++) {
+                if (dil[y * w + x] == 0) continue
+                int x0 = Math.max(0, x - 1)
+                int x1 = Math.min(w - 1, x + 1)
+                byte keep = 1
+                outerE:
+                for (int ny = y0; ny <= y1; ny++) {
+                    int ro = ny * w
+                    for (int nx = x0; nx <= x1; nx++) {
+                        if (dil[ro + nx] == 0) { keep = 0; break outerE }
+                    }
+                }
+                img[y * w + x] = keep
+            }
+        }
+
+        // Zhang-Suen iskeletleştirme (1-px çizgi ağı)
+        int[] toClear = new int[total]
+        for (int iter = 0; iter < MAX_THIN_ITERS; iter++) {
+            boolean changed = false
+            for (int pass = 0; pass < 2; pass++) {
+                int clearCount = 0
+                for (int y = 1; y < h - 1; y++) {
+                    int ro = y * w
+                    for (int x = 1; x < w - 1; x++) {
+                        int idx = ro + x
+                        if (img[idx] == 0) continue
+                        int p2 = img[idx - w]
+                        int p3 = img[idx - w + 1]
+                        int p4 = img[idx + 1]
+                        int p5 = img[idx + w + 1]
+                        int p6 = img[idx + w]
+                        int p7 = img[idx + w - 1]
+                        int p8 = img[idx - 1]
+                        int p9 = img[idx - w - 1]
+                        int b = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9
+                        if (b < 2 || b > 6) continue
+                        int a = 0
+                        if (p2 == 0 && p3 == 1) a++
+                        if (p3 == 0 && p4 == 1) a++
+                        if (p4 == 0 && p5 == 1) a++
+                        if (p5 == 0 && p6 == 1) a++
+                        if (p6 == 0 && p7 == 1) a++
+                        if (p7 == 0 && p8 == 1) a++
+                        if (p8 == 0 && p9 == 1) a++
+                        if (p9 == 0 && p2 == 1) a++
+                        if (a != 1) continue
+                        if (pass == 0) {
+                            if (p2 * p4 * p6 != 0) continue
+                            if (p4 * p6 * p8 != 0) continue
+                        } else {
+                            if (p2 * p4 * p8 != 0) continue
+                            if (p2 * p6 * p8 != 0) continue
+                        }
+                        toClear[clearCount++] = idx
+                    }
+                }
+                if (clearCount > 0) {
+                    changed = true
+                    for (int i = 0; i < clearCount; i++) img[toClear[i]] = 0
+                }
+            }
+            if (!changed) break
+        }
+
+        // 8-bağlı bileşen uzunlukları (µm; iteratif yığın)
+        boolean[] visited = new boolean[total]
+        int[] stack = new int[Math.max(16, total / 8)]
+        double diagUm = umPerPx * Math.sqrt(2.0d)
+        java.util.ArrayList<Double> lengths = new java.util.ArrayList<Double>()
+        double totalSkelUm = 0.0d
+
+        for (int start = 0; start < total; start++) {
+            if (img[start] == 0 || visited[start]) continue
+            int sp = 0
+            stack[sp++] = start
+            visited[start] = true
+            int pixCount = 0
+            double edgeLen = 0.0d
+            while (sp > 0) {
+                int idx = stack[--sp]
+                pixCount++
+                int y = (int) (idx / w)
+                int x = idx - y * w
+                for (int dy = -1; dy <= 1; dy++) {
+                    int ny = y + dy
+                    if (ny < 0 || ny >= h) continue
+                    int nro = ny * w
+                    for (int dx = -1; dx <= 1; dx++) {
+                        if (dx == 0 && dy == 0) continue
+                        int nx = x + dx
+                        if (nx < 0 || nx >= w) continue
+                        int nidx = nro + nx
+                        if (img[nidx] == 0) continue
+                        if (nidx > idx) {
+                            edgeLen += (dx == 0 || dy == 0) ? umPerPx : diagUm
+                        }
+                        if (!visited[nidx]) {
+                            visited[nidx] = true
+                            if (sp >= stack.length) stack = java.util.Arrays.copyOf(stack, stack.length * 2)
+                            stack[sp++] = nidx
+                        }
+                    }
+                }
+            }
+            double lenUm = (pixCount == 1) ? umPerPx : edgeLen
+            if (lenUm >= MIN_COMPONENT_UM) {
+                lengths.add(Double.valueOf(lenUm))
+                totalSkelUm += lenUm
+            }
+        }
+
+        double conn = 0.0d
+        if (totalSkelUm > 0.0d) {
+            int steps = 50
+            double prevX = 0.0d
+            double prevY = 1.0d
+            double auc = 0.0d
+            for (int s = 1; s <= steps; s++) {
+                double xRatio = ((double) s) / steps
+                double cut = xRatio * REF_LENGTH_UM
+                double above = 0.0d
+                for (int i = 0; i < lengths.size(); i++) {
+                    double l = lengths.get(i).doubleValue()
+                    if (l >= cut) above += l
+                }
+                double yRatio = above / totalSkelUm
+                auc += 0.5d * (prevY + yRatio) * (xRatio - prevX)
+                prevX = xRatio
+                prevY = yRatio
+            }
+            conn = Math.max(0.0d, Math.min(1.0d, auc))
+        }
+        double density = (Double.isFinite(roiAreaMm2) && roiAreaMm2 > 0.0d) ? ((totalSkelUm / 1000.0d) / roiAreaMm2) : Double.NaN
+        return [
+            connectivity           : Double.valueOf(conn),
+            skeletonDensityMmPerMm2: Double.valueOf(density),
+            totalSkeletonUm        : Double.valueOf(totalSkelUm)
+        ] as Map<String, Object>
     }
 }
 
