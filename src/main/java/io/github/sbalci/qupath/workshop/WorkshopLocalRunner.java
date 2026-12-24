@@ -132,12 +132,21 @@ public final class WorkshopLocalRunner {
         return label.trim();
     }
     static Map<String,String> parsePrecheck(List<String> lines){Map<String,String> out=new HashMap<>();for(String line:lines)if(line.startsWith("PRECHECK "))for(String word:line.substring(9).split("\\s+")){int i=word.indexOf('=');if(i>0)out.put(word.substring(0,i),word.substring(i+1));}return out;}
+    static ProcessBuilder localProcess(Path python, Path runner, List<String> args) throws IOException {
+        Path launcher = WorkshopResources.extractBundledPythonBridge("workflow/local_only.py");
+        if (launcher == null) throw new IOException("Missing local inference launcher");
+        // -I ignores PYTHONIOENCODING, so request UTF-8 explicitly for redirected logs on Windows.
+        List<String> command = new ArrayList<>(List.of(python.toString(), "-I", "-X", "utf8",
+                launcher.toString(), runner.toString()));
+        command.addAll(args);
+        ProcessBuilder pb = new ProcessBuilder(command).redirectErrorStream(true);
+        pb.environment().put("HF_HOME", WorkshopModelDescriptor.dataRoot().resolve("cache/huggingface").toString());
+        pb.environment().put("TORCH_HOME", WorkshopModelDescriptor.dataRoot().resolve("cache/torch").toString());
+        return pb;
+    }
     static List<String> process(WorkshopModelDescriptor model,List<String> args,Path work,AtomicBoolean cancelled)throws Exception{
         if(cancelled.get()||Thread.currentThread().isInterrupted())throw new InterruptedException("Cancelled before process start");
-        Path launcher=WorkshopResources.extractBundledPythonBridge("workflow/local_only.py");if(launcher==null)throw new IOException("Missing local inference launcher");
-        List<String> command=new ArrayList<>(List.of(model.python().toString(),"-I",launcher.toString(),model.runner().toString()));command.addAll(args);
-        ProcessBuilder pb=new ProcessBuilder(command).redirectErrorStream(true);pb.environment().put("PYTHONIOENCODING","utf-8");
-        pb.environment().put("HF_HOME",WorkshopModelDescriptor.dataRoot().resolve("cache/huggingface").toString());pb.environment().put("TORCH_HOME",WorkshopModelDescriptor.dataRoot().resolve("cache/torch").toString());
+        ProcessBuilder pb=localProcess(model.python(),model.runner(),args);
         pb.environment().put("ATOLYE_LOCAL_WEIGHTS",model.weights().toString());pb.environment().put("ATOLYE_STRICT_DEVICE","1");
         Path log=Files.createTempFile(work,"process-",".log");pb.redirectOutput(log.toFile());Process process=pb.start();
         try{

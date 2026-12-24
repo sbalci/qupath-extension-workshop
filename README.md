@@ -13,9 +13,9 @@ Dijital patoloji eğitimi ve araştırmaları için açık kaynaklı QuPath ekle
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 [![Release](https://img.shields.io/github/v/release/sbalci/qupath-extension-workshop?include_prereleases)](https://github.com/sbalci/qupath-extension-workshop/releases)
 
-**Türkçe Özet:** **Patologlar için QuPath** (Dijital Patoloji ve Yapay Zekâ) atölyesinin paketlenmiş Groovy iş akışlarını, 15 harici Python model köprüsünü, etkileşimli sihirbazlarını ve kalıcı ayarlarını QuPath içine **Türkçe / İngilizce** dil seçeneğiyle ekleyen QuPath eklentisidir.
+**Türkçe Özet:** **Patologlar için QuPath** (Dijital Patoloji ve Yapay Zekâ) atölyesinin paketlenmiş Groovy iş akışlarını, 16 harici Python köprüsünü, etkileşimli sihirbazlarını ve kalıcı ayarlarını QuPath içine **Türkçe / İngilizce** dil seçeneğiyle ekleyen QuPath eklentisidir.
 
-**English Overview:** Bilingual (**Turkish default / English**) QuPath extension that bundles all hands-on Groovy workflows, 15 self-extracting Python model bridges, interactive wizards, and persistent parameters of the **QuPath Digital Pathology & AI Workshop** into one-click menus.
+**English Overview:** Bilingual (**Turkish default / English**) QuPath extension that bundles all hands-on Groovy workflows, 16 self-extracting Python bridges, interactive wizards, and persistent parameters of the **QuPath Digital Pathology & AI Workshop** into one-click menus.
 
 **Dil kapsamı / Language coverage:** Menü, ortak ayarlar ve paketteki 103 betiğin başlık, düğme, açıklama ve soru pencereleri TR/EN ortak kaynağını kullanır. Sonuç pencerelerindeki raporların, günlük satırlarının ve veriden türeyen bazı iletilerin bir bölümü hâlâ yalnız Türkçedir. Kök menü adı her iki dilde **Atölye**dir. / Menus, shared settings and the titles, buttons, guidance and question dialogs of all 103 bundled scripts use the shared TR/EN source. Part of the result reports, log lines and data-derived messages is still Turkish only. The root menu is named **Atölye** in both languages.
 
@@ -114,7 +114,7 @@ Extensions
 │   │   ├── Skorlama ve ölçüm ▸ (13 araç — Göz kararı kalibrasyon, Stromal TİL, Sıralı yoğun odak seçici vb.)
 │   │   ├── Uzamsal analiz ▸ (9 araç — Delaunay, NN, Peritümöral bant, Eşit alanlı merkez/çevre vb.)
 │   │   ├── İçe ve dışa aktarma / veri ▸ (14 araç — 5 sekmeli Karo dışa aktarma, OME-Zarr, Toplu GeoJSON/XML vb.)
-│   │   ├── Python köprüleri ve temel modeller ▸ (8 araç — Python ortam yöneticisi, TIA Toolbox, Kaiko, SPIDER, HistoART, FM hazırlık, MCP/ajan denetimi)
+│   │   ├── Python köprüleri ve temel modeller ▸ (9 araç — Python ortam yöneticisi, TIA Toolbox, Kaiko, SPIDER, HistoART, FM hazırlık, MCP/ajan denetimi, SIGMMA-141M)
 │   │   ├── Klinik ve kohort ▸ (6 araç — Salt okunur TIFF üst veri sihirbazı, WSI anonimleştirme, Sectra PACS, Provenance JSON vb.)
 │   │   └── Eğitim, sunum ve ImageJ ▸ (6 araç)
 │   ├── ─────────────────────
@@ -144,6 +144,24 @@ Extensions
 **Sanofi EFTD:** Model omurgası Hugging Face'te kapılıdır; erişim otomatik verilmez. Sihirbaz erişim yoksa durur ve adımları gösterir. / The model backbone is gated on Hugging Face and access is not automatic; the wizard stops and shows the steps when access is missing.
 
 ---
+
+## SIGMMA-141M · H&E
+
+Bu kaynak koddan derlenen JAR ile **Extensions → Atölye → Yardımcılar → Python köprüleri ve temel modeller → SIGMMA-141M · H&E alan gömmesi…** komutunu kullanın. RGB slaytın türünü **Brightfield (H&E)** olarak ayarlayın. Her iki eksende piksel boyutu en fazla 0,5 µm olmalıdır. Tek bir alan anotasyonu seçin. Ön izlemede anotasyonun ağırlık merkezindeki 128 × 128 µm kareyi kontrol edin. Kare anotasyonu aşabilir ancak slaytın içinde kalmalıdır.
+
+Hazır Python 3.11 ortamını, izinli ağırlıkları içeren klasörü ve yeni bir `.npz` dosyasını seçin. İsterseniz bir `embeddings.npz` referansı seçip `spatial` veya `image` ile karşılaştırın. **Gömme vektörlerini çıkar** düğmesi üç görüntü vektörünü ve bir JSON özetini kaydeder. Satırlar 1’den başlar. Benzerlik skoru olasılık bildirmez.
+
+In a build from this source, open an RGB **Brightfield (H&E)** slide at 0.5 µm/px or finer on both axes. Select one area annotation. Choose **Extensions → Atölye → Utilities → Python bridges & foundation models → SIGMMA-141M · H&E field embedding…**. Check the preview. The 128 × 128 µm square at the annotation centroid can extend outside the annotation and must fit entirely on the slide.
+
+Choose a prepared Python 3.11 executable, the authorised weights folder and a new `.npz` file. Optionally select a reference `embeddings.npz` and choose `spatial` or `image`. **Extract embedding** saves three 1 × 512 image vectors and a JSON summary. Reference results list up to five one-based rows ranked by mean cosine similarity. The score is not a probability.
+
+- [Python bağımlılıkları / Python dependencies](src/main/resources/python/sigmma/requirements.txt)
+- [UNI2-h](https://huggingface.co/MahmoodLab/UNI2-h) — `pytorch_model.bin`
+- [SIGMMA-141M](https://huggingface.co/lotfollahi-lab/SIGMMA-141M) — `sigmma_140M_step2000_adapter.safetensors`
+
+İki dosyayı izinleri doğrultusunda aynı klasöre önceden yerleştirin. Otomatik indirme yoktur. Yalnızca ticari olmayan araştırmalar içindir. Komut TERRA’yı çalıştırmaz, tanı koymaz ve gen ifadesini ölçmez.
+
+Prepare both files in one folder under their respective access and licence terms. No automatic downloads. For non-commercial research only. The command does not run TERRA, diagnose disease or measure gene expression.
 
 ## Gereksinimler ve Çevrimdışı Notlar / Requirements & Offline Workshop Notes
 

@@ -432,6 +432,13 @@ public class WorkshopExtension implements QuPathExtension, GitHubProject {
         for (ScriptEntry entry : group.entries()) {
             sub.getItems().add(buildMenuItem(qupath, entry));
         }
+        if ("group.util.python".equals(group.i18nKey())) {
+            var sigmma = new MenuItem();
+            sigmma.textProperty().bind(bindI18n("sigmma.title"));
+            sigmma.disableProperty().bind(enableExtensionProperty.not().or(qupath.imageDataProperty().isNull()));
+            sigmma.setOnAction(e -> WorkshopSigmmaDialog.show(qupath));
+            sub.getItems().add(sigmma);
+        }
         return sub;
     }
 
